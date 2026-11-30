@@ -239,6 +239,7 @@ class TournamentService
         ?int $consolationBracketSize = null,
         array $consolationFormatsByStage = [],
         bool $hasConsolationThirdPlace = false,
+        array $strongPlayerIds = [],
     ): bool {
         $this->startValidator->validate(
             playerCount: count($playerIds),
@@ -260,7 +261,7 @@ class TournamentService
         $groupSizes = TournamentGroupDistribution::groupSizes($playersAmount, $groupsCount);
         $groupAdvances = TournamentGroupAdvanceDistribution::distribute($groupSizes, $playoffBracketSize);
 
-        $groups = TournamentGroupDistribution::distribute($playerIds, $groupsCount);
+        $groups = TournamentGroupDistribution::distribute($playerIds, $groupsCount, $strongPlayerIds);
 
         $gamesToInsert = [];
 
@@ -510,6 +511,13 @@ class TournamentService
             );
         }
 
+        $strongPlayerIds = array_map('intval', $validated['strongPlayerIds'] ?? []);
+        if (array_diff($strongPlayerIds, $playerIds) !== []) {
+            throw ValidationException::withMessages([
+                'strongPlayerIds' => 'Koszyk mocnych może zawierać tylko uczestników turnieju.',
+            ]);
+        }
+
         $format = TournamentFormat::from($validated['tournamentFormat']);
 
         if ($format === TournamentFormat::SingleElimination) {
@@ -604,6 +612,7 @@ class TournamentService
             $consolationBracketSize,
             $consolationFormatsByStage,
             $hasConsolationThirdPlace,
+            $strongPlayerIds,
         );
     }
 

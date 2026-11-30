@@ -53,6 +53,11 @@
                     'minPlayers' => $minPlayers,
                     'minPlayersPerGroup' => $minPlayersPerGroup,
                     'participantCount' => $participantCount,
+                    'strongCandidates' => $participants
+                        ->filter(fn ($p) => $p['playerId'] !== null)
+                        ->map(fn ($p) => ['id' => (int) $p['playerId'], 'name' => $p['name']])
+                        ->values(),
+                    'oldStrongPlayerIds' => array_map('intval', (array) old('strongPlayerIds', [])),
                 ];
             @endphp
             <script type="application/json" id="tournament-start-config">
@@ -217,6 +222,44 @@
                                     </span>
                                 </div>
                             </template>
+                        </div>
+
+                        <div class="w-full max-w-2xl rounded-lg border border-border bg-bg/40 p-4"
+                             x-show="tournamentFormat === 'groups_playoff' && strongCandidates.length"
+                             x-cloak>
+                            <p class="text-accent font-semibold text-sm mb-1">Koszyk mocnych</p>
+                            <p class="text-text-secondary/70 text-xs mb-3">
+                                Zaznaczeni zawodnicy zostaną rozlosowani do różnych grup (po jednym na grupę, gdy się da).
+                                Pozostali są losowani normalnie.
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <template x-for="candidate in strongCandidates" x-bind:key="candidate.id">
+                                    <button type="button"
+                                            class="rounded-full border px-3 py-1 text-sm transition-colors"
+                                            :class="isStrong(candidate.id)
+                                                ? 'border-accent bg-accent/15 text-accent font-semibold'
+                                                : 'border-border text-text-secondary hover:border-accent/60'"
+                                            :aria-pressed="isStrong(candidate.id)"
+                                            @click="toggleStrong(candidate.id)"
+                                            x-text="candidate.name"></button>
+                                </template>
+                            </div>
+                            <template x-if="tournamentFormat === 'groups_playoff'">
+                                <div>
+                                    <template x-for="id in strongPlayerIds" x-bind:key="id">
+                                        <input type="hidden" name="strongPlayerIds[]" x-bind:value="id">
+                                    </template>
+                                </div>
+                            </template>
+                            <p class="text-text-secondary text-xs mt-3" x-show="strongPlayerIds.length" x-cloak>
+                                W koszyku: <span x-text="strongPlayerIds.length"></span>
+                            </p>
+                            <p class="text-accent text-xs mt-1"
+                               x-show="strongPlayerIds.length > groupsCount"
+                               x-cloak>
+                                Mocnych jest więcej niż grup (<span x-text="groupsCount"></span>) —
+                                w części grup trafi ich po kilku (rozkład możliwie równomierny).
+                            </p>
                         </div>
 
                         <p class="text-accent text-sm" x-show="tournamentFormat === 'groups_playoff'" x-cloak>
@@ -627,6 +670,17 @@
                 minPlayersPerGroup: config.minPlayersPerGroup ?? 3,
                 minGroups: 2,
                 participantCount: config.participantCount ?? 0,
+                strongCandidates: config.strongCandidates ?? [],
+                strongPlayerIds: config.oldStrongPlayerIds ?? [],
+                isStrong(id) {
+                    return this.strongPlayerIds.includes(id);
+                },
+                toggleStrong(id) {
+                    this.strongPlayerIds = this.isStrong(id)
+                        ? this.strongPlayerIds.filter((x) => x !== id)
+                        : [...this.strongPlayerIds, id];
+                    this.persistStartDraft();
+                },
                 init() {
                     this.onParticipantCountChange(this.participantCount, { preserveUserEdits: false });
                     this.primeConsolationMatchFormats();
@@ -677,6 +731,7 @@
                         hasConsolationThirdPlace: this.hasConsolationThirdPlace,
                         matchFormats: this.matchFormats,
                         consolationMatchFormats: this.consolationMatchFormats,
+                        strongPlayerIds: this.strongPlayerIds,
                     };
                     try {
                         sessionStorage.setItem(key, JSON.stringify(payload));
@@ -711,6 +766,10 @@
                     }
                     if (draft.playoffBracketSize != null) {
                         this.playoffBracketSize = Number(draft.playoffBracketSize);
+                    }
+                    if (Array.isArray(draft.strongPlayerIds)) {
+                        const known = this.strongCandidates.map((c) => c.id);
+                        this.strongPlayerIds = draft.strongPlayerIds.map(Number).filter((id) => known.includes(id));
                     }
                     if (draft.matchFormats && typeof draft.matchFormats === 'object') {
                         this.matchFormats = draft.matchFormats;

@@ -266,9 +266,10 @@ class TournamentManageController
     public function addRelatedGuest(Request $request, int $tournament): JsonResponse
     {
         $this->tournamentService->loadAndAuthorize($tournament);
-        $model = $this->tournamentService->getModel($tournament);
-        if ($model->season_id === null) {
-            return response()->json(['message' => 'Ten turniej nie ma gości sezonu.'], 422);
+        $model = $this->tournamentService->getModel($tournament, ['organization', 'season.organization']);
+        $organization = $model->hostOrganization();
+        if ($organization === null) {
+            return response()->json(['message' => 'Ten turniej nie jest powiązany z organizacją.'], 422);
         }
 
         $validated = $request->validate([
@@ -279,7 +280,7 @@ class TournamentManageController
             fn () => $this->guestParticipantService->addFromRelatedPool(
                 $tournament,
                 (int) $validated['playerId'],
-                (int) $model->season_id,
+                (int) $organization->id,
             ),
             $tournament,
         );
@@ -350,6 +351,8 @@ class TournamentManageController
             'grandFinalMode' => ['required_if:tournamentFormat,double_elimination', 'nullable', 'string', 'in:single,reset'],
             'hasConsolationBracket' => ['sometimes', 'boolean'],
             'hasConsolationThirdPlace' => ['sometimes', 'boolean'],
+            'strongPlayerIds' => ['sometimes', 'array'],
+            'strongPlayerIds.*' => ['integer', 'distinct'],
             'matchFormats' => ['sometimes', 'array'],
             'consolationMatchFormats' => ['sometimes', 'array'],
         ]);
