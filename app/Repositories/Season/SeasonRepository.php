@@ -152,6 +152,20 @@ class SeasonRepository
     }
 
     /**
+     * Sezony organizacji, od najnowszego startu.
+     *
+     * @return Collection<int, Season>
+     */
+    public function listForOrganization(int $organizationId): Collection
+    {
+        return Season::query()
+            ->where('organization_id', $organizationId)
+            ->orderByRaw('COALESCE(start_date, end_date, ?) DESC', ['1970-01-01'])
+            ->orderByDesc('id')
+            ->get();
+    }
+
+    /**
      * Surowy model Eloquent (np. do autoryzacji policy).
      *
      * @param  list<string>  $relations

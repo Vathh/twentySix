@@ -20,6 +20,9 @@
                     <a href="{{ route('organizations.point-scheme.edit', $organization->id) }}" class="admin-sidebar-link">
                         🏆 Punktacja turniejowa
                     </a>
+                    <a href="{{ route('organizations.tournament-seasons.edit', $organization->id) }}" class="admin-sidebar-link">
+                        🔀 Turnieje i sezony
+                    </a>
                     <a href="{{ route('organizations.relatedUsers', $organization->id) }}" class="admin-sidebar-link">
                         👥 Powiązani użytkownicy
                     </a>

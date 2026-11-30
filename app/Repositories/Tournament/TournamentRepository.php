@@ -149,6 +149,48 @@ class TournamentRepository
     }
 
     /**
+     * Turnieje sezonów organizacji, od najnowszej daty.
+     *
+     * @return Collection<int, Tournament>
+     */
+    public function seasonTournamentsForOrganization(int $organizationId): Collection
+    {
+        return Tournament::query()
+            ->with('season')
+            ->whereHas('season', fn ($season) => $season->where('organization_id', $organizationId))
+            ->orderByRaw('COALESCE(date, ?) DESC', ['1970-01-01'])
+            ->orderByDesc('id')
+            ->get();
+    }
+
+    /**
+     * Turniej jednorazowy → turniej sezonu (jak w `create`: season_id ustawione, organization_id puste).
+     */
+    public function attachToSeason(int $tournamentId, int $seasonId): void
+    {
+        $tournament = $this->findModel($tournamentId);
+        $tournament->season_id = $seasonId;
+        $tournament->organization_id = null;
+        $tournament->save();
+
+        $seasonAdminIds = Season::query()->findOrFail($seasonId)->admins()->pluck('users.id');
+        if ($seasonAdminIds->isNotEmpty()) {
+            $tournament->admins()->syncWithoutDetaching($seasonAdminIds->all());
+        }
+    }
+
+    /**
+     * Turniej sezonu → turniej jednorazowy organizacji (season_id puste, organization_id gospodarza).
+     */
+    public function detachToOneOff(int $tournamentId, int $organizationId): void
+    {
+        $tournament = $this->findModel($tournamentId);
+        $tournament->season_id = null;
+        $tournament->organization_id = $organizationId;
+        $tournament->save();
+    }
+
+    /**
      * Surowy model Eloquent (np. do autoryzacji lub przekazania do serwisów operujących na Tournament).
      */
     public function findModel(int $tournamentId, array $relations = []): Tournament

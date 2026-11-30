@@ -239,6 +239,12 @@ class TournamentDomain
         return $this->status === TournamentStatus::CREATED;
     }
 
+    /** Przypisanie do sezonu / odpięcie jest bezpieczne przed startem i po zakończeniu (nie w trakcie rozgrywek). */
+    public function canChangeSeasonMembership(): bool
+    {
+        return in_array($this->status, [TournamentStatus::CREATED, TournamentStatus::FINISHED], true);
+    }
+
     /** Czy admin może wyzerować rozgrywki i wrócić do ekranu startu. */
     public function canCancelPlay(): bool
     {

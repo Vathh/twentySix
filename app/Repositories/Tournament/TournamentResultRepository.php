@@ -48,6 +48,22 @@ class TournamentResultRepository
             ->update(['place' => $place, 'points' => $points]);
     }
 
+    public function countForTournament(int $tournamentId): int
+    {
+        return TournamentResult::where('tournament_id', $tournamentId)->count();
+    }
+
+    public function setSeasonId(int $tournamentId, int $seasonId): void
+    {
+        TournamentResult::where('tournament_id', $tournamentId)->update(['season_id' => $seasonId]);
+    }
+
+    /** Odpięcie od sezonu: wyniki zostają (miejsca), ale bez sezonu i punktów sezonowych. */
+    public function clearSeasonPoints(int $tournamentId): void
+    {
+        TournamentResult::where('tournament_id', $tournamentId)->update(['season_id' => null, 'points' => null]);
+    }
+
     public function createMany(array $tournamentResults): void
     {
         $mapped = array_map(fn (TournamentResultDomain $result) => [
@@ -99,6 +115,19 @@ class TournamentResultRepository
             ->value('player_id');
 
         return $playerId === null ? null : (int) $playerId;
+    }
+
+    /**
+     * Usuwa wyniki eliminacji playoff (nie grupowe) wskazanych graczy w turnieju.
+     *
+     * @param  list<int>  $playerIds
+     */
+    public function deletePlayoffResultsForPlayers(int $tournamentId, array $playerIds): void
+    {
+        TournamentResult::where('tournament_id', $tournamentId)
+            ->whereIn('player_id', $playerIds)
+            ->where('elimination_stage', '!=', GameStage::GROUP->value)
+            ->delete();
     }
 
     public function clearPodiumStage(int $tournamentId, GameStage $stage): void
