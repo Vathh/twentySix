@@ -82,9 +82,8 @@ export function patchRefereeState(state, entry) {
         }
         const removed = visits[visits.length - 1];
         const turn = state.turn ?? { currentPlayerIndex: 0 };
-        const backIndex = removed.bust
-            ? turn.currentPlayerIndex
-            : (Number(turn.currentPlayerIndex ?? 0) === 0 ? 1 : 0);
+        // Bust też kończy turę — cofnięcie wraca do gracza, który rzucał.
+        const backIndex = Number(turn.currentPlayerIndex ?? 0) === 0 ? 1 : 0;
         return {
             ...state,
             visits: visits.slice(0, -1),
@@ -130,9 +129,9 @@ export function patchRefereeState(state, entry) {
     const payload = entry.payload;
     const remaining = payload.bust ? payload.remainingBefore : payload.remainingAfter;
     const turn = state.turn ?? { currentPlayerIndex: 0, legOpenerIndex: 0 };
-    const nextIndex = payload.bust
-        ? turn.currentPlayerIndex
-        : (Number(turn.currentPlayerIndex ?? 0) === 0 ? 1 : 0);
+    // Bust kończy podejście jak pełna wizyta — kolejka idzie do przeciwnika.
+    // (Wcześniej bust zostawiał tę samą turę → dwa wpisy z rzędu i „-” w tabeli legów.)
+    const nextIndex = Number(turn.currentPlayerIndex ?? 0) === 0 ? 1 : 0;
     return {
         ...state,
         visits: [...(state.visits ?? []), payload],

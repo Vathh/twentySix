@@ -364,14 +364,19 @@
         <div class="w-full max-w-sm rounded-xl border border-border bg-bg-deep p-5 text-center">
             <p class="text-lg font-semibold text-accent mb-2">Rzut do bulla, kto trafił bliżej?</p>
             <div class="flex flex-col gap-2 mb-4">
-                <template x-for="(player, index) in players" :key="player.playerId ?? index">
+                <template x-for="(entry, order) in bullOffOrderedPlayers" :key="entry.player.playerId ?? entry.index">
                     <button
                         type="button"
-                        class="btn btn-primary w-full !py-4"
+                        class="btn btn-primary w-full !py-3 flex flex-col items-center gap-0.5"
                         :disabled="busy"
-                        @click="confirmBullOff(index)"
-                        x-text="player.name ?? ('Gracz ' + (index + 1))"
-                    ></button>
+                        @click="confirmBullOff(entry.index)"
+                    >
+                        <span
+                            class="text-[11px] font-bold uppercase tracking-wide opacity-90"
+                            x-text="order === 0 ? '1. rzut do bulla' : ((order + 1) + '. rzut do bulla')"
+                        ></span>
+                        <span x-text="entry.player.name ?? ('Gracz ' + (entry.index + 1))"></span>
+                    </button>
                 </template>
             </div>
             <button

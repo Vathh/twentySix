@@ -22,9 +22,14 @@ class QuickGameFfaSessionRepository
         return QuickGameFfaSession::query()->find($sessionId);
     }
 
-    public function findOrFailForLobby(int $lobbyId): QuickGameFfaSession
+    public function findOrFailForLobby(int $lobbyId, bool $lockForUpdate = false): QuickGameFfaSession
     {
-        return QuickGameFfaSession::where('lobby_id', $lobbyId)->firstOrFail();
+        $query = QuickGameFfaSession::query()->where('lobby_id', $lobbyId);
+        if ($lockForUpdate) {
+            $query->lockForUpdate();
+        }
+
+        return $query->firstOrFail();
     }
 
     public function findByQuickGameId(int $quickGameId): ?QuickGameFfaSession

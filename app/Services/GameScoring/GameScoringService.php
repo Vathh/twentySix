@@ -218,23 +218,32 @@ class GameScoringService
             return $this->broadcastState($context, $game);
         }
 
-        $legVisits = $this->gameVisitRepository->getActiveForLeg($leg->id)
-            ->where('player_id', $dto->playerId);
         if ($existing !== null) {
-            $legVisits = $legVisits->reject(fn ($visit) => (int) $visit->id === (int) $existing->id);
-        }
-        VisitRecorder::assertRemainingBeforeMatchesServer(
-            $dto->remainingBefore,
-            VisitRecorder::remainingFromLegVisits($legVisits, $context->startingScore()),
-        );
-
-        if ($existing !== null) {
+            $legVisits = $this->gameVisitRepository->getActiveForLeg($leg->id)
+                ->where('player_id', $dto->playerId)
+                ->reject(fn ($visit) => (int) $visit->id === (int) $existing->id);
+            VisitRecorder::assertRemainingBeforeMatchesServer(
+                $dto->remainingBefore,
+                VisitRecorder::remainingFromLegVisits($legVisits, $context->startingScore()),
+            );
             $this->gameVisitRepository->updateFromDto($existing, $dto);
 
             return $this->applyDartLimitAfterVisit($context, $game, $leg, $dto);
         }
 
         return DB::transaction(function () use ($context, $game, $leg, $dto) {
+            // Blokada lega: dwa równoległe requesty nie mogą wstawić dwóch wizyt tej samej tury.
+            GameLeg::query()->whereKey($leg->id)->lockForUpdate()->firstOrFail();
+
+            $legVisits = $this->gameVisitRepository->getActiveForLeg($leg->id);
+            $this->assertVisitIsPlayersTurn($context, $legVisits, $dto->playerId);
+
+            $playerVisits = $legVisits->where('player_id', $dto->playerId);
+            VisitRecorder::assertRemainingBeforeMatchesServer(
+                $dto->remainingBefore,
+                VisitRecorder::remainingFromLegVisits($playerVisits, $context->startingScore()),
+            );
+
             $this->assertCanRecordVisitDuringDartLimit($context, $leg, $dto);
             $visitNumber = $this->gameVisitRepository->nextVisitNumber($leg->id);
             $this->gameVisitRepository->create($leg->id, $visitNumber, $dto);
@@ -244,6 +253,38 @@ class GameScoringService
 
             return $this->applyDartLimitAfterVisit($context, $game, $leg, $dto);
         });
+    }
+
+    /**
+     * Po pierwszej wizycie w legu wymusza naprzemienność. Pusty leg = wybór openera (bull).
+     *
+     * @param  \Illuminate\Support\Collection<int, \App\Models\Game\GameVisit>  $legVisits
+     */
+    private function assertVisitIsPlayersTurn(
+        GameScoringContext $context,
+        $legVisits,
+        int $playerId,
+    ): void {
+        if ($legVisits->isEmpty()) {
+            return;
+        }
+
+        $playerIds = [$context->player1Id, $context->player2Id];
+        $firstPlayerId = (int) $legVisits->first()->player_id;
+        $openerIndex = array_search($firstPlayerId, $playerIds, true);
+        if ($openerIndex === false) {
+            $openerIndex = 0;
+        }
+
+        $expectedIndex = VisitRecorder::currentPlayerIndexFromVisits(
+            $legVisits,
+            $playerIds,
+            (int) $openerIndex,
+        );
+        $expectedPlayerId = (int) $playerIds[$expectedIndex];
+        if ($playerId !== $expectedPlayerId) {
+            throw new DomainException('Teraz rzuca inny gracz.');
+        }
     }
 
     /**

@@ -299,7 +299,7 @@ class QuickGameFfaScoringService
     public function recordVisit(int $lobbyId, int $userId, RecordFfaVisitDTO $dto): array
     {
         return DB::transaction(function () use ($lobbyId, $userId, $dto) {
-            $session = $this->sessionRepository->findOrFailForLobby($lobbyId);
+            $session = $this->sessionRepository->findOrFailForLobby($lobbyId, lockForUpdate: true);
             $session->loadMissing('lobby');
 
             if (! $session->isInProgress()) {

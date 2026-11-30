@@ -202,6 +202,59 @@ class GameControllerApiTest extends TestCase
             ->assertJsonFragment(['id' => $game->id]);
     }
 
+    public function test_second_visit_by_same_player_is_rejected(): void
+    {
+        $this->actAsTournamentTablet($this->tournament);
+
+        $game = Game::create([
+            'tournament_id' => $this->tournament->id,
+            'player1_id' => $this->player1->id,
+            'player2_id' => $this->player2->id,
+            'group_number' => 1,
+            'status' => GameStatus::SCHEDULED,
+        ]);
+
+        $this->postJson('/api/game/inProgress', [
+            'gameId' => $game->id,
+            'type' => 'group',
+        ])->assertOk();
+
+        $start = $this->postJson("/api/group-games/{$game->id}/legs", [
+            'player1DoubleTracked' => false,
+            'player2DoubleTracked' => false,
+        ])->assertOk();
+        $legId = $start->json('currentLeg.id');
+
+        $this->postJson("/api/group-games/{$game->id}/legs/{$legId}/visits", [
+            'playerId' => $this->player1->id,
+            'score' => 25,
+            'remainingBefore' => 501,
+            'remainingAfter' => 476,
+            'dartsInVisit' => 3,
+            'closedLeg' => false,
+            'bust' => false,
+            'clientVisitId' => (string) Str::uuid(),
+        ])->assertOk();
+
+        $this->postJson("/api/group-games/{$game->id}/legs/{$legId}/visits", [
+            'playerId' => $this->player1->id,
+            'score' => 25,
+            'remainingBefore' => 476,
+            'remainingAfter' => 451,
+            'dartsInVisit' => 3,
+            'closedLeg' => false,
+            'bust' => false,
+            'clientVisitId' => (string) Str::uuid(),
+        ])
+            ->assertStatus(422)
+            ->assertJsonFragment(['message' => 'Teraz rzuca inny gracz.']);
+
+        $this->assertSame(
+            1,
+            GameVisit::query()->where('game_leg_id', $legId)->where('is_voided', false)->count(),
+        );
+    }
+
     public function test_release_after_visit_lets_another_device_continue(): void
     {
         $this->actAsTournamentTablet($this->tournament);

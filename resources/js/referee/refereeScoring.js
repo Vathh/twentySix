@@ -330,6 +330,20 @@ export function registerRefereeScoring(Alpine) {
             return Boolean(this.state?.meta?.bullOffRequired) && !this.lossThresholdOpen;
         },
 
+        get bullOffOrderedPlayers() {
+            const list = (this.players ?? []).map((player, index) => ({ player, index }));
+            if (list.length === 0) {
+                return [];
+            }
+            const opener = Number(this.state?.turn?.legOpenerIndex ?? 0);
+            const first = ((opener % list.length) + list.length) % list.length;
+            return [...list].sort((a, b) => {
+                if (a.index === first) return -1;
+                if (b.index === first) return 1;
+                return a.index - b.index;
+            });
+        },
+
         get lossThresholdText() {
             const close = this.state?.meta?.lastLegClose;
             if (close?.reason !== 'loss_threshold') {
@@ -897,7 +911,9 @@ export function registerRefereeScoring(Alpine) {
             }
             if (event.key === 'Enter') {
                 event.preventDefault();
-                this.submitVisit();
+                if (!event.repeat) {
+                    this.submitVisit();
+                }
             }
             if (event.key === 'Escape') {
                 this.clearInput();
@@ -973,6 +989,7 @@ export function registerRefereeScoring(Alpine) {
             }
 
             this.error = '';
+            this.busy = true;
             try {
                 const legId = this.openLegId();
                 const bust = score > remainingBefore || leavesOne || cannotCheckout;
@@ -1004,6 +1021,8 @@ export function registerRefereeScoring(Alpine) {
             } catch (e) {
                 this.error = e.message || 'Nie udało się zapisać wizyty.';
                 await this.loadState({ quiet: true });
+            } finally {
+                this.busy = false;
             }
         },
 
@@ -1033,6 +1052,10 @@ export function registerRefereeScoring(Alpine) {
             }
 
             this.error = '';
+            this.busy = true;
+            // Zamknij modal od razu — drugi tap 1/2/3 nie wejdzie w finishCheckout.
+            this.checkoutDartsOpen = false;
+            this.checkoutOpen = false;
             try {
                 const remainingBefore = this.remaining(player);
                 const legId = this.openLegId();
@@ -1078,11 +1101,13 @@ export function registerRefereeScoring(Alpine) {
                     },
                 ]);
                 this.input = '';
-                this.cancelCheckout();
+                this.pendingCheckoutScore = null;
             } catch (e) {
                 this.error = e.message || 'Nie udało się zamknąć lega.';
-                this.cancelCheckout();
+                this.pendingCheckoutScore = null;
                 await this.loadState({ quiet: true });
+            } finally {
+                this.busy = false;
             }
         },
 

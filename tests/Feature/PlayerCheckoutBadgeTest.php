@@ -646,14 +646,21 @@ class PlayerCheckoutBadgeTest extends TestCase
         int $targetRemaining,
         int $starting,
     ): void {
+        $opponentId = (int) $playerId === (int) $game->player1_id
+            ? (int) $game->player2_id
+            : (int) $game->player1_id;
         $remaining = $starting;
+        $opponentRemaining = $starting;
         while ($remaining - $targetRemaining > 180) {
             $scoring->recordVisit($context, $game, $legId, $this->openVisitDto($playerId, 180, $remaining));
             $remaining -= 180;
+            // Wizyta przeciwnika — żeby kolejna wizyta znów należała do $playerId.
+            $scoring->recordVisit($context, $game, $legId, $this->openVisitDto($opponentId, 0, $opponentRemaining));
         }
         $gap = $remaining - $targetRemaining;
         if ($gap > 0) {
             $scoring->recordVisit($context, $game, $legId, $this->openVisitDto($playerId, $gap, $remaining));
+            $scoring->recordVisit($context, $game, $legId, $this->openVisitDto($opponentId, 0, $opponentRemaining));
         }
     }
 
