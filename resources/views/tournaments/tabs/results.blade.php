@@ -31,8 +31,12 @@
                 <td class="px-3 py-2 font-medium text-text sticky-player">
                     @php
                         $playerUserId = $result['player']->userId ? (int) $result['player']->userId : null;
+                        $playerId = (int) $result['player']->id;
                         $inviteState = $playerUserId && is_array($organizationInvite ?? null)
                             ? ($organizationInvite['states'][$playerUserId] ?? null)
+                            : null;
+                        $guestState = ! $playerUserId && is_array($organizationInvite ?? null)
+                            ? (($organizationInvite['guestStates'][$playerId] ?? null))
                             : null;
                     @endphp
                     <div class="flex flex-col items-start gap-1">
@@ -53,6 +57,14 @@
                             <span class="text-xs text-text-muted">Oczekuje</span>
                         @elseif($inviteState === 'member')
                             <span class="text-xs text-text-muted">W organizacji</span>
+                        @elseif($guestState === 'attachable')
+                            <form method="POST" action="{{ route('tournaments.organization-attach-guest', $tournament->id) }}">
+                                @csrf
+                                <input type="hidden" name="player_id" value="{{ $playerId }}">
+                                <button type="submit" class="text-xs font-semibold text-accent hover:underline">Dodaj do gości organizacji</button>
+                            </form>
+                        @elseif($guestState === 'member')
+                            <span class="text-xs text-text-muted">Gość organizacji</span>
                         @endif
                     </div>
                 </td>

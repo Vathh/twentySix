@@ -68,30 +68,41 @@
                         class="text-accent/70 text-xs mb-2"
                         x-show="$store.tournamentStartLive.participants.length > 12"
                     >Duża lista — przewiń, aby zobaczyć wszystkich.</p>
-                    <div class="max-h-36 sm:max-h-44 overflow-y-auto overflow-x-hidden pr-1 -mr-1">
-                        <div class="flex flex-wrap gap-2">
-                            <template x-for="p in $store.tournamentStartLive.participants" :key="(p.kind || '') + '-' + (p.invitationId || p.playerId)">
-                                <div
-                                    class="flex items-center gap-1 bg-bg text-text-secondary py-1.5 rounded-lg text-sm"
-                                    :class="p.removeUrl ? 'pl-3 pr-1' : 'px-3'"
-                                >
-                                    <span>
-                                        <span x-text="p.name"></span>
-                                        <span
-                                            class="text-xs text-accent ml-1"
-                                            x-show="p.kind === 'guest'"
-                                        >gość</span>
-                                    </span>
-                                    <button
-                                        type="button"
-                                        class="btn-mini-danger w-7 h-7 p-0 flex items-center justify-center font-bold"
-                                        title="Usuń z turnieju"
-                                        x-show="p.removeUrl"
-                                        :disabled="$store.tournamentStartLive.busyKey === ((p.kind || '') + '-' + (p.invitationId || p.playerId))"
-                                        @click="$store.tournamentStartLive.removeParticipant(p)"
-                                    >×</button>
+                    <div class="max-h-64 sm:max-h-72 overflow-y-auto overflow-x-hidden pr-1 -mr-1">
+                        <div class="people-catalog">
+                            <div class="people-letter">
+                                <div class="people-list">
+                                    <template x-for="p in $store.tournamentStartLive.participants" :key="(p.kind || '') + '-' + (p.invitationId || p.playerId)">
+                                        <div class="people-row">
+                                            <a
+                                                x-show="p.profileUrl"
+                                                :href="p.profileUrl"
+                                                class="people-row-name hover:text-accent hover:underline"
+                                                x-text="p.name"
+                                            ></a>
+                                            <span
+                                                x-show="!p.profileUrl"
+                                                class="people-row-name"
+                                                x-text="p.name"
+                                            ></span>
+                                            <div class="people-row-aside">
+                                                <span
+                                                    class="people-row-status text-accent"
+                                                    x-show="p.kind === 'guest'"
+                                                >gość</span>
+                                                <button
+                                                    type="button"
+                                                    class="people-x"
+                                                    title="Usuń z turnieju"
+                                                    x-show="p.removeUrl"
+                                                    :disabled="$store.tournamentStartLive.busyKey === ((p.kind || '') + '-' + (p.invitationId || p.playerId))"
+                                                    @click="$store.tournamentStartLive.removeParticipant(p)"
+                                                >×</button>
+                                            </div>
+                                        </div>
+                                    </template>
                                 </div>
-                            </template>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -103,18 +114,29 @@
                 @if($participantCount > 12)
                     <p class="text-accent/70 text-xs mb-2">Duża lista — przewiń, aby zobaczyć wszystkich.</p>
                 @endif
-                <div class="max-h-36 sm:max-h-44 overflow-y-auto overflow-x-hidden pr-1 -mr-1">
-                    <div class="flex flex-wrap gap-2">
-                        @foreach($participants as $participant)
-                            <div class="flex items-center gap-1 bg-bg text-text-secondary px-3 py-1.5 rounded-lg text-sm">
-                                <span>
-                                    {{ $participant['name'] }}
-                                    @if($participant['kind'] === 'guest')
-                                        <span class="text-xs text-accent ml-1">gość</span>
-                                    @endif
-                                </span>
+                <div class="max-h-64 sm:max-h-72 overflow-y-auto overflow-x-hidden pr-1 -mr-1">
+                    <div class="people-catalog">
+                        <div class="people-letter">
+                            <div class="people-list">
+                                @foreach($participants as $participant)
+                                    <div class="people-row">
+                                        @if(($participant['kind'] ?? null) === 'user' && !empty($participant['playerId']))
+                                            <a
+                                                href="{{ route('players.show', $participant['playerId']) }}"
+                                                class="people-row-name hover:text-accent hover:underline"
+                                            >{{ $participant['name'] }}</a>
+                                        @else
+                                            <span class="people-row-name">{{ $participant['name'] }}</span>
+                                        @endif
+                                        <div class="people-row-aside">
+                                            @if(($participant['kind'] ?? null) === 'guest')
+                                                <span class="people-row-status text-accent">gość</span>
+                                            @endif
+                                        </div>
+                                    </div>
+                                @endforeach
                             </div>
-                        @endforeach
+                        </div>
                     </div>
                 </div>
             @endif
@@ -398,7 +420,7 @@
                     </div>
                 </div>
 
-                @if($tournament->season)
+                @if(!empty($hasOrganizationRoster) && !empty($hostOrganizationId))
                 <div
                     x-data="{ activeTab: '{{ $addTab }}' }"
                 >
@@ -437,7 +459,7 @@
                                 @if($regulars->isEmpty())
                                     <p class="text-text-secondary text-sm">
                                         Brak powiązanych użytkowników.
-                                        <a href="{{ route('organizations.relatedUsers', $tournament->season->organization->id) }}" class="text-accent underline">Organizacja</a>
+                                        <a href="{{ route('organizations.relatedUsers', $hostOrganizationId) }}" class="text-accent underline">Organizacja</a>
                                     </p>
                                 @else
                                     <div class="flex flex-wrap gap-2 mb-4">
@@ -486,7 +508,7 @@
                                 x-show="$store.tournamentStartLive.relatedGuests.length === 0"
                             >
                                 Brak powiązanych gości.
-                                <a href="{{ route('organizations.guests', $tournament->season->organization->id) }}" class="text-accent underline">Organizacja</a>
+                                <a href="{{ route('organizations.guests', $hostOrganizationId) }}" class="text-accent underline">Organizacja</a>
                             </p>
                             <div
                                 class="flex flex-wrap gap-3"

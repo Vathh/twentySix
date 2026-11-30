@@ -18,12 +18,12 @@ class TournamentGuestParticipantService
         private TournamentRepository $tournamentRepository,
     ) {}
 
-    public function addFromRelatedPool(int $tournamentId, int $playerId, int $seasonId): void
+    public function addFromRelatedPool(int $tournamentId, int $playerId, int $organizationId): void
     {
         $this->assertTournamentOpen($tournamentId);
 
         $relatedGuestIds = $this->playerRepository
-            ->getSeasonGuests($seasonId)
+            ->getOrganizationGuests($organizationId)
             ->pluck('id');
 
         if (! $relatedGuestIds->contains($playerId)) {

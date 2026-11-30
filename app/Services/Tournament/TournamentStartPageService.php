@@ -31,18 +31,19 @@ class TournamentStartPageService
      */
     public function build(TournamentDomain $tournament, int $tournamentId, Request $request): array
     {
-        $tournamentModel = $this->tournamentRepository->findModel($tournamentId);
+        $tournamentModel = $this->tournamentRepository->findModel($tournamentId, ['organization', 'season.organization']);
         if ($tournamentModel->status === TournamentStatus::CREATED) {
             $tournamentModel = $this->joinRequestService->ensureJoinCode($tournamentModel);
         }
-        $seasonId = $tournament->season?->id;
+        $hostOrganization = $tournamentModel->hostOrganization();
+        $organizationId = $hostOrganization?->id;
 
         $invitations = $this->invitationService->getForTournament($tournamentId);
         $invitationByUserId = $invitations->keyBy(fn ($inv) => $inv->userId);
 
-        $regulars = $seasonId !== null
+        $regulars = $organizationId !== null
             ? $this->playerService
-                ->getRelatedRegisteredUsers($seasonId)
+                ->getOrganizationRelatedRegisteredUsers($organizationId)
                 ->map(function ($player) use ($invitationByUserId) {
                     $invitation = $invitationByUserId->get($player->userId);
 
@@ -62,9 +63,9 @@ class TournamentStartPageService
         $tournamentGuests = $this->playerService->getTournamentGuestParticipants($tournamentId);
         $tournamentGuestIds = $tournamentGuests->pluck('id');
 
-        $relatedGuests = $seasonId !== null
+        $relatedGuests = $organizationId !== null
             ? $this->playerService
-                ->getSeasonGuests($seasonId)
+                ->getOrganizationGuests($organizationId)
                 ->map(fn ($guest) => [
                     'playerId' => $guest->id,
                     'name' => $guest->name,
@@ -163,6 +164,8 @@ class TournamentStartPageService
                 ? $this->joinRequestService->joinUrl($tournamentModel)
                 : null,
             'addTab' => $addTab,
+            'hostOrganizationId' => $organizationId,
+            'hasOrganizationRoster' => $organizationId !== null,
             'canManageParticipants' => $tournament->status === TournamentStatus::CREATED,
             'groupCountOptions' => $groupCountOptions,
             'bracketOptionsByGroupCount' => $bracketOptionsByGroupCount,
@@ -246,13 +249,13 @@ class TournamentStartPageService
             $tournamentModel = $this->joinRequestService->ensureJoinCode($tournamentModel);
         }
 
-        $seasonId = $tournamentModel->season_id !== null ? (int) $tournamentModel->season_id : null;
+        $host = $tournamentModel->hostOrganization();
+        $organizationId = $host?->id !== null ? (int) $host->id : null;
         $invitations = $this->invitationService->getForTournament($tournamentId);
         $invitationByUserId = $invitations->keyBy(fn ($inv) => $inv->userId);
         $participantCount = count($this->buildParticipantsLive($tournamentId));
         $groupCountOptions = TournamentStartRules::allowedGroupCountsForPlayers($participantCount);
         $bracketOptions = TournamentStartRules::bracketOptionsByGroupCountForPlayers($participantCount);
-        $host = $tournamentModel->organization ?? $tournamentModel->season?->organization;
         $presets = is_array($host?->match_format_presets) ? $host->match_format_presets : [];
         $presetSource = $presets !== [] ? $presets : null;
         $defaultFormats = OrganizationMatchFormatPresets::defaultsByStage($presetSource);
@@ -280,10 +283,10 @@ class TournamentStartPageService
             $byBracketDe[(string) $bracketSize] = $stageMap(GameStage::forEliminationBracketSize($bracketSize, includeThird: false));
         }
 
-        $regulars = $seasonId === null
+        $regulars = $organizationId === null
             ? []
             : $this->playerService
-                ->getRelatedRegisteredUsers($seasonId)
+                ->getOrganizationRelatedRegisteredUsers($organizationId)
                 ->map(function ($player) use ($invitationByUserId) {
                     $invitation = $invitationByUserId->get($player->userId);
 
@@ -301,10 +304,10 @@ class TournamentStartPageService
                 ->all();
 
         $tournamentGuestIds = $this->playerService->getTournamentGuestParticipants($tournamentId)->pluck('id');
-        $relatedGuests = $seasonId === null
+        $relatedGuests = $organizationId === null
             ? []
             : $this->playerService
-                ->getSeasonGuests($seasonId)
+                ->getOrganizationGuests($organizationId)
                 ->map(fn ($guest) => [
                     'playerId' => $guest->id,
                     'name' => $guest->name,
@@ -381,7 +384,9 @@ class TournamentStartPageService
             'joinUrl' => $tournamentModel->join_code
                 ? $this->joinRequestService->joinUrl($tournamentModel)
                 : null,
-            'hasSeason' => $seasonId !== null,
+            'hasSeason' => $tournamentModel->season_id !== null,
+            'hasOrganizationRoster' => $organizationId !== null,
+            'hostOrganizationId' => $organizationId,
             'groupCountOptions' => array_values($groupCountOptions),
             'bracketOptionsByGroupCount' => $bracketOptionsJson,
             'startConfigPreview' => $preview,
@@ -477,6 +482,9 @@ class TournamentStartPageService
                 'playerId' => $p['playerId'],
                 'name' => $p['name'],
                 'invitationId' => $p['invitationId'],
+                'profileUrl' => $p['kind'] === 'user' && $p['playerId']
+                    ? route('players.show', $p['playerId'], false)
+                    : null,
                 'removeUrl' => $p['kind'] === 'user' && $p['invitationId']
                     ? route('tournaments.invitations.remove', [$tournamentId, $p['invitationId']], false)
                     : ($p['kind'] === 'guest'

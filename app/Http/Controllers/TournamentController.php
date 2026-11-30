@@ -14,6 +14,7 @@ use App\Queries\GetTournamentData;
 use App\ViewModels\TournamentDataViewModel;
 use App\Services\GameScoring\GameAuthorizationService;
 use App\Services\Organization\OrganizationInvitationService;
+use App\Services\Player\PlayerService;
 use App\Services\Retention\ApplicationEntityDeletionService;
 use App\Services\Stats\CompetitionThreeDartAverageService;
 use App\Services\Tournament\LoginCodeService;
@@ -60,6 +61,7 @@ class TournamentController extends Controller
         private TournamentCancelService $tournamentCancelService,
         private ApplicationEntityDeletionService $applicationEntityDeletionService,
         private OrganizationInvitationService $organizationInvitationService,
+        private PlayerService $playerService,
     ) {}
 
     public function index(Request $request)
@@ -569,20 +571,22 @@ class TournamentController extends Controller
 
     public function addGuestParticipant(Request $request, int $tournamentId): RedirectResponse|JsonResponse
     {
-        $tournament = $this->loadAndAuthorize($tournamentId);
+        $this->loadAndAuthorize($tournamentId);
+        $model = $this->tournamentService->getModel($tournamentId, ['organization', 'season.organization']);
 
         $validated = $request->validate([
             'player_id' => 'required|integer|exists:players,id',
         ]);
 
-        if ($tournament->season === null) {
+        $organization = $model->hostOrganization();
+        if ($organization === null) {
             if ($request->wantsJson()) {
                 return response()->json([
-                    'message' => 'Ten turniej nie jest powiązany z sezonem — dodawaj uczestników przez wyszukiwanie użytkowników.',
+                    'message' => 'Ten turniej nie jest powiązany z organizacją — dodawaj uczestników przez wyszukiwanie użytkowników.',
                 ], 422);
             }
 
-            return back()->with('error', 'Ten turniej nie jest powiązany z sezonem — dodawaj uczestników przez wyszukiwanie użytkowników.');
+            return back()->with('error', 'Ten turniej nie jest powiązany z organizacją — dodawaj uczestników przez wyszukiwanie użytkowników.');
         }
 
         return $this->respondToAction(
@@ -590,7 +594,7 @@ class TournamentController extends Controller
             fn () => $this->guestParticipantService->addFromRelatedPool(
                 $tournamentId,
                 (int) $validated['player_id'],
-                $tournament->season->id,
+                (int) $organization->id,
             ),
             'Gość dodany do turnieju',
             fn () => $this->joinActionPayload($tournamentId, 'Gość dodany do turnieju'),
@@ -654,6 +658,8 @@ class TournamentController extends Controller
             'grandFinalMode' => ['required_if:tournamentFormat,double_elimination', 'nullable', 'string', 'in:single,reset'],
             'hasConsolationBracket' => ['sometimes', 'boolean'],
             'hasConsolationThirdPlace' => ['sometimes', 'boolean'],
+            'strongPlayerIds' => ['sometimes', 'array'],
+            'strongPlayerIds.*' => ['integer', 'distinct'],
         ]);
 
         try {
@@ -814,8 +820,45 @@ class TournamentController extends Controller
             ->with('success', 'Wysłano zaproszenie do organizacji');
     }
 
+    public function attachGuestParticipantToOrganization(Request $request, Tournament $tournament): RedirectResponse
+    {
+        $validated = $request->validate([
+            'player_id' => 'required|integer|exists:players,id',
+        ]);
+
+        $tournament->loadMissing(['organization', 'season.organization']);
+        $host = $tournament->hostOrganization();
+        abort_unless(
+            $host !== null
+            && $tournament->status === TournamentStatus::FINISHED
+            && Gate::allows('update', $host),
+            403,
+        );
+
+        $playerId = (int) $validated['player_id'];
+        $participantGuestIds = $tournament->results()
+            ->with('player')
+            ->get()
+            ->filter(fn ($result) => $result->player !== null && $result->player->user_id === null)
+            ->map(fn ($result) => (int) $result->player->id)
+            ->all();
+        abort_unless(in_array($playerId, $participantGuestIds, true), 422);
+
+        try {
+            $this->playerService->attachGuestToOrganization($playerId, (int) $host->id);
+        } catch (ValidationException $e) {
+            return redirect()
+                ->route('tournaments.show', ['tournament' => $tournament->id, 'tab' => 'results'])
+                ->with('error', collect($e->errors())->flatten()->first() ?? 'Nie udało się dodać gościa.');
+        }
+
+        return redirect()
+            ->route('tournaments.show', ['tournament' => $tournament->id, 'tab' => 'results'])
+            ->with('success', 'Dodano gościa do organizacji');
+    }
+
     /**
-     * @return array{states: array<int, string>}|null
+     * @return array{states: array<int, string>, guestStates: array<int, string>}|null
      */
     private function organizationInviteForFinishedTournament(Tournament $tournament, TournamentDataViewModel $viewModel): ?array
     {
@@ -839,8 +882,33 @@ class TournamentController extends Controller
             ->map(fn ($id) => (int) $id)
             ->all();
 
+        $guestPlayerIds = $viewModel->results()
+            ->map(fn (array $row) => $row['player'] ?? null)
+            ->filter(fn ($player) => $player !== null && $player->userId === null)
+            ->map(fn ($player) => (int) $player->id)
+            ->values()
+            ->all();
+
+        $guestOrgById = \App\Models\Player\Player::query()
+            ->whereIn('id', $guestPlayerIds)
+            ->get(['id', 'organization_id'])
+            ->keyBy('id');
+
+        $guestStates = [];
+        foreach ($guestPlayerIds as $playerId) {
+            $organizationId = $guestOrgById->get($playerId)?->organization_id;
+            if ($organizationId !== null && (int) $organizationId === (int) $organization->id) {
+                $guestStates[$playerId] = 'member';
+            } elseif ($organizationId !== null) {
+                $guestStates[$playerId] = 'other';
+            } else {
+                $guestStates[$playerId] = 'attachable';
+            }
+        }
+
         return [
             'states' => $this->organizationInvitationService->statesForUsers($organization->id, $userIds),
+            'guestStates' => $guestStates,
         ];
     }
 

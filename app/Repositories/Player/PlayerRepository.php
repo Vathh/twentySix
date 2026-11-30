@@ -128,6 +128,47 @@ class PlayerRepository
         };
     }
 
+    /**
+     * Podpina istniejącego gościa turnieju (bez konta) do puli gości organizacji.
+     *
+     * @throws ValidationException
+     */
+    public function attachGuestToOrganization(int $playerId, int $organizationId): void
+    {
+        $player = Player::query()->findOrFail($playerId);
+        if ($player->user_id !== null) {
+            throw ValidationException::withMessages([
+                'player_id' => 'To nie jest gość — użyj zaproszenia użytkownika.',
+            ]);
+        }
+
+        if ((int) $player->organization_id === $organizationId) {
+            return;
+        }
+
+        if ($player->organization_id !== null) {
+            throw ValidationException::withMessages([
+                'player_id' => 'Ten gość należy już do innej organizacji.',
+            ]);
+        }
+
+        $organization = Organization::with(['relatedUsers.player', 'guests'])->findOrFail($organizationId);
+        $nameTaken = collect($organization->relatedUsers)
+            ->map(fn ($user) => $user->player)
+            ->filter()
+            ->merge($organization->guests)
+            ->contains(fn ($existing) => strcasecmp((string) $existing->name, (string) $player->name) === 0);
+
+        if ($nameTaken) {
+            throw ValidationException::withMessages([
+                'player_id' => 'Gracz o tej nazwie już istnieje w tej organizacji.',
+            ]);
+        }
+
+        $player->organization_id = $organizationId;
+        $player->save();
+    }
+
     public function removeGuest(int $playerId, AssignableEntityType $targetType, int $targetId): void
     {
         $player = Player::query()->find($playerId);
@@ -353,12 +394,19 @@ class PlayerRepository
     {
         $season = Season::with(['organization.relatedUsers.player'])->findOrFail($seasonId);
 
-        return collect($season->organization->relatedUsers)
-            ->map(fn ($user) => $user->player)
-            ->filter()
-            ->unique('id')
-            ->map(fn ($player) => PlayerDomain::fromEloquent($player))
-            ->values();
+        return $this->mapOrganizationRelatedUsers($season->organization);
+    }
+
+    /**
+     * Zarejestrowani użytkownicy organizacji (bez gości) — bez pośrednictwa sezonu.
+     *
+     * @return Collection<int, PlayerDomain>
+     */
+    public function getOrganizationRelatedRegisteredUsers(int $organizationId): Collection
+    {
+        $organization = Organization::with(['relatedUsers.player'])->findOrFail($organizationId);
+
+        return $this->mapOrganizationRelatedUsers($organization);
     }
 
     /**
@@ -370,7 +418,40 @@ class PlayerRepository
     {
         $season = Season::with(['organization.guests'])->findOrFail($seasonId);
 
-        return $season->organization->guests
+        return $this->mapOrganizationGuests($season->organization);
+    }
+
+    /**
+     * Goście organizacji (bez zarejestrowanych) — bez pośrednictwa sezonu.
+     *
+     * @return Collection<int, PlayerDomain>
+     */
+    public function getOrganizationGuests(int $organizationId): Collection
+    {
+        $organization = Organization::with(['guests'])->findOrFail($organizationId);
+
+        return $this->mapOrganizationGuests($organization);
+    }
+
+    /**
+     * @return Collection<int, PlayerDomain>
+     */
+    private function mapOrganizationRelatedUsers(Organization $organization): Collection
+    {
+        return collect($organization->relatedUsers)
+            ->map(fn ($user) => $user->player)
+            ->filter()
+            ->unique('id')
+            ->map(fn ($player) => PlayerDomain::fromEloquent($player))
+            ->values();
+    }
+
+    /**
+     * @return Collection<int, PlayerDomain>
+     */
+    private function mapOrganizationGuests(Organization $organization): Collection
+    {
+        return $organization->guests
             ->unique('id')
             ->map(fn ($player) => PlayerDomain::fromEloquent($player))
             ->values();

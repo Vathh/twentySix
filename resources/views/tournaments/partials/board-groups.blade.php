@@ -65,6 +65,7 @@
                         @foreach($roster as $player)
                             <th title="{{ $player->name }}">{{ $columnLabel($player->name) }}</th>
                         @endforeach
+                        <th title="Bilans legów">Bilans</th>
                         <th title="Punkty">Pkt</th>
                         <th title="Miejsce">Poz.</th>
                     </tr>
@@ -144,6 +145,7 @@
                                     @endif
                                 @endif
                             @endforeach
+                            <td data-group-standing="{{ $number }}" data-player-id="{{ $rowPlayer->id }}" data-standing-field="diff">{{ $standing?->matchUnitsDifference ?? 0 }}</td>
                             <td data-group-standing="{{ $number }}" data-player-id="{{ $rowPlayer->id }}" data-standing-field="points">{{ $standing?->points ?? 0 }}</td>
                             <td class="is-place" data-group-standing="{{ $number }}" data-player-id="{{ $rowPlayer->id }}" data-standing-field="place">{{ $standing?->place ?? '' }}</td>
                         </tr>

@@ -47,6 +47,11 @@ class PlayerService
         }
     }
 
+    public function attachGuestToOrganization(int $playerId, int $organizationId): void
+    {
+        $this->playerRepository->attachGuestToOrganization($playerId, $organizationId);
+    }
+
     public function removeGuest(int $playerId, AssignableEntityType $targetType, int $targetId): void
     {
         $this->playerRepository->removeGuest($playerId, $targetType, $targetId);
@@ -72,9 +77,25 @@ class PlayerService
     /**
      * @return Collection<int, PlayerDomain>
      */
+    public function getOrganizationRelatedRegisteredUsers(int $organizationId): Collection
+    {
+        return $this->playerRepository->getOrganizationRelatedRegisteredUsers($organizationId);
+    }
+
+    /**
+     * @return Collection<int, PlayerDomain>
+     */
     public function getSeasonGuests(int $seasonId): Collection
     {
         return $this->playerRepository->getSeasonGuests($seasonId);
+    }
+
+    /**
+     * @return Collection<int, PlayerDomain>
+     */
+    public function getOrganizationGuests(int $organizationId): Collection
+    {
+        return $this->playerRepository->getOrganizationGuests($organizationId);
     }
 
     /**

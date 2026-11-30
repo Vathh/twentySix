@@ -170,7 +170,7 @@ class TournamentControllerTest extends TestCase
             'date' => '2024-06-01',
         ]);
 
-        $response = $this->get("/tournaments/{$tournament->id}/start");
+        $response = $this->get("/tournaments/{$tournament->id}");
 
         $response->assertOk();
         $response->assertSee("x-data=\"{ activeTab: 'registered' }\"", false);
@@ -794,7 +794,7 @@ class TournamentControllerTest extends TestCase
         $this->actingAs($this->adminUser)
             ->get(route('tournaments.edit', $live))
             ->assertOk()
-            ->assertSee('tylko nazwę')
+            ->assertSee('Po starcie można zmienić nazwę i opis')
             ->assertDontSee('name="date"', false);
 
         $this->actingAs($this->adminUser)
@@ -803,7 +803,7 @@ class TournamentControllerTest extends TestCase
                 'date' => '2025-01-01',
             ])
             ->assertRedirect(route('tournaments.show', $live))
-            ->assertSessionHas('success', 'Zapisano nazwę turnieju.');
+            ->assertSessionHas('success', 'Zapisano dane turnieju.');
 
         $this->assertDatabaseHas('tournaments', [
             'id' => $live->id,

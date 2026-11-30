@@ -1675,13 +1675,13 @@
     }
 
     .history-result--win {
-        color: var(--color-accent);
-        background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+        color: var(--color-success);
+        background: color-mix(in srgb, var(--color-success) 16%, transparent);
     }
 
     .history-result--loss {
-        color: var(--color-text-muted);
-        background: color-mix(in srgb, var(--color-text-muted) 14%, transparent);
+        color: var(--color-danger);
+        background: color-mix(in srgb, var(--color-danger) 16%, transparent);
     }
 
     .history-score {

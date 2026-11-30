@@ -116,9 +116,6 @@
                         <span class="text-text">{{ $row['name'] }}</span>
                         <span class="text-text-secondary">{{ $row['score'] ?? '—' }} · {{ $row['completedAt'] ?? '—' }}</span>
                     </div>
-                    @if(!empty($row['stats']))
-                        <pre class="mt-2 text-xs text-text-secondary overflow-x-auto whitespace-pre-wrap">{{ json_encode($row['stats'], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) }}</pre>
-                    @endif
                 </div>
             @empty
                 <p class="text-text-muted text-sm">Brak ukończonych prób.</p>
@@ -135,9 +132,6 @@
                         <a href="{{ route('admin.users.training', $row['userId']) }}" class="text-accent hover:underline">{{ $row['name'] }}</a>
                         <span class="text-text-secondary">{{ $row['score'] ?? '—' }} · {{ $row['completedAt'] ?? '—' }}</span>
                     </div>
-                    @if(!empty($row['stats']))
-                        <pre class="mt-2 text-xs text-text-secondary overflow-x-auto whitespace-pre-wrap">{{ json_encode($row['stats'], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) }}</pre>
-                    @endif
                 </div>
             @empty
                 <p class="text-text-muted text-sm">Brak ukończonych prób.</p>
