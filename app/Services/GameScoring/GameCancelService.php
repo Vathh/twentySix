@@ -5,21 +5,14 @@ namespace App\Services\GameScoring;
 use App\Enums\GameKind;
 use App\Enums\GameStatus;
 use App\Enums\LeagueGameStatus;
-use App\Events\GameScoringCancelled;
-use App\Repositories\Career\PlayerGameSnapshotRepository;
-use App\Repositories\Game\GameLegPlayerStatRepository;
-use App\Repositories\Game\GameLegRepository;
 use App\Repositories\Game\GameRepository;
-use App\Repositories\Game\GameVisitRepository;
 use App\Repositories\League\LeagueGameRepository;
 use App\Repositories\PlayoffGame\PlayoffGameRepository;
-use App\Services\Badge\BadgeAwardService;
 use App\Services\Tournament\TournamentGroupMatrixLiveService;
 use App\Services\Tournament\TournamentPlayoffBracketLiveService;
 use App\Support\GameScoring\GameScoringContext;
 use App\Support\Http\DomainExceptionHttp;
 use DomainException;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 class GameCancelService
@@ -28,11 +21,7 @@ class GameCancelService
         private GameRepository $gameRepository,
         private PlayoffGameRepository $playoffGameRepository,
         private LeagueGameRepository $leagueGameRepository,
-        private GameLegRepository $gameLegRepository,
-        private GameVisitRepository $gameVisitRepository,
-        private GameLegPlayerStatRepository $gameLegPlayerStatRepository,
-        private PlayerGameSnapshotRepository $playerGameSnapshotRepository,
-        private BadgeAwardService $badgeAwardService,
+        private GameScoringWipeService $scoringWipeService,
         private TournamentGroupMatrixLiveService $groupMatrixLiveService,
         private TournamentPlayoffBracketLiveService $playoffBracketLiveService,
     ) {}
@@ -56,11 +45,11 @@ class GameCancelService
         $context = GameScoringContext::fromGroupGame($game);
 
         DB::transaction(function () use ($context, $game) {
-            $this->wipeScoring($context, $game);
+            $this->scoringWipeService->wipe($context, $game);
             $this->gameRepository->resetToScheduled($game);
         });
 
-        $this->broadcastCancelled($context);
+        $this->scoringWipeService->broadcastWiped($context);
         $fresh = $this->gameRepository->findModelOrNull($gameId);
         if ($fresh !== null) {
             $this->groupMatrixLiveService->pushFromGroupGame($fresh, false);
@@ -75,11 +64,11 @@ class GameCancelService
         $tournamentId = (int) $game->tournament_id;
 
         DB::transaction(function () use ($context, $game) {
-            $this->wipeScoring($context, $game);
+            $this->scoringWipeService->wipe($context, $game);
             $this->playoffGameRepository->resetToScheduled($game);
         });
 
-        $this->broadcastCancelled($context);
+        $this->scoringWipeService->broadcastWiped($context);
         $this->playoffBracketLiveService->pushTournament($tournamentId);
     }
 
@@ -90,39 +79,11 @@ class GameCancelService
         $context = GameScoringContext::fromLeagueGame($game);
 
         DB::transaction(function () use ($context, $game) {
-            $this->wipeScoring($context, $game);
+            $this->scoringWipeService->wipe($context, $game);
             $this->leagueGameRepository->resetToScheduled($game);
         });
 
-        $this->broadcastCancelled($context);
-    }
-
-    private function wipeScoring(GameScoringContext $context, Model $sourceable): void
-    {
-        $this->badgeAwardService->retractForGame($context->kind, $context->gameId);
-
-        $legIds = $this->gameLegRepository->getForContext($context)
-            ->pluck('id')
-            ->map(fn ($id) => (int) $id)
-            ->all();
-
-        $this->gameVisitRepository->deleteForLegIds($legIds);
-        $this->gameLegPlayerStatRepository->deleteForLegIds($legIds);
-        $this->gameLegRepository->deleteForContext($context);
-        $this->playerGameSnapshotRepository->deleteForSourceable($sourceable);
-    }
-
-    private function broadcastCancelled(GameScoringContext $context): void
-    {
-        $run = static function () use ($context): void {
-            broadcast(new GameScoringCancelled($context));
-        };
-
-        if (DB::transactionLevel() > 0) {
-            DB::afterCommit($run);
-        } else {
-            $run();
-        }
+        $this->scoringWipeService->broadcastWiped($context);
     }
 
     private function assertTournamentCancellable(GameStatus $status): void

@@ -265,14 +265,22 @@ class PlayoffGameRepository
         $game->save();
     }
 
-    public function resetToScheduled(PlayoffGame $game): void
-    {
+    /**
+     * Mecz wraca do oczekujących. Wynik startowy domyślnie 0:0; przy ponownym otwarciu
+     * zakończonego meczu można podać wynik częściowy, od którego gra jest kontynuowana.
+     */
+    public function resetToScheduled(
+        PlayoffGame $game,
+        int $player1Score = 0,
+        int $player2Score = 0,
+        int $currentSetNumber = 1,
+    ): void {
         $game->status = GameStatus::SCHEDULED;
-        $game->player1_score = 0;
-        $game->player2_score = 0;
+        $game->player1_score = $player1Score;
+        $game->player2_score = $player2Score;
         $game->player1_legs_in_set = 0;
         $game->player2_legs_in_set = 0;
-        $game->current_set_number = 1;
+        $game->current_set_number = $currentSetNumber;
         $game->winner_id = null;
         $game->finished_at = null;
         $game->scoring_token_id = null;
@@ -305,6 +313,18 @@ class PlayoffGameRepository
         }
 
         $game->{$column} = $playerId;
+        $game->save();
+    }
+
+    public function clearPlayerSlot(int $tournamentId, string $slot, \App\Enums\PlayerSlot $playerSlot): void
+    {
+        $game = $this->findModelByTournamentSlot($tournamentId, $slot);
+        if ($game === null) {
+            return;
+        }
+
+        $column = $playerSlot === \App\Enums\PlayerSlot::A ? 'player1_id' : 'player2_id';
+        $game->{$column} = null;
         $game->save();
     }
 

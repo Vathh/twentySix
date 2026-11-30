@@ -291,6 +291,7 @@ class GameDetailService
             'usesSetScore' => $context->matchFormat->usesSetScore(),
             'canCorrectResult' => $canCorrectResult,
             'canCancelGame' => $leagueFields['canCancelLeague'] || ($canCorrectResult && $status === GameStatus::IN_PROGRESS->value),
+            'canReopenGame' => $canCorrectResult && $status === GameStatus::FINISHED->value,
             'status' => $status,
             'player1' => $game->player1,
             'player2' => $game->player2,

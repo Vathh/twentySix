@@ -16,6 +16,7 @@ use App\Http\Controllers\LeagueSeasonController;
 use App\Http\Controllers\MyCompetitionsController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\OrganizationPointSchemeController;
+use App\Http\Controllers\OrganizationTournamentSeasonController;
 use App\Http\Controllers\PagesController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PlayerController;
@@ -65,6 +66,11 @@ Route::post('/games/{type}/{id}/cancel', [GameViewController::class, 'cancel'])
     ->whereNumber('id')
     ->middleware('auth')
     ->name('games.cancel');
+Route::post('/games/{type}/{id}/reopen', [GameViewController::class, 'reopen'])
+    ->where('type', 'group|playoff')
+    ->whereNumber('id')
+    ->middleware('auth')
+    ->name('games.reopen');
 Route::get('/games/{type}/{id}/live', [GameViewController::class, 'live'])
     ->where('type', 'group|playoff|quick|league')
     ->whereNumber('id')
@@ -331,6 +337,10 @@ Route::prefix('organizations/{organization}')->group(function () {
     Route::put('/point-scheme', [OrganizationPointSchemeController::class, 'update'])->name('organizations.point-scheme.update');
     Route::post('/point-scheme/reset', [OrganizationPointSchemeController::class, 'reset'])->name('organizations.point-scheme.reset');
 
+    Route::get('/tournament-seasons', [OrganizationTournamentSeasonController::class, 'edit'])->name('organizations.tournament-seasons.edit');
+    Route::post('/tournament-seasons/attach', [OrganizationTournamentSeasonController::class, 'attach'])->name('organizations.tournament-seasons.attach');
+    Route::post('/tournament-seasons/detach', [OrganizationTournamentSeasonController::class, 'detach'])->name('organizations.tournament-seasons.detach');
+
     Route::get('/admins', [OrganizationController::class, 'admins'])->name('organizations.admins');
     Route::post('/admins/add', [OrganizationController::class, 'addAdmin'])->name('organizations.admins.add');
     Route::delete('/admins/remove', [OrganizationController::class, 'removeAdmin'])->name('organizations.admins.remove');
@@ -420,6 +430,9 @@ Route::prefix('tournaments/{tournament}')->group(function () {
     Route::post('/organization-invite', [TournamentController::class, 'inviteParticipantToOrganization'])
         ->middleware('auth')
         ->name('tournaments.organization-invite');
+    Route::post('/organization-attach-guest', [TournamentController::class, 'attachGuestParticipantToOrganization'])
+        ->middleware('auth')
+        ->name('tournaments.organization-attach-guest');
     Route::post('/join-requests/{joinRequest}/approve', [TournamentController::class, 'approveJoinRequest'])->name('tournaments.join-requests.approve');
     Route::post('/join-requests/{joinRequest}/reject', [TournamentController::class, 'rejectJoinRequest'])->name('tournaments.join-requests.reject');
     Route::post('/participants/guests/add', [TournamentController::class, 'addGuestParticipant'])->name('tournaments.participants.guests.add');

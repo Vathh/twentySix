@@ -104,6 +104,15 @@ class TournamentResultService
         $this->resultRepository->clearPodiumStage($tournamentId, $stage);
     }
 
+    /**
+     * Cofa wyniki playoff (eliminacja / podium) uczestników meczu, który wraca do gry.
+     */
+    public function retractPlayoffGameResults(int $tournamentId, int $player1Id, int $player2Id): void
+    {
+        $this->resultRepository->deletePlayoffResultsForPlayers($tournamentId, [$player1Id, $player2Id]);
+        $this->overallPlaceService->recalculateOverallPlaces($tournamentId);
+    }
+
     private function upsertPodiumPlace(int $tournamentId, int $playerId, GameStage $stage, int $place): void
     {
         if ($this->playerRepository->isByePlayerId($playerId)) {

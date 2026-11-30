@@ -112,6 +112,8 @@
             </div>
         @endif
 
+        @include('games.partials.reopen-game')
+
         @include('games.partials.league-manage')
 
         @include('games.partials.cancel-game', [

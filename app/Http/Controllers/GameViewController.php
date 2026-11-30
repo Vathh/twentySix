@@ -9,6 +9,7 @@ use App\Services\Game\GameOverlayTickerService;
 use App\Services\GameScoring\GameAuthorizationService;
 use App\Services\GameScoring\GameCancelService;
 use App\Services\GameScoring\GameDetailService;
+use App\Services\GameScoring\GameReopenService;
 use App\Services\GameScoring\GameResultCorrectionService;
 use App\Services\GameScoring\GameScoringService;
 use App\Models\Tournament\Tournament;
@@ -27,6 +28,7 @@ class GameViewController extends Controller
         private GameScoringService $gameScoringService,
         private GameResultCorrectionService $gameResultCorrectionService,
         private GameCancelService $gameCancelService,
+        private GameReopenService $gameReopenService,
         private GameAuthorizationService $gameAuthorizationService,
         private GameOverlayTickerService $gameOverlayTickerService,
     ) {}
@@ -94,6 +96,38 @@ class GameViewController extends Controller
         return redirect()
             ->route('games.show', ['type' => $type, 'id' => $id])
             ->with('success', 'Mecz anulowany. Można rozegrać go od nowa.');
+    }
+
+    public function reopen(Request $request, string $type, int $id): RedirectResponse
+    {
+        $kind = GameDetailService::kindFromRoute($type);
+        $detail = $this->gameDetailService->build($kind, $id);
+
+        $this->gameAuthorizationService->authorizeTournamentGame(
+            $detail['tournamentId'] ?? null,
+            $kind,
+        );
+
+        $validated = $request->validate([
+            'player1_score' => ['required', 'integer', 'min:0', 'max:15'],
+            'player2_score' => ['required', 'integer', 'min:0', 'max:15'],
+            'current_password' => ['required', 'current_password'],
+        ], [
+            'player1_score.required' => 'Podaj wynik pierwszego gracza.',
+            'player2_score.required' => 'Podaj wynik drugiego gracza.',
+            'current_password.current_password' => 'Hasło jest nieprawidłowe.',
+        ]);
+
+        $this->gameReopenService->reopen(
+            $kind,
+            $id,
+            (int) $validated['player1_score'],
+            (int) $validated['player2_score'],
+        );
+
+        return redirect()
+            ->route('games.show', ['type' => $type, 'id' => $id])
+            ->with('success', 'Mecz otwarty ponownie. Sędziowanie wznowi się od ustawionego wyniku.');
     }
 
     public function live(string $type, int $id): View|RedirectResponse

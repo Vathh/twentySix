@@ -72,8 +72,11 @@ class PlayoffService
     /**
      * Gdy sąsiednia para grup jest już rozstrzygnięta, tworzy drabinkę główną
      * (albo uzupełnia oczekujące sloty). Status turnieju zostaje przy grupach.
+     *
+     * $clearUnknownSlots: gdy grupa przestała być rozstrzygnięta (ponownie otwarty mecz grupowy),
+     * oczekujące sloty jej par wracają do TBD zamiast zostać z nieaktualnym graczem.
      */
-    public function syncEarlyMainSlots(int $tournamentId): void
+    public function syncEarlyMainSlots(int $tournamentId, bool $clearUnknownSlots = false): void
     {
         $tournament = $this->tournamentRepository->findModel($tournamentId);
         if ($tournament->format !== TournamentFormat::GroupsPlayoff) {
@@ -119,11 +122,12 @@ class PlayoffService
                 break;
             }
         }
-        if (! $hasKnownSide) {
+        $bracketExists = $this->gameRepository->existsForTournament($tournamentId, BracketSide::Main);
+        if (! $hasKnownSide && ! ($clearUnknownSlots && $bracketExists)) {
             return;
         }
 
-        if (! $this->gameRepository->existsForTournament($tournamentId, BracketSide::Main)) {
+        if (! $bracketExists) {
             $bracketSize = $this->tournamentRepository->getBracketSize($tournamentId);
             $playoffGames = $this->bracketFactory->create($tournamentId, $bracketSize, $pairs);
             $this->gameRepository->createMany(
@@ -139,7 +143,7 @@ class PlayoffService
         $games = $this->gameRepository->mainRoundGames($tournamentId, $round);
         foreach ($pairs as $index => $pair) {
             $game = $games->get($index);
-            if ($game === null || ($pair[0] === null && $pair[1] === null)) {
+            if ($game === null || (! $clearUnknownSlots && $pair[0] === null && $pair[1] === null)) {
                 continue;
             }
             $this->gameRepository->replaceScheduledPlayers($game, $pair[0], $pair[1]);
@@ -480,6 +484,70 @@ class PlayoffService
     {
         $this->propagateResult($dto, $gameToUpdate);
         $this->resolveScheduledByes($gameToUpdate->tournamentId);
+    }
+
+    /**
+     * Cofa awans graczy z zakończonego meczu playoff (przy ponownym otwarciu meczu).
+     * Sloty docelowe muszą być jeszcze oczekujące — inaczej drabinka już poszła dalej.
+     */
+    public function retractAdvancement(PlayoffGameDomain $game): void
+    {
+        $targets = $this->advancementTargets($game);
+
+        foreach ($targets as [$slot, $playerSlot]) {
+            $target = $this->gameRepository->findModelByTournamentSlot($game->tournamentId, $slot);
+            if ($target !== null && $target->status !== \App\Enums\GameStatus::SCHEDULED) {
+                throw new \DomainException(
+                    'Nie można otworzyć meczu ponownie — kolejny mecz drabinki już trwa albo jest zakończony. '
+                    .'Najpierw otwórz ponownie lub anuluj mecz następny.',
+                    \App\Support\Http\DomainExceptionHttp::UNPROCESSABLE,
+                );
+            }
+        }
+
+        foreach ($targets as [$slot, $playerSlot]) {
+            $this->gameRepository->clearPlayerSlot($game->tournamentId, $slot, $playerSlot);
+        }
+    }
+
+    /**
+     * Sloty, do których wynik meczu mógł skierować graczy (lustro propagateResult).
+     *
+     * @return list<array{0: string, 1: PlayerSlot}>
+     */
+    private function advancementTargets(PlayoffGameDomain $game): array
+    {
+        if ($game->slot === 'GF1') {
+            if (! $this->gameRepository->slotExists($game->tournamentId, 'GF2')) {
+                return [];
+            }
+
+            return [['GF2', PlayerSlot::A], ['GF2', PlayerSlot::B]];
+        }
+
+        if ($game->slot === 'GF2' || PlayoffSlotIds::isTerminal($game->slot)) {
+            return [];
+        }
+
+        $targets = [];
+        $winnerDestination = null;
+
+        if ($game->winnerDestinationSlot !== null) {
+            $winnerDestination = WinnerDestination::parse($game->winnerDestinationSlot);
+            $targets[] = [$winnerDestination->playoffSlot, $winnerDestination->playerSlot];
+        }
+
+        if ($game->loserDestinationSlot !== null) {
+            $loserDestination = WinnerDestination::parse($game->loserDestinationSlot);
+            $targets[] = [$loserDestination->playoffSlot, $loserDestination->playerSlot];
+        } elseif ($winnerDestination !== null && PlayoffSlotIds::isFinalSlot($winnerDestination->playoffSlot)) {
+            $thirdSlot = PlayoffSlotIds::thirdSlotForFinal($winnerDestination->playoffSlot);
+            if ($this->gameRepository->slotExists($game->tournamentId, $thirdSlot)) {
+                $targets[] = [$thirdSlot, $winnerDestination->playerSlot];
+            }
+        }
+
+        return $targets;
     }
 
     private function propagateResult(GameResultDTO $dto, PlayoffGameDomain $gameToUpdate): void

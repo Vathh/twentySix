@@ -42,6 +42,32 @@ final class GameLegScoreValidator
     }
 
     /**
+     * Wynik częściowy (mecz jeszcze trwa): żaden gracz nie osiągnął progu zwycięstwa, dopuszczalne 0:0.
+     * Używane przy ponownym otwarciu zakończonego meczu — gra toczy się dalej od tego wyniku.
+     */
+    public static function assertPartialScore(int $player1Score, int $player2Score, MatchFormat $format): void
+    {
+        $toWin = $format->scoreToWin();
+        $unit = $format->scoreUnit();
+
+        if ($player1Score < 0 || $player2Score < 0) {
+            throw new DomainException("Wynik w {$unit} nie może być ujemny.");
+        }
+
+        if ($player1Score >= $toWin || $player2Score >= $toWin) {
+            $max = $toWin - 1;
+            throw new DomainException(
+                "Wynik częściowy musi być niższy niż {$toWin} {$unit} u każdego gracza (maksymalnie {$max}). "
+                .'Zakończony wynik ustaw przez korektę wyniku.',
+            );
+        }
+
+        if ($format->isBestOf() && $format->isSingleSet() && ($player1Score + $player2Score) >= $format->winLength) {
+            throw new DomainException('Wynik częściowy nie może kończyć meczu — rozegrano już wszystkie legi.');
+        }
+    }
+
+    /**
      * @return array{0: int, 1: int}
      */
     public static function walkoverScores(
