@@ -310,7 +310,7 @@ Każda lotka jest zapisana jako cel S z numerem sektora albo Bull oraz trafiona 
 
 ### 5.13. Checkout 41+
 
-10 minut. Start od 41. Na liczbę najwyżej 3 lotki, jedna wizyta na wartość. Zamknięcie jak w X01: dokładnie zero, ostatnia lotka w double. Przestrzelenie, zostawienie 1 i inna ostatnia lotka są bustem i nie zamykają. Bust domyka wizytę. Sukces wchodzi o jeden w górę. Porażka schodzi o jeden, nie niżej niż 41. Niedokończona wizyta na końcu czasu nie zamyka i nie wchodzi do wyniku ani do statystyk. Wizyta rozliczona przed końcem czasu zostaje.
+10 minut. Wpisywanie tylko „Każdy rzut osobno”. Nie ma trybu sumy ani wyboru sposobu wpisywania na szczegółach. Start od 41. Checkpoint (minimum) też startuje od 41. Na liczbę najwyżej 3 lotki, jedna wizyta na wartość. Zamknięcie jak w X01: dokładnie zero, ostatnia lotka w double. Przestrzelenie, zostawienie 1 i inna ostatnia lotka są bustem i nie zamykają. Bust domyka wizytę. Sukces wchodzi o jeden w górę. Porażka schodzi o jeden, nie niżej niż aktualny checkpoint. Zamknięcie w jednej lub dwóch lotkach podnosi checkpoint o 1. Zamknięcie w trzech lotkach checkpointu nie zmienia. Niedokończona wizyta na końcu czasu nie zamyka i nie wchodzi do wyniku ani do statystyk. Wizyta rozliczona przed końcem czasu zostaje.
 
 Zapisujemy najwyższy zamknięty checkout, nawet jeśli później zawodnik zejdzie niżej. Od niego liczy się wynik:
 
@@ -320,19 +320,17 @@ Zapisujemy najwyższy zamknięty checkout, nawet jeśli później zawodnik zejdz
 
 Stąd 49 to 41, 50 to 46, 51 to 53, 52 to 60. Górnego limitu nie ma.
 
-W trybie „Każdy rzut osobno” zbieramy skuteczność na doublach tak jak w Catch20. Lotka wpada do tej listy tylko wtedy, gdy przed nią licznik da się zamknąć jedną podwójną: 2 to D1, 4 to D2, aż do 40 jako D20. Ta podwójna jest celem lotki. Trafienie to dokładnie ten dubel. Każda inna lotka z tego licznika, także 0 i bust, jest pudłem na ten sam cel. Suma trzech rzutów nie rozbija lotek, więc tej listy nie zbiera.
+Zbieramy skuteczność na doublach tak jak w Catch20. Lotka wpada do tej listy tylko wtedy, gdy przed nią licznik da się zamknąć jedną podwójną: 2 to D1, 4 to D2, aż do 40 jako D20. Ta podwójna jest celem lotki. Trafienie to dokładnie ten dubel. Każda inna lotka z tego licznika, także 0 i bust, jest pudłem na ten sam cel.
 
-Na serwer i do podsumowania idzie wynik oraz, w trybie lotek, liczba prób i trafień każdego dubla, w który poszła choć jedna lotka. Listy kolejnych lotek nie ma. Dubel, do którego ćwiczenie nie doszło, nie ma wpisu. Niedokończona wizyta na końcu czasu nie zostawia lotek.
+Na serwer i do podsumowania idzie wynik oraz liczba prób i trafień każdego dubla, w który poszła choć jedna lotka. Listy kolejnych lotek nie ma. Dubel, do którego ćwiczenie nie doszło, nie ma wpisu. Niedokończona wizyta na końcu czasu nie zostawia lotek.
 
-Na ekranie szczegółów, nad „Rozpocznij”, są „Suma trzech rzutów” i „Każdy rzut osobno”. Zaznaczony jest ostatni wybór z tego telefonu. Na górze ekranu ćwiczenia, na środku, jest zegar „Zostało” i pasek, który wypełnia się wraz z upływem. Rusza wraz ze startem. Przez ostatnie 5 sekund leci tykanie i kończy się razem z czasem. Po upływie czasu gra dzwonek i ćwiczenie przechodzi do podsumowania.
+Na górze ekranu ćwiczenia, na środku, jest zegar „Zostało” i pasek, który wypełnia się wraz z upływem. Rusza wraz ze startem. Przez ostatnie 5 sekund leci tykanie i kończy się razem z czasem. Po upływie czasu gra dzwonek i ćwiczenie przechodzi do podsumowania.
 
-Pod zegarem jest okno trzech wartości checkoutu i ramka na środku. Ramka stoi w miejscu. Aktualnie zamykana wartość jest w ramce. Na starcie w ramce jest 41, z prawej 42, z lewej nie ma wartości poniżej 41. Karuzela przesuwa się dopiero po rozliczeniu wizyty. Sukces: wartości jadą w lewo i w ramce staje się wyższa o jeden. Porażka: wartości jadą w prawo i w ramce staje się niższa o jeden. Nieudane 41 zostawia karuzelę na 41. Bust w trybie lotek też rozlicza wizytę i rusza karuzelę jak porażka.
+Pod zegarem jest okno trzech wartości checkoutu i ramka na środku. Ramka stoi w miejscu. Aktualnie zamykana wartość jest w ramce. Na starcie w ramce jest 41, z prawej 42, z lewej nie ma wartości poniżej checkpointu. Karuzela przesuwa się dopiero po rozliczeniu wizyty. Sukces: wartości jadą w lewo i w ramce staje się wyższa o jeden. Porażka: wartości jadą w prawo i w ramce staje się niższa o jeden, ale nie poniżej checkpointu. Nieudane podejście przy wartości równej checkpointowi zostawia karuzelę na miejscu. Bust też rozlicza wizytę i rusza karuzelę jak porażka.
 
-W trybie sumy zawodnik sam liczy punkty. Pod karuzelą jest napis „Zamknij wskazany checkout w trzech lotkach” i dwa duże przyciski: Fail po lewej, Check po prawej. Check zamyka aktualną wartość od razu, bez dodatkowego potwierdzenia. Fail kończy próbę bez zamknięcia. Nie ma klawiatury cyfr ani wpisywania sumy.
+Pod karuzelą jest duży licznik pozostałych punktów. Na starcie wizyty równa się wartości z ramki i maleje po lotkach, jak w X01. Jest też „Lotka nr 1”, „Lotka nr 2”, „Lotka nr 3”. Wpisywanie jest jak w X01: pola lotki. Cofnij zdejmuje ostatnią lotkę, także tę, która właśnie rozliczyła wizytę (trzecia lotka, bust albo zamknięcie). Cofanie może iść przez rozliczone wizyty aż do początku ćwiczenia.
 
-W trybie lotek pod karuzelą jest duży licznik pozostałych punktów. Na starcie wizyty równa się wartości z ramki i maleje po lotkach, jak w X01. Jest też „Lotka nr 1”, „Lotka nr 2”, „Lotka nr 3”. Wpisywanie jest jak w X01: pola lotki. Cofnij zdejmuje ostatnią lotkę, także tę, która właśnie rozliczyła wizytę (trzecia lotka, bust albo zamknięcie). W trybie lotek cofanie może iść przez rozliczone wizyty aż do początku ćwiczenia. W trybie sumy Cofnij zdejmuje ostatni Fail albo Check i może iść aż do początku ćwiczenia.
-
-W trakcie nie ma punktacji ani najwyższego zamkniętego checkoutu. W podsumowaniu widać wynik oraz, w trybie lotek, próby i trafienia każdego dubla, w który poszła choć jedna lotka.
+W trakcie nie ma punktacji ani najwyższego zamkniętego checkoutu. W podsumowaniu widać wynik oraz próby i trafienia każdego dubla, w który poszła choć jedna lotka.
 
 ### 5.14. Checkout Bull 81+
 

@@ -183,14 +183,16 @@ Na drodze powrotnej do 25 punktów za Bull dodaje się wartość odpowiadającą
 
 **Czas:** 10 minut.
 
+**Wpisywanie:** tylko lotka po lotce. Brak trybu sumy i wyboru sposobu wpisywania.
+
 ### Przebieg
 
-- Zawodnik rozpoczyna od checkoutu 41.
+- Zawodnik rozpoczyna od checkoutu 41. Checkpoint (minimum) też startuje od 41.
 - Na zamknięcie każdej wartości ma maksymalnie 3 lotki.
 - Po udanym zamknięciu przechodzi o jeden poziom wyżej.
-- Po nieudanym zamknięciu cofa się o jeden poziom.
-- Przykład: nieudana próba zamknięcia 44 oznacza powrót do 43, a nie do 41.
-- Nie można zejść poniżej 41.
+- Po nieudanym zamknięciu cofa się o jeden poziom, ale nie poniżej aktualnego checkpointu.
+- Zamknięcie w jednej lub dwóch lotkach podnosi checkpoint o 1. Zamknięcie w trzech lotkach nie zmienia checkpointu.
+- Przykład: nieudana próba zamknięcia 44 oznacza powrót do 43. Jeśli wcześniej był jeden udany checkout dwulotkowy, checkpoint wynosi 42 — przy kolejnych porażkach nie spadnie poniżej 42.
 
 ### Zapis wyniku i punktacja
 
