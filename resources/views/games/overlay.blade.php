@@ -45,6 +45,97 @@
         x-init="init()"
     >
         <div class="game-overlay-dock">
+            <div
+                class="game-overlay-stat-panel"
+                x-bind:class="{ 'is-visible': !!statPanel }"
+                x-show="statPanel"
+                x-cloak
+                x-transition:enter="game-overlay-stat-panel-enter"
+                x-transition:enter-start="game-overlay-stat-panel-enter-start"
+                x-transition:enter-end="game-overlay-stat-panel-enter-end"
+                x-transition:leave="game-overlay-stat-panel-leave"
+                x-transition:leave-start="game-overlay-stat-panel-leave-start"
+                x-transition:leave-end="game-overlay-stat-panel-leave-end"
+                x-bind:data-type="statPanel?.type || ''"
+                aria-live="polite"
+            >
+                <div class="game-overlay-stat-panel-inner">
+                    <p class="game-overlay-stat-panel-title" x-text="statPanel?.panel?.title || ''"></p>
+                    <template x-if="statPanel?.type === 'scoring_buckets'">
+                        <div class="game-overlay-stat-table">
+                            <div class="game-overlay-stat-table-head">
+                                <span x-text="statPanel.panel.players.left"></span>
+                                <span></span>
+                                <span x-text="statPanel.panel.players.right"></span>
+                            </div>
+                            <template x-for="row in (statPanel.panel.rows || [])" :key="row.label">
+                                <div class="game-overlay-stat-table-row">
+                                    <span class="game-overlay-stat-num" x-text="row.left"></span>
+                                    <span class="game-overlay-stat-label" x-text="row.label"></span>
+                                    <span class="game-overlay-stat-num" x-text="row.right"></span>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                    <template x-if="statPanel?.type === 'leg_darts'">
+                        <div class="game-overlay-stat-table">
+                            <div class="game-overlay-stat-table-head">
+                                <span x-text="statPanel.panel.players.left"></span>
+                                <span class="game-overlay-stat-label">Leg</span>
+                                <span x-text="statPanel.panel.players.right"></span>
+                            </div>
+                            <template x-for="row in (statPanel.panel.legs || [])" :key="row.legNumber">
+                                <div class="game-overlay-stat-table-row">
+                                    <span class="game-overlay-stat-num" x-text="row.left ?? ''"></span>
+                                    <span class="game-overlay-stat-label" x-text="row.legNumber"></span>
+                                    <span class="game-overlay-stat-num" x-text="row.right ?? ''"></span>
+                                </div>
+                            </template>
+                            <p
+                                class="game-overlay-stat-empty"
+                                x-show="!(statPanel.panel.legs || []).length"
+                                x-cloak
+                            >Brak ukończonych legów</p>
+                        </div>
+                    </template>
+                    <template x-if="statPanel?.type === 'checkouts'">
+                        <div class="game-overlay-stat-split">
+                            <div class="game-overlay-stat-side">
+                                <p class="game-overlay-stat-side-name" x-text="statPanel.panel.players.left"></p>
+                                <p class="game-overlay-stat-side-values" x-text="(statPanel.panel.left || []).join(' · ') || '—'"></p>
+                            </div>
+                            <div class="game-overlay-stat-side is-right">
+                                <p class="game-overlay-stat-side-name" x-text="statPanel.panel.players.right"></p>
+                                <p class="game-overlay-stat-side-values" x-text="(statPanel.panel.right || []).join(' · ') || '—'"></p>
+                            </div>
+                        </div>
+                    </template>
+                    <template x-if="statPanel?.type === 'highest_checkout'">
+                        <div class="game-overlay-stat-split">
+                            <div class="game-overlay-stat-side">
+                                <p class="game-overlay-stat-side-name" x-text="statPanel.panel.left.name"></p>
+                                <p class="game-overlay-stat-side-hero" x-text="statPanel.panel.left.value ?? '—'"></p>
+                            </div>
+                            <div class="game-overlay-stat-side is-right">
+                                <p class="game-overlay-stat-side-name" x-text="statPanel.panel.right.name"></p>
+                                <p class="game-overlay-stat-side-hero" x-text="statPanel.panel.right.value ?? '—'"></p>
+                            </div>
+                        </div>
+                    </template>
+                    <template x-if="statPanel?.type === 'first_nine'">
+                        <div class="game-overlay-stat-split">
+                            <div class="game-overlay-stat-side">
+                                <p class="game-overlay-stat-side-name" x-text="statPanel.panel.left.name"></p>
+                                <p class="game-overlay-stat-side-hero" x-text="statPanel.panel.left.display"></p>
+                            </div>
+                            <div class="game-overlay-stat-side is-right">
+                                <p class="game-overlay-stat-side-name" x-text="statPanel.panel.right.name"></p>
+                                <p class="game-overlay-stat-side-hero" x-text="statPanel.panel.right.display"></p>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
             <div class="game-overlay-scorebug" aria-live="polite">
                 <div
                     class="game-overlay-player is-left"

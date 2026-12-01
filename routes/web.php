@@ -9,6 +9,7 @@ use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\FeedModerationController;
 use App\Http\Controllers\FriendInvitationController;
 use App\Http\Controllers\FriendsController;
+use App\Http\Controllers\GameOverlayStatPanelController;
 use App\Http\Controllers\GameViewController;
 use App\Http\Controllers\InvitationsController;
 use App\Http\Controllers\LeagueController;
@@ -79,6 +80,29 @@ Route::get('/games/{type}/{id}/overlay', [GameViewController::class, 'overlay'])
     ->where('type', 'group|playoff|quick|league')
     ->whereNumber('id')
     ->name('games.overlay');
+Route::get('/games/{type}/{id}/overlay-summary', [GameViewController::class, 'overlaySummary'])
+    ->where('type', 'group|playoff')
+    ->whereNumber('id')
+    ->name('games.overlay-summary');
+Route::get('/games/{type}/{id}/overlay-summary/state', [GameViewController::class, 'overlaySummaryState'])
+    ->where('type', 'group|playoff')
+    ->whereNumber('id')
+    ->name('games.overlay-summary.state');
+Route::get('/games/{type}/{id}/overlay-controls', [GameOverlayStatPanelController::class, 'show'])
+    ->where('type', 'group|playoff')
+    ->whereNumber('id')
+    ->middleware('auth')
+    ->name('games.overlay-controls');
+Route::post('/games/{type}/{id}/overlay-controls/show', [GameOverlayStatPanelController::class, 'triggerShow'])
+    ->where('type', 'group|playoff')
+    ->whereNumber('id')
+    ->middleware('auth')
+    ->name('games.overlay-controls.show');
+Route::post('/games/{type}/{id}/overlay-controls/hide', [GameOverlayStatPanelController::class, 'triggerHide'])
+    ->where('type', 'group|playoff')
+    ->whereNumber('id')
+    ->middleware('auth')
+    ->name('games.overlay-controls.hide');
 Route::get('/games/{type}/{id}/overlay-ticker', [GameViewController::class, 'overlayTicker'])
     ->where('type', 'group|playoff')
     ->whereNumber('id')

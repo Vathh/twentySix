@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\GameKind;
 use App\Enums\GameStatus;
 use App\Http\Requests\WebGameResultRequest;
+use App\Services\Game\GameOverlayStatPanelService;
 use App\Services\Game\GameOverlayTickerService;
 use App\Services\GameScoring\GameAuthorizationService;
 use App\Services\GameScoring\GameCancelService;
@@ -31,6 +32,7 @@ class GameViewController extends Controller
         private GameReopenService $gameReopenService,
         private GameAuthorizationService $gameAuthorizationService,
         private GameOverlayTickerService $gameOverlayTickerService,
+        private GameOverlayStatPanelService $gameOverlayStatPanelService,
     ) {}
 
     public function show(string $type, int $id): View
@@ -180,6 +182,33 @@ class GameViewController extends Controller
             'overlayPreview' => $request->boolean('preview'),
             'reverb' => ReverbClientConfig::forWeb(),
         ]));
+    }
+
+    public function overlaySummary(Request $request, string $type, int $id): View
+    {
+        $kind = GameDetailService::kindFromRoute($type);
+        [$detail, $context] = array_slice($this->gameDetailService->buildShell($kind, $id), 0, 2);
+        $panel = $this->gameOverlayStatPanelService->matchSummary($kind, $id);
+
+        return view('games.overlay-summary', array_merge($detail, [
+            'summaryPanel' => $panel,
+            'summaryStateUrl' => route('games.overlay-summary.state', ['type' => $type, 'id' => $id]),
+            'broadcastChannel' => $context->broadcastChannelName(),
+            'overlayBg' => $request->query('bg') === 'solid' ? 'solid' : 'transparent',
+            'overlayPreview' => $request->boolean('preview'),
+            'reverb' => ReverbClientConfig::forWeb(),
+        ]));
+    }
+
+    public function overlaySummaryState(string $type, int $id): JsonResponse
+    {
+        $kind = GameDetailService::kindFromRoute($type);
+
+        return response()
+            ->json([
+                'panel' => $this->gameOverlayStatPanelService->matchSummary($kind, $id),
+            ])
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate');
     }
 
     public function overlayTicker(Request $request, string $type, int $id): RedirectResponse

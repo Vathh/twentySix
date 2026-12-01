@@ -4,6 +4,8 @@ import { animateScoreDown } from './tickingScore.js';
 
 const GAME_STATE_EVENTS = ['game.state', '.game.state'];
 const GAME_CANCELLED_EVENTS = ['game.cancelled', '.game.cancelled'];
+const OVERLAY_STAT_PANEL_EVENTS = ['overlay.stat_panel', '.overlay.stat_panel'];
+const STAT_PANEL_AUTO_HIDE_MS = 10000;
 
 function visitHighlightTier(visit) {
     if (!visit || visit.bust) {
@@ -54,6 +56,8 @@ export function registerGameLiveViewer(Alpine) {
     Alpine.data('gameLiveViewer', (config) => {
         let calloutTimer = null;
         let calloutToken = 0;
+        let statPanelTimer = null;
+        let statPanelToken = 0;
 
         return {
         state: config.initialState ?? null,
@@ -67,6 +71,7 @@ export function registerGameLiveViewer(Alpine) {
         overlayFx: config.overlayFx === true,
         flashCallout: null,
         flashCalloutTimer: null,
+        statPanel: null,
         visitFlash: null,
         visitFlashTimer: null,
         announcedVisitSignature: '',
@@ -143,6 +148,7 @@ export function registerGameLiveViewer(Alpine) {
                 this.pollTimer = null;
             }
             this.clearCallout();
+            this.clearStatPanel();
             if (this.visitFlashTimer) {
                 clearTimeout(this.visitFlashTimer);
                 this.visitFlashTimer = null;
@@ -203,6 +209,11 @@ export function registerGameLiveViewer(Alpine) {
             GAME_CANCELLED_EVENTS.forEach((eventName) => {
                 channel.bind(eventName, () => {
                     this.redirectToShow();
+                });
+            });
+            OVERLAY_STAT_PANEL_EVENTS.forEach((eventName) => {
+                channel.bind(eventName, (payload) => {
+                    this.onStatPanelEvent(normalizePayload(payload) ?? payload);
                 });
             });
 
@@ -552,6 +563,49 @@ export function registerGameLiveViewer(Alpine) {
             }
             this.flashCalloutTimer = null;
             this.flashCallout = null;
+        },
+
+        onStatPanelEvent(payload) {
+            if (!this.overlayFx || !payload || typeof payload !== 'object') {
+                return;
+            }
+            if (payload.action === 'hide') {
+                this.clearStatPanel();
+                return;
+            }
+            if (payload.action !== 'show' || !payload.type || !payload.panel) {
+                return;
+            }
+            this.showStatPanel({
+                type: payload.type,
+                panel: payload.panel,
+                shownAt: payload.shownAt ?? null,
+            });
+        },
+
+        showStatPanel(panel) {
+            statPanelToken += 1;
+            const token = statPanelToken;
+            if (statPanelTimer) {
+                clearTimeout(statPanelTimer);
+                statPanelTimer = null;
+            }
+            this.statPanel = panel;
+            statPanelTimer = setTimeout(() => {
+                if (token !== statPanelToken) {
+                    return;
+                }
+                this.clearStatPanel();
+            }, STAT_PANEL_AUTO_HIDE_MS);
+        },
+
+        clearStatPanel() {
+            statPanelToken += 1;
+            if (statPanelTimer) {
+                clearTimeout(statPanelTimer);
+                statPanelTimer = null;
+            }
+            this.statPanel = null;
         },
 
         dismissCalloutIfSuperseded() {

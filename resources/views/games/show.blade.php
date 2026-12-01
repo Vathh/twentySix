@@ -28,7 +28,7 @@
             @endif
         </div>
 
-        @if($status === 'in_progress')
+        @if(in_array($status, ['in_progress', 'finished'], true) && in_array($kind, ['group', 'playoff', 'quick', 'league'], true))
             <div class="mb-4">
                 @include('games.partials.overlay-obs-link')
             </div>
