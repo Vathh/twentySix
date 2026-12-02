@@ -1,8 +1,8 @@
-# Mecz kamerkowy 1v1 (web) — na później
+# Mecz kamerkowy 1v1 (web)
 
-**Stan:** świadomie odłożone. **Nie implementować**, dopóki temat nie wróci z backlogu ([`NEXT_STEPS.md`](NEXT_STEPS.md)).
+**Stan:** dostępne tylko dla platform adminów w panelu `/admin` → „Mecz kamerkowy” (`/admin/webcam`). Zwykli użytkownicy nie widzą linku i dostają 403 na trasach. Publiczne udostępnienie — później ([`NEXT_STEPS.md`](NEXT_STEPS.md)).
 
-Osobny mecz na stronie: dwóch zalogowanych graczy, każdy przy własnej tarczy, laptop obok oche, dwie kamerki. Obaj widzą swój podgląd i podgląd przeciwnika, wynik wpisują obok obrazu.
+Osobny mecz na stronie: dwóch zalogowanych administratorów platformy, każdy przy własnej tarczy, laptop obok oche, dwie kamerki. Obaj widzą swój podgląd i podgląd przeciwnika, wynik wpisują obok obrazu.
 
 ## Poza tym tematem
 
@@ -33,11 +33,11 @@ Gdy routery puszczają ruch, pakiety idą bezpośrednio (STUN tylko podaje publi
 
 Wynik (wizyty, tura) leci osobno od obrazu, jak dziś stan meczu. Klatka wideo może nie dojść, a wizyta i tak jest zapisana.
 
-## Mecz, gdy temat wróci
+## Mecz (admin-only na main)
 
-Pierwsza wersja, którą da się zagrać:
+Pierwsza wersja, którą da się zagrać (dziś za `platform.admin`):
 
-- dwóch zalogowanych, zaproszenie do pokoju na webie,
+- dwóch zalogowanych adminów platformy, zaproszenie do pokoju z `/admin/webcam`,
 - przed startem sprawdzian kadru (tarcza w całości, gracz w kadrze),
 - każdy wpisuje **swoje** wizyty; drugi patrzy na tarczę i twarz,
 - „nie było widać” zatrzymuje lega do wyjaśnienia na żywo,

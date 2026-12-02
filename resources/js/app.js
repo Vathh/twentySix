@@ -22,6 +22,7 @@ import { registerReportDialog } from './reportDialog.js';
 import { observeFeedEnd, registerHomeFeed } from './activityFeed.js';
 import { registerPlayerCareer } from './playerCareer.js';
 import { registerPlayerAvatarCrop } from './playerAvatarCrop.js';
+import { registerWebcamMatch } from './webcamMatch.js';
 
 registerGameLiveViewer(alpine);
 registerFfaLiveViewer(alpine);
@@ -45,6 +46,7 @@ registerReportDialog(alpine);
 registerHomeFeed(alpine);
 registerPlayerCareer(alpine);
 registerPlayerAvatarCrop(alpine);
+registerWebcamMatch(alpine);
 
 function registerSiteChromeOffsets() {
     const header = document.querySelector('.site-header');

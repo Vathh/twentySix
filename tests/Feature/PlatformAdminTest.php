@@ -62,7 +62,8 @@ class PlatformAdminTest extends TestCase
             ->get('/admin')
             ->assertOk()
             ->assertSee('Panel platformy')
-            ->assertSee('Użytkownicy');
+            ->assertSee('Użytkownicy')
+            ->assertSee('Mecz kamerkowy');
     }
 
     public function test_platform_admin_can_toggle_can_create_organizations(): void

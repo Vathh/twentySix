@@ -12,6 +12,7 @@
         <div class="flex flex-wrap gap-2">
             <a href="{{ route('admin.training.index') }}" class="btn btn-secondary">Trening</a>
             <a href="{{ route('admin.push.index') }}" class="btn btn-secondary">Push</a>
+            <a href="{{ route('admin.webcam.index') }}" class="btn btn-secondary">Mecz kamerkowy</a>
             <a href="{{ route('admin.reports') }}" class="btn btn-secondary">Zgłoszenia</a>
             <a href="{{ route('admin.deleted') }}" class="btn btn-secondary">Usunięte byty</a>
             <a href="{{ route('admin.users') }}" class="btn btn-primary">Użytkownicy</a>
