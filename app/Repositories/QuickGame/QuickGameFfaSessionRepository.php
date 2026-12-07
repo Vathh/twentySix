@@ -74,4 +74,18 @@ class QuickGameFfaSessionRepository
             ->with(['lobby.players.player'])
             ->get();
     }
+
+    /**
+     * Sesje each_own w toku (do reconcilacji presence / timeoutów).
+     *
+     * @return Collection<int, QuickGameFfaSession>
+     */
+    public function findInProgressEachOwn(): Collection
+    {
+        return QuickGameFfaSession::query()
+            ->where('status', QuickGameFfaSession::STATUS_IN_PROGRESS)
+            ->where('scoring_mode', 'each_own')
+            ->with('lobby')
+            ->get();
+    }
 }

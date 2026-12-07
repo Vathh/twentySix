@@ -152,6 +152,11 @@ class QuickGameFfaScoringService
         $session = $this->sessionRepository->findOrFailForLobby($lobbyId);
         $session->loadMissing('lobby');
 
+        $reconciled = $this->syncStalePresence($session);
+        if ($reconciled !== null) {
+            return $reconciled;
+        }
+
         if (strtolower((string) $session->game_type) === MatchFormat::GAME_TYPE_CRICKET) {
             return $this->cricketScoringService->getState($lobbyId, $userId);
         }
@@ -168,7 +173,6 @@ class QuickGameFfaScoringService
             return $this->cricket56ScoringService->getState($lobbyId, $userId);
         }
 
-        $this->syncStalePresence($session);
         $visits = $this->visitRepository->getActiveForSession($session);
         $presence = $this->buildPresencePayload($session);
 
@@ -733,7 +737,11 @@ class QuickGameFfaScoringService
             );
         }
 
-        $this->syncStalePresence($session);
+        $reconciled = $this->syncStalePresence($session);
+        if ($reconciled !== null) {
+            return $reconciled;
+        }
+
         $visits = $this->visitRepository->getActiveForSession($session);
         $presence = $this->buildPresencePayload($session);
         $state = $this->stateBuilder->build($session, $visits, $userId, $presence);
@@ -741,45 +749,23 @@ class QuickGameFfaScoringService
         return FfaStateBroadcaster::emit((int) $session->lobby_id, $state);
     }
 
-    private function syncStalePresence(\App\Models\QuickGame\QuickGameFfaSession $session): void
+    /**
+     * Heartbeat stale + timeouty disconnect (auto-left / abort). Lazy resolve PresenceService
+     * unika cyklu DI Presence ↔ Scoring.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function syncStalePresence(\App\Models\QuickGame\QuickGameFfaSession $session): ?array
     {
         if (! $session->isInProgress()) {
-            return;
+            return null;
         }
 
-        // Na jednym urządzeniu host wpisuje wszystkich — heartbeat innych nie ma znaczenia.
         if ($session->scoring_mode === 'one_device') {
-            return;
+            return null;
         }
 
-        $playerIds = array_map('intval', $session->player_order ?? []);
-        $trackableIds = $this->heartbeatTrackedPlayerIds($playerIds);
-        if ($trackableIds === []) {
-            return;
-        }
-
-        $this->presenceRepository->markStaleAsDisconnected(
-            $session,
-            $trackableIds,
-            QuickGameFfaPresenceService::HEARTBEAT_TIMEOUT_SECONDS,
-        );
-    }
-
-    /**
-     * ID graczy śledzonych heartbeatem (bez gości lokalnych bez konta).
-     *
-     * @param  array<int, int>  $playerIds
-     * @return array<int, int>
-     */
-    private function heartbeatTrackedPlayerIds(array $playerIds): array
-    {
-        if ($playerIds === []) {
-            return [];
-        }
-
-        $guestIds = $this->playerRepository->getGuestPlayerIds($playerIds);
-
-        return FfaSessionRulesDomain::heartbeatTrackedPlayerIds($playerIds, $guestIds);
+        return app(QuickGameFfaPresenceService::class)->reconcileTimeouts($session);
     }
 
     /**

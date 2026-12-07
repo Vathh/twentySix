@@ -22,6 +22,7 @@ class QuickGameFfaPresenceService
         private QuickGameFfaPresenceRepository $presenceRepository,
         private QuickGameFfaScoringService $scoringService,
         private PlayerRepository $playerRepository,
+        private QuickGameLobbyService $lobbyService,
     ) {}
 
     /**
@@ -121,6 +122,109 @@ class QuickGameFfaPresenceService
             $this->heartbeatTrackedPlayerIds($playerIds),
             self::HEARTBEAT_TIMEOUT_SECONDS,
         );
+    }
+
+    /**
+     * Stale heartbeat → disconnected; potem abort 15 min (wszyscy offline)
+     * albo auto-left 6 min na turze (gdy ktoś jeszcze connected).
+     *
+     * @return array<string, mixed>|null  Stan po akcji timeout (już zbroadcastowany) albo null
+     */
+    public function reconcileTimeouts(QuickGameFfaSession $session): ?array
+    {
+        if (! $session->isInProgress() || $session->scoring_mode !== 'each_own') {
+            return null;
+        }
+
+        $this->syncStaleDisconnects($session);
+
+        $playerIds = array_map('intval', $session->player_order ?? []);
+        if ($playerIds === []) {
+            return null;
+        }
+
+        $trackedIds = $this->heartbeatTrackedPlayerIds($playerIds);
+        if ($trackedIds === []) {
+            return null;
+        }
+
+        $presenceByPlayerId = $this->presenceMapForRules($session);
+        $now = now();
+
+        if (FfaSessionRulesDomain::shouldAbortAllOffline(
+            (string) $session->scoring_mode,
+            $session->isInProgress(),
+            $trackedIds,
+            $presenceByPlayerId,
+            $now,
+        )) {
+            return $this->lobbyService->abortAbandonedStartedGame((int) $session->lobby_id);
+        }
+
+        $currentIndex = (int) $session->current_player_index;
+        $currentPlayerId = $playerIds[$currentIndex] ?? 0;
+
+        if (! FfaSessionRulesDomain::shouldAutoLeftCurrentPlayer(
+            (string) $session->scoring_mode,
+            $session->isInProgress(),
+            (int) $currentPlayerId,
+            $trackedIds,
+            $presenceByPlayerId,
+            $now,
+        )) {
+            return null;
+        }
+
+        return $this->applyAutoLeft($session, (int) $currentPlayerId);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function applyAutoLeft(QuickGameFfaSession $session, int $leavingPlayerId): array
+    {
+        $presence = $this->presenceRepository->findForSessionPlayer($session, $leavingPlayerId);
+        if ($presence === null) {
+            $this->presenceRepository->initializeForSession(
+                $session,
+                array_map('intval', $session->player_order ?? []),
+            );
+            $presence = $this->presenceRepository->findForSessionPlayer($session, $leavingPlayerId);
+        }
+
+        if ($presence === null || $presence->status === QuickGameFfaPresence::STATUS_LEFT) {
+            return $this->scoringService->broadcastState((int) $session->lobby_id);
+        }
+
+        $presence->status = QuickGameFfaPresence::STATUS_LEFT;
+        $presence->left_at = now();
+        $this->presenceRepository->save($presence);
+
+        $lobbyId = (int) $session->lobby_id;
+
+        if ($this->shouldForfeitOnLeave($session)) {
+            $winnerId = $this->resolveForfeitWinnerId($session, $leavingPlayerId);
+
+            return $this->scoringService->forfeitToPlayer($lobbyId, $winnerId);
+        }
+
+        return $this->scoringService->handlePlayerLeft($lobbyId, $leavingPlayerId);
+    }
+
+    /**
+     * @return array<int, array{status: string, last_seen_at: mixed}>
+     */
+    private function presenceMapForRules(QuickGameFfaSession $session): array
+    {
+        $map = [];
+        foreach ($this->presenceRepository->getForSession($session) as $record) {
+            $map[(int) $record->player_id] = [
+                'status' => (string) $record->status,
+                'last_seen_at' => $record->last_seen_at,
+            ];
+        }
+
+        return $map;
     }
 
     /**

@@ -349,6 +349,36 @@ class QuickGameLobbyService
         });
     }
 
+    /**
+     * System unieważnia porzuconą grę FFA (np. wszyscy offline powyżej TTL) — bez hosta.
+     *
+     * @return array<string, mixed>|null  Ostatni stan aborted albo null gdy nie było czego kasować
+     */
+    public function abortAbandonedStartedGame(int $lobbyId): ?array
+    {
+        return DB::transaction(function () use ($lobbyId) {
+            try {
+                $lobby = $this->lobbyRepository->find($lobbyId);
+            } catch (DomainException) {
+                return null;
+            }
+
+            if ($lobby->status !== 'started') {
+                return null;
+            }
+
+            $session = $lobby->ffaSession;
+            if ($session === null || ! $session->isInProgress()) {
+                return null;
+            }
+
+            $state = $this->ffaScoringService->abortAndBroadcast($lobbyId);
+            $this->lobbyRepository->deleteStartedGame($lobbyId);
+
+            return $state;
+        });
+    }
+
     public function updateSettings(int $lobbyId, int $hostUserId, ?MatchFormat $matchFormat = null): QuickGameLobby
     {
         $lobby = $this->lobbyRepository->updateSettings($lobbyId, $hostUserId, $matchFormat);

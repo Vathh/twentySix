@@ -73,10 +73,34 @@
 
 1. Rozpocznij mecz **2P each_own** (scenariusz A).
 2. Na telefonie gracza B: zminimalizuj aplikację na ~30 s (symulacja utraty połączenia) albo wyłącz Wi‑Fi na chwilę.
-3. Na telefonie gracza A: banner informuje o rozłączeniu B (status `disconnected` w `ffa.state` / presence).
-4. Przywróć połączenie B — status wraca do `connected`, banner znika.
+3. Na telefonie gracza A: banner **„Czekamy na powrót: …”** (status `disconnected` w `ffa.state` / presence).
+4. Na telefonie B (bez sieci): banner **„Brak połączenia — wynik wyślemy po powrocie.”**
+5. Przywróć połączenie B — status wraca do `connected`, banery znikają.
 
 **Oczekiwane:** presence w stanie FFA i na kanale WS; bez fałszywego walkovera przy krótkim disconnect.
+
+---
+
+## G2. Timeout tury — auto-`left` po ~6 min (`each_own`)
+
+1. Mecz **2P each_own**; tura gracza B.
+2. B traci połączenie / minimalizuje apkę; A zostaje online (heartbeat działa).
+3. A widzi baner „Czekamy na powrót…”.
+4. Po **~6 min** bez powrotu B: serwer oznacza B jako `left` → walkower dla A (jak scenariusz H).
+5. Wariant **3P**: po timeoutcie jednego gracza na turze mecz **trwa** (gracz wypada z rotacji); walkower dopiero gdy zostanie &lt; 2 aktywnych.
+
+**Oczekiwane:** auto-`left` tylko gdy **co najmniej jeden** inny gracz jest `connected`. Gdy wszyscy są offline — bez walkowera (patrz G3).
+
+---
+
+## G3. Abort — wszyscy offline ~15 min
+
+1. Mecz **2P lub 3+ each_own** w trakcie.
+2. Wszyscy tracked gracze tracą połączenie (status `disconnected`, brak heartbeatu).
+3. Po **~15 min**: sesja → `aborted`, lobby usunięte (jak host abort); brak wyniku / brak `active-match`.
+4. Cron `quick-game:reconcile-ffa-presence` (co 5 min) albo `GET /ffa/state` odżywiają reconcilację.
+
+**Oczekiwane:** porzucona gra nie wisi w nieskończoność; bez przyznawania walkowera „na ślepo”.
 
 ---
 

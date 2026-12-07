@@ -13,6 +13,12 @@ use DomainException;
  */
 final class FfaSessionRulesDomain
 {
+    /** Auto-`left` gracza na turze po długotrwałym disconnect (gdy ktoś jeszcze czeka). */
+    public const TURN_DISCONNECT_LEFT_SECONDS = 360;
+
+    /** Abort sesji, gdy wszyscy śledzeni gracze są offline. */
+    public const ALL_OFFLINE_ABORT_SECONDS = 900;
+
     /**
      * 2-osobowy each_own kończy się walkowerem natychmiast po opuszczeniu meczu
      * przez jednego z graczy — nie ma z kim kontynuować.
@@ -20,6 +26,127 @@ final class FfaSessionRulesDomain
     public static function shouldForfeitOnLeave(string $scoringMode, int $playerCount, bool $isInProgress): bool
     {
         return $scoringMode === 'each_own' && $playerCount === 2 && $isInProgress;
+    }
+
+    /**
+     * Porzucona sesja each_own: wszyscy aktywni (nie-left) tracked gracze są disconnected
+     * i ich last_seen_at jest starsze niż próg.
+     *
+     * @param  array<int, int>  $trackedPlayerIds
+     * @param  array<int, array{status: string, last_seen_at: mixed}>  $presenceByPlayerId
+     */
+    public static function shouldAbortAllOffline(
+        string $scoringMode,
+        bool $isInProgress,
+        array $trackedPlayerIds,
+        array $presenceByPlayerId,
+        \DateTimeInterface $now,
+        int $abortAfterSeconds = self::ALL_OFFLINE_ABORT_SECONDS,
+    ): bool {
+        if ($scoringMode !== 'each_own' || ! $isInProgress || $trackedPlayerIds === []) {
+            return false;
+        }
+
+        $activeTracked = [];
+        foreach ($trackedPlayerIds as $playerId) {
+            $row = $presenceByPlayerId[$playerId] ?? null;
+            $status = $row['status'] ?? QuickGameFfaPresence::STATUS_CONNECTED;
+            if ($status === QuickGameFfaPresence::STATUS_LEFT) {
+                continue;
+            }
+            $activeTracked[] = $playerId;
+        }
+
+        if ($activeTracked === []) {
+            return false;
+        }
+
+        $cutoff = (new \DateTimeImmutable('@'.$now->getTimestamp()))
+            ->modify('-'.$abortAfterSeconds.' seconds');
+
+        foreach ($activeTracked as $playerId) {
+            $row = $presenceByPlayerId[$playerId] ?? null;
+            $status = $row['status'] ?? QuickGameFfaPresence::STATUS_CONNECTED;
+            if ($status !== QuickGameFfaPresence::STATUS_DISCONNECTED) {
+                return false;
+            }
+            if (! self::isLastSeenOlderThan($row['last_seen_at'] ?? null, $cutoff)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Current player długo disconnected, a co najmniej jeden inny tracked jest connected
+     * → traktuj jak świadome left (unikamy walkowera gdy wszyscy są offline).
+     *
+     * @param  array<int, int>  $trackedPlayerIds
+     * @param  array<int, array{status: string, last_seen_at: mixed}>  $presenceByPlayerId
+     */
+    public static function shouldAutoLeftCurrentPlayer(
+        string $scoringMode,
+        bool $isInProgress,
+        int $currentPlayerId,
+        array $trackedPlayerIds,
+        array $presenceByPlayerId,
+        \DateTimeInterface $now,
+        int $leftAfterSeconds = self::TURN_DISCONNECT_LEFT_SECONDS,
+    ): bool {
+        if ($scoringMode !== 'each_own' || ! $isInProgress || $currentPlayerId <= 0) {
+            return false;
+        }
+
+        if (! in_array($currentPlayerId, $trackedPlayerIds, true)) {
+            return false;
+        }
+
+        $current = $presenceByPlayerId[$currentPlayerId] ?? null;
+        $currentStatus = $current['status'] ?? QuickGameFfaPresence::STATUS_CONNECTED;
+        if ($currentStatus !== QuickGameFfaPresence::STATUS_DISCONNECTED) {
+            return false;
+        }
+
+        $cutoff = (new \DateTimeImmutable('@'.$now->getTimestamp()))
+            ->modify('-'.$leftAfterSeconds.' seconds');
+        if (! self::isLastSeenOlderThan($current['last_seen_at'] ?? null, $cutoff)) {
+            return false;
+        }
+
+        $someoneConnected = false;
+        foreach ($trackedPlayerIds as $playerId) {
+            if ($playerId === $currentPlayerId) {
+                continue;
+            }
+            $row = $presenceByPlayerId[$playerId] ?? null;
+            $status = $row['status'] ?? QuickGameFfaPresence::STATUS_CONNECTED;
+            if ($status === QuickGameFfaPresence::STATUS_CONNECTED) {
+                $someoneConnected = true;
+                break;
+            }
+        }
+
+        return $someoneConnected;
+    }
+
+    private static function isLastSeenOlderThan(mixed $lastSeenAt, \DateTimeInterface $cutoff): bool
+    {
+        if ($lastSeenAt === null) {
+            return true;
+        }
+
+        if ($lastSeenAt instanceof \DateTimeInterface) {
+            return $lastSeenAt < $cutoff;
+        }
+
+        try {
+            $parsed = new \DateTimeImmutable((string) $lastSeenAt);
+        } catch (\Exception) {
+            return true;
+        }
+
+        return $parsed < $cutoff;
     }
 
     /**

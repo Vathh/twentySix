@@ -91,4 +91,141 @@ class FfaSessionRulesDomainTest extends TestCase
         $this->expectException(DomainException::class);
         FfaSessionRulesDomain::assertHostCanAbort(5, 5, true, false);
     }
+
+    public function test_should_auto_left_current_player_when_disconnected_long_and_someone_connected(): void
+    {
+        $now = new \DateTimeImmutable('2026-01-01 12:10:00');
+        $presence = [
+            10 => [
+                'status' => QuickGameFfaPresence::STATUS_DISCONNECTED,
+                'last_seen_at' => new \DateTimeImmutable('2026-01-01 12:00:00'),
+            ],
+            20 => [
+                'status' => QuickGameFfaPresence::STATUS_CONNECTED,
+                'last_seen_at' => new \DateTimeImmutable('2026-01-01 12:09:50'),
+            ],
+        ];
+
+        $this->assertTrue(FfaSessionRulesDomain::shouldAutoLeftCurrentPlayer(
+            'each_own',
+            true,
+            10,
+            [10, 20],
+            $presence,
+            $now,
+        ));
+    }
+
+    public function test_should_not_auto_left_when_all_disconnected(): void
+    {
+        $now = new \DateTimeImmutable('2026-01-01 12:10:00');
+        $presence = [
+            10 => [
+                'status' => QuickGameFfaPresence::STATUS_DISCONNECTED,
+                'last_seen_at' => new \DateTimeImmutable('2026-01-01 12:00:00'),
+            ],
+            20 => [
+                'status' => QuickGameFfaPresence::STATUS_DISCONNECTED,
+                'last_seen_at' => new \DateTimeImmutable('2026-01-01 12:00:00'),
+            ],
+        ];
+
+        $this->assertFalse(FfaSessionRulesDomain::shouldAutoLeftCurrentPlayer(
+            'each_own',
+            true,
+            10,
+            [10, 20],
+            $presence,
+            $now,
+        ));
+    }
+
+    public function test_should_not_auto_left_before_timeout(): void
+    {
+        $now = new \DateTimeImmutable('2026-01-01 12:02:00');
+        $presence = [
+            10 => [
+                'status' => QuickGameFfaPresence::STATUS_DISCONNECTED,
+                'last_seen_at' => new \DateTimeImmutable('2026-01-01 12:00:00'),
+            ],
+            20 => [
+                'status' => QuickGameFfaPresence::STATUS_CONNECTED,
+                'last_seen_at' => $now,
+            ],
+        ];
+
+        $this->assertFalse(FfaSessionRulesDomain::shouldAutoLeftCurrentPlayer(
+            'each_own',
+            true,
+            10,
+            [10, 20],
+            $presence,
+            $now,
+        ));
+    }
+
+    public function test_should_abort_all_offline_after_threshold(): void
+    {
+        $now = new \DateTimeImmutable('2026-01-01 12:20:00');
+        $presence = [
+            10 => [
+                'status' => QuickGameFfaPresence::STATUS_DISCONNECTED,
+                'last_seen_at' => new \DateTimeImmutable('2026-01-01 12:00:00'),
+            ],
+            20 => [
+                'status' => QuickGameFfaPresence::STATUS_DISCONNECTED,
+                'last_seen_at' => new \DateTimeImmutable('2026-01-01 12:01:00'),
+            ],
+        ];
+
+        $this->assertTrue(FfaSessionRulesDomain::shouldAbortAllOffline(
+            'each_own',
+            true,
+            [10, 20],
+            $presence,
+            $now,
+        ));
+    }
+
+    public function test_should_not_abort_all_offline_before_threshold(): void
+    {
+        $now = new \DateTimeImmutable('2026-01-01 12:10:00');
+        $presence = [
+            10 => [
+                'status' => QuickGameFfaPresence::STATUS_DISCONNECTED,
+                'last_seen_at' => new \DateTimeImmutable('2026-01-01 12:00:00'),
+            ],
+            20 => [
+                'status' => QuickGameFfaPresence::STATUS_DISCONNECTED,
+                'last_seen_at' => new \DateTimeImmutable('2026-01-01 12:00:00'),
+            ],
+        ];
+
+        $this->assertFalse(FfaSessionRulesDomain::shouldAbortAllOffline(
+            'each_own',
+            true,
+            [10, 20],
+            $presence,
+            $now,
+        ));
+    }
+
+    public function test_should_not_abort_all_offline_for_one_device(): void
+    {
+        $now = new \DateTimeImmutable('2026-01-01 12:20:00');
+        $presence = [
+            10 => [
+                'status' => QuickGameFfaPresence::STATUS_DISCONNECTED,
+                'last_seen_at' => new \DateTimeImmutable('2026-01-01 12:00:00'),
+            ],
+        ];
+
+        $this->assertFalse(FfaSessionRulesDomain::shouldAbortAllOffline(
+            'one_device',
+            true,
+            [10],
+            $presence,
+            $now,
+        ));
+    }
 }
