@@ -77,6 +77,46 @@ class TrainingDefinitionService
         });
     }
 
+    /**
+     * @param  array{name: string, description?: mixed}  $payload
+     */
+    public function updateMetadata(User $actor, int $id, array $payload, ?UploadedFile $image = null, bool $removeImage = false): TrainingDefinition
+    {
+        $this->assertAdmin($actor);
+        $binary = $this->encodedImage($image);
+
+        return DB::transaction(function () use ($id, $payload, $binary, $removeImage): TrainingDefinition {
+            $definition = $this->definitions->lock($id);
+            TrainingDefinitionRules::assertMetadataEditable($definition->kind, $definition->status);
+
+            $name = trim((string) ($payload['name'] ?? ''));
+            if ($name === '' || mb_strlen($name) > 120) {
+                throw new TrainingException('Definicja wymaga nazwy.', 'training_definition_invalid');
+            }
+
+            $description = $payload['description'] ?? null;
+            if ($description !== null && ! is_string($description)) {
+                throw new TrainingException('Opis musi być tekstem.', 'training_definition_invalid');
+            }
+            $description = is_string($description) ? trim($description) : null;
+            if ($description === '') {
+                $description = null;
+            }
+            if (is_string($description) && mb_strlen($description) > 5000) {
+                throw new TrainingException('Opis jest zbyt długi.', 'training_definition_invalid');
+            }
+
+            $updated = $this->definitions->updateMetadata($definition, $name, $description);
+            if ($binary !== null) {
+                $this->writeImage($updated, $binary);
+            } elseif ($removeImage) {
+                $this->clearImage($updated);
+            }
+
+            return $updated->load('items');
+        });
+    }
+
     public function activate(User $actor, int $id): TrainingDefinition
     {
         $this->assertAdmin($actor);
@@ -147,6 +187,20 @@ class TrainingDefinitionService
     {
         $definition = $this->present($actor, $id);
         TrainingDefinitionRules::assertDraftEditable($definition->status, $definition->isPublished());
+
+        return $definition;
+    }
+
+    public function forAdminEdit(User $actor, int $id): TrainingDefinition
+    {
+        $definition = $this->present($actor, $id);
+        if ($definition->isPublished()) {
+            TrainingDefinitionRules::assertMetadataEditable($definition->kind, $definition->status);
+
+            return $definition;
+        }
+
+        TrainingDefinitionRules::assertDraftEditable($definition->status, false);
 
         return $definition;
     }

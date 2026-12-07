@@ -266,7 +266,9 @@ Administrator wybiera deklarowany czas Planu spośród wartości 30, 60, 90 i 12
 
 Nowy Plan otrzymuje status „Nieaktywny”. Administrator musi ręcznie go aktywować.
 
-Po pierwszym opublikowaniu Planu nie można edytować żadnej jego właściwości. Dotyczy to nazwy, opisu, grafiki, trudności, czasu, kolejności ćwiczeń i przerw. Zmiana wymaga stworzenia nowego Planu od podstaw.
+Po pierwszym opublikowaniu Planu nie można edytować przebiegu ani parametrów rozgrywki: trudności, deklarowanego czasu, kolejności ćwiczeń i przerw. Zmiana układu wymaga stworzenia nowego Planu od podstaw.
+
+Administrator może nadal zmieniać nazwę, opis i grafikę opublikowanego Planu (aktywnego lub nieaktywnego).
 
 ## 6.4. Dezaktywacja i anulowanie Planu
 
@@ -278,7 +280,7 @@ Dezaktywacja:
 - unieważnia sesje będące w trakcie realizacji,
 - nie pozwala wznowić ani ukończyć unieważnionej sesji.
 
-Administrator ma osobną listę „Nieaktywne plany”. Może przeglądać szczegóły i ponownie aktywować Plan, ale nie może go edytować.
+Administrator ma osobną listę „Nieaktywne plany”. Może przeglądać szczegóły, zmienić nazwę, opis i grafikę oraz ponownie aktywować Plan. Przebiegu nieaktywnego Planu nadal nie edytuje.
 
 Anulowanie Planu jest nieodwracalne:
 
@@ -417,9 +419,9 @@ Nowe Wyzwanie tworzone jest od podstaw i domyślnie otrzymuje status „Nieaktyw
 
 Nie ma funkcji kopiowania istniejącego Wyzwania ani wersjonowania.
 
-Po pierwszym opublikowaniu Wyzwania administrator nie może edytować żadnej jego właściwości, w tym nazwy, opisu, grafiki, mechaniki, punktacji i zasad.
+Po pierwszym opublikowaniu Wyzwania administrator nie może edytować przebiegu ani zasad punktacji: listy ćwiczeń, progów odznaki i mechaniki. Zmiana układu wymaga dezaktywacji lub anulowania poprzedniego Wyzwania i utworzenia nowego.
 
-Jeśli potrzebne są zmiany, administrator dezaktywuje lub anuluje poprzednie Wyzwanie i tworzy nowe.
+Administrator może nadal zmieniać nazwę, opis i grafikę opublikowanego Wyzwania (aktywnego lub nieaktywnego).
 
 ## 8.3. Dezaktywacja Wyzwania
 
@@ -434,7 +436,7 @@ Po dezaktywacji:
 - ranking znika z widoku użytkowników,
 - Wyzwanie pozostaje w Ulubionych z oznaczeniem „Nieaktywne”.
 
-Administrator ma osobną listę nieaktywnych Wyzwań. Może przeglądać ich dane i ponownie aktywować, ale nie może ich edytować.
+Administrator ma osobną listę nieaktywnych Wyzwań. Może przeglądać ich dane, zmienić nazwę, opis i grafikę oraz ponownie aktywować. Przebiegu nieaktywnego Wyzwania nadal nie edytuje.
 
 Po ponownej aktywacji ranking wraca automatycznie wraz z wcześniejszymi opublikowanymi wynikami.
 

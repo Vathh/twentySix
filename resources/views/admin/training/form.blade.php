@@ -5,6 +5,7 @@
 @section('content')
 @php
     $isEdit = $definition !== null;
+    $metadataOnly = (bool) ($metadataOnly ?? false);
     $action = $isEdit
         ? route('admin.training.update', $definition)
         : route('admin.training.store', $kind->slug());
@@ -53,13 +54,24 @@
     $allowsLimits = $kind === \App\Domain\Training\TrainingKind::Plan;
     $allowsEventItems = $kind === \App\Domain\Training\TrainingKind::Event
         || $kind === \App\Domain\Training\TrainingKind::Challenge;
-    $allowsItemEditor = $allowsBreaks || $allowsEventItems;
+    $allowsItemEditor = ! $metadataOnly && ($allowsBreaks || $allowsEventItems);
 @endphp
 <div class="max-w-3xl mx-auto px-4 pt-6 pb-12">
     <a href="{{ $isEdit ? route('admin.training.show', $definition) : route('admin.training.list', $kind->slug()) }}" class="text-text-secondary text-sm hover:text-accent">← Wróć</a>
     <h1 class="text-xl sm:text-2xl font-semibold text-accent mt-1 mb-6">
-        {{ $isEdit ? 'Edycja: '.$definition->name : 'Nowe: '.$kind->singular() }}
+        @if($isEdit && $metadataOnly)
+            Edycja (nazwa, opis, grafika): {{ $definition->name }}
+        @elseif($isEdit)
+            Edycja: {{ $definition->name }}
+        @else
+            Nowe: {{ $kind->singular() }}
+        @endif
     </h1>
+    @if($metadataOnly)
+        <p class="text-text-muted text-sm mb-4">
+            Po publikacji można zmienić tylko nazwę, opis i grafikę. Przebieg treści pozostaje bez zmian.
+        </p>
+    @endif
 
     <form method="POST" action="{{ $action }}" enctype="multipart/form-data" class="card p-5 space-y-4">
         @csrf
@@ -89,6 +101,7 @@
             </label>
         @endif
 
+        @unless($metadataOnly)
         @if($kind === \App\Domain\Training\TrainingKind::Plan)
             <label class="block">
                 <span class="form-label">Poziom trudności</span>
@@ -276,6 +289,7 @@
                     </div>
                 </template>
             </div>
+        @endunless
 
         <x-errors/>
 

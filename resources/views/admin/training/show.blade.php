@@ -34,7 +34,11 @@
             @include('admin.training.partials.summary', ['definition' => $definition])
         </p>
         @if($definition->isPublished())
-            <p class="text-text-muted text-xs">Opublikowane {{ $definition->published_at->timezone(config('app.timezone'))->format('Y-m-d H:i') }}. Tej treści już nie edytujemy.</p>
+            @if(in_array($kind, [\App\Domain\Training\TrainingKind::Plan, \App\Domain\Training\TrainingKind::Challenge], true))
+                <p class="text-text-muted text-xs">Opublikowane {{ $definition->published_at->timezone(config('app.timezone'))->format('Y-m-d H:i') }}. Można zmienić nazwę, opis i grafikę; przebieg zostaje bez zmian.</p>
+            @else
+                <p class="text-text-muted text-xs">Opublikowane {{ $definition->published_at->timezone(config('app.timezone'))->format('Y-m-d H:i') }}. Tej treści już nie edytujemy.</p>
+            @endif
         @else
             <p class="text-text-muted text-xs">Jeszcze nieopublikowane. Można poprawić treść przed włączeniem.</p>
         @endif
@@ -82,7 +86,8 @@
     @endif
 
     <div class="flex flex-wrap gap-2">
-        @if(! $definition->isPublished())
+        @if(! $definition->isPublished()
+            || in_array($kind, [\App\Domain\Training\TrainingKind::Plan, \App\Domain\Training\TrainingKind::Challenge], true))
             <a href="{{ route('admin.training.edit', $definition) }}" class="btn btn-secondary">Edytuj</a>
         @endif
         @if($definition->status === \App\Domain\Training\TrainingDefinitionStatus::Inactive)

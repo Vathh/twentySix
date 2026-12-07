@@ -200,16 +200,24 @@ class TrainingFoundationTest extends TestCase
         $this->actingAs($admin)
             ->from(route('admin.training.show', $id))
             ->put(route('admin.training.update', $id), [
-                'name' => 'Bob',
-                'difficulty' => 'easy',
-                'declared_minutes' => 30,
+                'name' => 'Bob po publikacji',
+                'description' => 'Nowy opis',
+                'difficulty' => 'hard',
+                'declared_minutes' => 120,
                 'items' => [
                     ['kind' => 'exercise', 'exercise_key' => 'bobs_27_easy', 'duration_seconds' => 300],
                 ],
             ])
             ->assertRedirect(route('admin.training.show', $id))
-            ->assertSessionHas('error');
+            ->assertSessionHas('success');
 
+        $this->assertDatabaseHas('training_definitions', [
+            'id' => $id,
+            'name' => 'Bob po publikacji',
+            'description' => 'Nowy opis',
+            'difficulty' => 'easy',
+            'declared_minutes' => 30,
+        ]);
         $this->assertDatabaseHas('training_definition_items', [
             'definition_id' => $id,
             'exercise_key' => 'bobs_27_easy',
@@ -219,6 +227,11 @@ class TrainingFoundationTest extends TestCase
             'definition_id' => $id,
             'exercise_key' => 'bobs_27_easy',
             'duration_seconds' => 480,
+        ]);
+        $this->assertDatabaseMissing('training_definition_items', [
+            'definition_id' => $id,
+            'exercise_key' => 'bobs_27_easy',
+            'duration_seconds' => 300,
         ]);
     }
 
@@ -430,15 +443,17 @@ class TrainingFoundationTest extends TestCase
         $this->assertDatabaseCount('training_sessions', 1);
     }
 
-    public function test_history_lists_sessions_in_pages_of_five(): void
+    public function test_history_lists_sessions_in_pages_of_twenty(): void
     {
         $player = User::factory()->create();
-        for ($i = 1; $i <= 6; $i++) {
+        for ($i = 1; $i <= 21; $i++) {
+            $day = 10 + intdiv($i - 1, 9);
+            $hour = ($i % 9) + 1;
             $this->actingAs($player, 'sanctum')
                 ->postJson('/api/training/sessions', [
-                    'clientSessionId' => sprintf('55555555-5555-4555-8555-55555555555%d', $i),
+                    'clientSessionId' => sprintf('55555555-5555-4555-8555-%012d', $i),
                     'exerciseKey' => 'loose_throws',
-                    'completedAt' => sprintf('2026-11-%02dT12:00:00Z', 10 + $i),
+                    'completedAt' => sprintf('2026-11-%02dT%02d:00:00Z', $day, $hour),
                     'score' => $i,
                     'stats' => ['elapsedSeconds' => 180],
                 ])
@@ -449,14 +464,14 @@ class TrainingFoundationTest extends TestCase
             ->getJson('/api/training/sessions?kinds=exercise&days=90')
             ->assertOk()
             ->assertJsonPath('hasMore', true)
-            ->assertJsonCount(5, 'items')
+            ->assertJsonCount(20, 'items')
             ->assertJsonPath('items.0.name', 'Luźne rzuty')
             ->json();
 
         $this->actingAs($player, 'sanctum')
             ->getJson('/api/training/sessions?kinds=exercise&days=90'
-                .'&beforeCompletedAt='.urlencode($first['items'][4]['completedAt'])
-                .'&beforeId='.$first['items'][4]['id'])
+                .'&beforeCompletedAt='.urlencode($first['items'][19]['completedAt'])
+                .'&beforeId='.$first['items'][19]['id'])
             ->assertOk()
             ->assertJsonPath('hasMore', false)
             ->assertJsonCount(1, 'items');

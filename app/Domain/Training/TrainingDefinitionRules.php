@@ -42,6 +42,30 @@ final class TrainingDefinitionRules
         }
     }
 
+    /**
+     * Po publikacji planu/wyzwania wolno zmienić tylko nazwę, opis i grafikę.
+     * Przebieg (ćwiczenia, progi, trudność itd.) pozostaje zablokowany.
+     */
+    public static function assertMetadataEditable(TrainingKind $kind, TrainingDefinitionStatus $status): void
+    {
+        if (! in_array($kind, [TrainingKind::Plan, TrainingKind::Challenge], true)) {
+            throw new TrainingException(
+                'Opublikowanej treści nie zmieniamy. Nowa wersja to nowa treść.',
+                'training_definition_locked',
+            );
+        }
+
+        if (! in_array($status, [
+            TrainingDefinitionStatus::Active,
+            TrainingDefinitionStatus::Inactive,
+        ], true)) {
+            throw new TrainingException(
+                'Tej treści nie da się już zmienić.',
+                'training_definition_locked',
+            );
+        }
+    }
+
     public static function assertCanDeactivate(TrainingDefinitionStatus $status): void
     {
         if ($status !== TrainingDefinitionStatus::Active) {

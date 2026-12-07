@@ -386,9 +386,9 @@ Szczegóły: pełny opis, deklarowany czas, liczba ukończeń tego użytkownika,
 
 Administrator układa plan z ćwiczeń biblioteki. Może powtórzyć to samo ćwiczenie, wstawić dowolnie wiele przerw, także na początku i na końcu, i ustalić czas każdej przerwy. Przy ćwiczeniu może zmienić tylko jego zmienną: czas albo liczbę lotek, oraz checkbox „Punktowane”. Pominięta wartość zostawia domyślną. Checkbox na nowym wierszu jest zaznaczony. Deklarowany czas wybiera z 30, 60, 90, 120. System go nie liczy z sumy elementów i nie ostrzega, gdy suma się różni.
 
-Nowy plan jest nieaktywny, aż administrator go włączy. Po pierwszej publikacji nie edytuje się nazwy, opisu, grafiki, trudności, czasu ani układu. Zmiana to nowy plan.
+Nowy plan jest nieaktywny, aż administrator go włączy. Po pierwszej publikacji nie edytuje się trudności, czasu ani układu ćwiczeń i przerw — zmiana przebiegu to nowy plan. Nazwę, opis i grafikę można nadal zmienić (także przy aktywnym albo nieaktywnym planie).
 
-Dezaktywacja: znika z aktywnego katalogu, zostaje w ulubionych jako nieaktywny, nie da się zacząć nowej sesji, sesje w toku są unieważnione i nie da się ich wznowić ani dokończyć. Na liście „Nieaktywne plany” można go obejrzeć i włączyć z powrotem, bez edycji.
+Dezaktywacja: znika z aktywnego katalogu, zostaje w ulubionych jako nieaktywny, nie da się zacząć nowej sesji, sesje w toku są unieważnione i nie da się ich wznowić ani dokończyć. Na liście „Nieaktywne plany” można go obejrzeć, zmienić nazwę/opis/grafikę i włączyć z powrotem; przebiegu nie edytuje się.
 
 Anulowanie jest nieodwracalne. Plan znika z aplikacji i z panelu, wypada z ulubionych, sesje w toku są unieważnione. Ślad zostaje tylko dla programisty. Wymaga hasła administratora i końcowego potwierdzenia.
 
@@ -442,9 +442,9 @@ Są dwie kategorie treści rywalizacyjnej: wyzwania i eventy. Nie ma osobnej kat
 
 Wyzwanie jest indywidualne, bezterminowe i powtarzalne. Event jest czasowy, z limitem prób, klasyfikacją i medalami.
 
-Wyzwania składa administrator z ćwiczeń biblioteki (jak plany/eventy, ale **bez przerw**). W panelu: nazwa, opis, grafika, opcjonalne progi odznaki, lista ćwiczeń. Po pierwszej aktywacji nie edytuje się układu — zmiana to nowa treść albo dezaktywacja/anulowanie.
+Wyzwania składa administrator z ćwiczeń biblioteki (jak plany/eventy, ale **bez przerw**). W panelu: nazwa, opis, grafika, opcjonalne progi odznaki, lista ćwiczeń. Po pierwszej aktywacji nie edytuje się układu ćwiczeń ani progów — zmiana przebiegu to nowa treść albo dezaktywacja/anulowanie. Nazwę, opis i grafikę można nadal zmienić (także przy aktywnym albo nieaktywnym wyzwaniu).
 
-Dezaktywacja jest odwracalna i wymaga zwykłego potwierdzenia, bez hasła. Wyzwanie znika z katalogu. Próby w toku są unieważnione. Użytkownik widzi: „Wyzwanie zostało dezaktywowane przez administratora”. Unieważniona próba nie wchodzi do historii i nie rusza statystyk, rekordów, celów ani odznak. Ranking znika z widoku. W ulubionych zostaje oznaczenie „Nieaktywne”. Po ponownym włączeniu ranking wraca razem z wcześniejszymi opublikowanymi wynikami. Włączyć można, edytować nie.
+Dezaktywacja jest odwracalna i wymaga zwykłego potwierdzenia, bez hasła. Wyzwanie znika z katalogu. Próby w toku są unieważnione. Użytkownik widzi: „Wyzwanie zostało dezaktywowane przez administratora”. Unieważniona próba nie wchodzi do historii i nie rusza statystyk, rekordów, celów ani odznak. Ranking znika z widoku. W ulubionych zostaje oznaczenie „Nieaktywne”. Po ponownym włączeniu ranking wraca razem z wcześniejszymi opublikowanymi wynikami. Włączyć można; nazwę, opis i grafikę też — przebiegu nie.
 
 Anulowanie jest nieodwracalne i wymaga hasła oraz potwierdzenia. Wyzwanie znika z aplikacji, panelu i ulubionych. Próby w toku są unieważnione. Ranking jest usunięty. Z widoku użytkownika znikają historia, wyniki, statystyki, rekordy i opublikowane wyniki tego wyzwania. Zdobyta odznaka zostaje, ale tylko z nazwą wyzwania, bez wyniku i historii. Ślad techniczny zostaje dla programisty. Administrator go nie przywraca z panelu.
 

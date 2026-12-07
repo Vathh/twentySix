@@ -21,6 +21,15 @@ class TrainingDefinitionRequest extends FormRequest
      */
     public function rules(): array
     {
+        if ($this->isPublishedDefinitionUpdate()) {
+            return [
+                'name' => ['required', 'string', 'max:120'],
+                'description' => ['nullable', 'string', 'max:5000'],
+                'image' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:2048'],
+                'remove_image' => ['nullable', 'boolean'],
+            ];
+        }
+
         $slug = $this->kindSlug();
 
         return [
@@ -134,9 +143,27 @@ class TrainingDefinitionRequest extends FormRequest
         return $payload;
     }
 
+    /**
+     * @return array{name: string, description: mixed}
+     */
+    public function metadataPayload(): array
+    {
+        return [
+            'name' => trim($this->string('name')->toString()),
+            'description' => $this->input('description'),
+        ];
+    }
+
     public function removesImage(): bool
     {
         return $this->boolean('remove_image');
+    }
+
+    private function isPublishedDefinitionUpdate(): bool
+    {
+        $definition = $this->route('definition');
+
+        return $definition instanceof TrainingDefinition && $definition->isPublished();
     }
 
     /**

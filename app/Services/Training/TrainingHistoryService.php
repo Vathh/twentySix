@@ -11,7 +11,7 @@ use Carbon\CarbonImmutable;
 
 class TrainingHistoryService
 {
-    private const PAGE_SIZE = 5;
+    private const PAGE_SIZE = 20;
 
     private const ALLOWED_DAYS = [7, 30, 90];
 

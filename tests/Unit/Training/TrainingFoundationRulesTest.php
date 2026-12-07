@@ -2,14 +2,44 @@
 
 namespace Tests\Unit\Training;
 
+use App\Domain\Training\TrainingDefinitionRules;
+use App\Domain\Training\TrainingDefinitionStatus;
 use App\Domain\Training\TrainingException;
 use App\Domain\Training\TrainingExerciseCatalog;
 use App\Domain\Training\TrainingExerciseLimits;
+use App\Domain\Training\TrainingKind;
 use App\Domain\Training\TrainingSessionStats;
 use PHPUnit\Framework\TestCase;
 
 class TrainingFoundationRulesTest extends TestCase
 {
+    public function test_published_plan_and_challenge_allow_metadata_edit(): void
+    {
+        TrainingDefinitionRules::assertMetadataEditable(
+            TrainingKind::Plan,
+            TrainingDefinitionStatus::Active,
+        );
+        TrainingDefinitionRules::assertMetadataEditable(
+            TrainingKind::Challenge,
+            TrainingDefinitionStatus::Inactive,
+        );
+
+        $this->expectException(TrainingException::class);
+        TrainingDefinitionRules::assertMetadataEditable(
+            TrainingKind::Event,
+            TrainingDefinitionStatus::Active,
+        );
+    }
+
+    public function test_cancelled_plan_blocks_metadata_edit(): void
+    {
+        $this->expectException(TrainingException::class);
+        TrainingDefinitionRules::assertMetadataEditable(
+            TrainingKind::Plan,
+            TrainingDefinitionStatus::Cancelled,
+        );
+    }
+
     public function test_catalog_offers_starting_time_and_dart_count(): void
     {
         $this->assertSame([

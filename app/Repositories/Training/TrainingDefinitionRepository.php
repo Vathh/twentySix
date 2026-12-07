@@ -221,6 +221,15 @@ class TrainingDefinitionRepository
         return $definition->load('items');
     }
 
+    public function updateMetadata(TrainingDefinition $definition, string $name, ?string $description): TrainingDefinition
+    {
+        $definition->name = $name;
+        $definition->description = $description;
+        $definition->save();
+
+        return $definition->load('items');
+    }
+
     /**
      * @return array<string, mixed>
      */

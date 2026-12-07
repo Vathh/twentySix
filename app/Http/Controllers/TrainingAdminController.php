@@ -93,20 +93,29 @@ class TrainingAdminController extends Controller
 
     public function edit(Request $request, TrainingDefinition $definition): View
     {
-        $draft = $this->definitions->draft($this->admin($request), (int) $definition->id);
+        $editable = $this->definitions->forAdminEdit($this->admin($request), (int) $definition->id);
 
-        return view('admin.training.form', $this->formData($draft->kind, $draft));
+        return view('admin.training.form', $this->formData($editable->kind, $editable));
     }
 
     public function update(TrainingDefinitionRequest $request, TrainingDefinition $definition): RedirectResponse
     {
-        $updated = $this->definitions->updateDraft(
-            $this->admin($request),
-            (int) $definition->id,
-            $request->definitionPayload($definition->kind),
-            $request->file('image'),
-            $request->removesImage(),
-        );
+        $admin = $this->admin($request);
+        $updated = $definition->isPublished()
+            ? $this->definitions->updateMetadata(
+                $admin,
+                (int) $definition->id,
+                $request->metadataPayload(),
+                $request->file('image'),
+                $request->removesImage(),
+            )
+            : $this->definitions->updateDraft(
+                $admin,
+                (int) $definition->id,
+                $request->definitionPayload($definition->kind),
+                $request->file('image'),
+                $request->removesImage(),
+            );
 
         return redirect()
             ->route('admin.training.show', $updated)
@@ -200,6 +209,7 @@ class TrainingAdminController extends Controller
         return [
             'kind' => $kind,
             'definition' => $definition,
+            'metadataOnly' => $definition !== null && $definition->isPublished(),
             'challengeMechanics' => TrainingChallengeCatalog::all(),
         ];
     }

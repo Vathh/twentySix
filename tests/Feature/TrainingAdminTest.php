@@ -192,6 +192,104 @@ class TrainingAdminTest extends TestCase
         ]);
     }
 
+    public function test_admin_can_edit_metadata_of_active_and_inactive_published_content(): void
+    {
+        Storage::fake('public');
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->post(route('admin.training.store', 'plans'), [
+                'name' => 'Wieczór',
+                'description' => 'Stary opis',
+                'difficulty' => 'medium',
+                'declared_minutes' => 60,
+                'items' => [
+                    ['kind' => 'exercise', 'exercise_key' => 'loose_throws'],
+                ],
+            ])
+            ->assertRedirect();
+
+        $planId = $this->idOf('Wieczór');
+
+        $this->actingAs($admin)
+            ->post(route('admin.training.activate', $planId))
+            ->assertRedirect(route('admin.training.show', $planId));
+
+        $this->actingAs($admin)
+            ->get(route('admin.training.edit', $planId))
+            ->assertOk()
+            ->assertSee('Edycja (nazwa, opis, grafika)')
+            ->assertDontSee('Poziom trudności')
+            ->assertDontSee('Dodaj ćwiczenie');
+
+        $this->actingAs($admin)
+            ->put(route('admin.training.update', $planId), [
+                'name' => 'Wieczór plus',
+                'description' => 'Odświeżony opis',
+                'image' => UploadedFile::fake()->image('cover.png', 640, 640),
+            ])
+            ->assertRedirect(route('admin.training.show', $planId))
+            ->assertSessionHas('success');
+
+        $plan = TrainingDefinition::query()->findOrFail($planId);
+        $this->assertSame('Wieczór plus', $plan->name);
+        $this->assertSame('Odświeżony opis', $plan->description);
+        $this->assertSame('medium', $plan->difficulty?->value);
+        $this->assertSame(60, $plan->declared_minutes);
+        $this->assertIsString($plan->image_path);
+        Storage::disk('public')->assertExists($plan->image_path);
+
+        $this->actingAs($admin)
+            ->post(route('admin.training.deactivate', $planId))
+            ->assertRedirect(route('admin.training.show', $planId));
+
+        $this->actingAs($admin)
+            ->put(route('admin.training.update', $planId), [
+                'name' => 'Wieczór off',
+                'description' => '',
+                'remove_image' => '1',
+            ])
+            ->assertRedirect(route('admin.training.show', $planId));
+
+        $plan->refresh();
+        $this->assertSame('Wieczór off', $plan->name);
+        $this->assertNull($plan->description);
+        $this->assertNull($plan->image_path);
+        $this->assertSame('inactive', $plan->status->value);
+
+        $this->actingAs($admin)
+            ->post(route('admin.training.store', 'challenges'), [
+                'name' => 'Sprint',
+                'items' => [
+                    ['kind' => 'exercise', 'exercise_key' => 'nine_darts'],
+                ],
+            ])
+            ->assertRedirect();
+
+        $challengeId = $this->idOf('Sprint');
+        $this->actingAs($admin)
+            ->post(route('admin.training.activate', $challengeId))
+            ->assertRedirect();
+
+        $this->actingAs($admin)
+            ->put(route('admin.training.update', $challengeId), [
+                'name' => 'Sprint 2',
+                'description' => 'Krótko',
+            ])
+            ->assertRedirect(route('admin.training.show', $challengeId));
+
+        $this->assertDatabaseHas('training_definitions', [
+            'id' => $challengeId,
+            'name' => 'Sprint 2',
+            'description' => 'Krótko',
+            'status' => 'active',
+        ]);
+        $this->assertDatabaseHas('training_definition_items', [
+            'definition_id' => $challengeId,
+            'exercise_key' => 'nine_darts',
+        ]);
+    }
+
     public function test_cancelling_a_plan_requires_password_and_hides_it(): void
     {
         $admin = $this->admin();
