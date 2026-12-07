@@ -13,6 +13,7 @@ use App\Services\GameScoring\GameDetailService;
 use App\Services\GameScoring\GameReopenService;
 use App\Services\GameScoring\GameResultCorrectionService;
 use App\Services\GameScoring\GameScoringService;
+use App\Services\Tournament\TournamentAccessService;
 use App\Models\Tournament\Tournament;
 use App\Support\Broadcasting\ReverbClientConfig;
 use DomainException;
@@ -33,6 +34,7 @@ class GameViewController extends Controller
         private GameAuthorizationService $gameAuthorizationService,
         private GameOverlayTickerService $gameOverlayTickerService,
         private GameOverlayStatPanelService $gameOverlayStatPanelService,
+        private TournamentAccessService $tournamentAccessService,
     ) {}
 
     public function show(string $type, int $id): View
@@ -154,6 +156,7 @@ class GameViewController extends Controller
     {
         $kind = GameDetailService::kindFromRoute($type);
         [$context, $game] = $this->resolveScoringGame($kind, $id);
+        $this->tournamentAccessService->assertCanViewTournamentId($context->tournamentId);
 
         $status = $game->status instanceof \BackedEnum ? $game->status->value : (string) $game->status;
         if ($status === GameStatus::FINISHED->value) {
@@ -226,6 +229,9 @@ class GameViewController extends Controller
     public function overlayTickerState(string $type, int $id): JsonResponse
     {
         $kind = GameDetailService::kindFromRoute($type);
+        $this->tournamentAccessService->assertCanViewTournamentId(
+            $this->gameOverlayTickerService->tournamentIdOf($kind, $id),
+        );
 
         return response()
             ->json(['items' => $this->gameOverlayTickerService->items($kind, $id)])
@@ -234,6 +240,8 @@ class GameViewController extends Controller
 
     public function tournamentOverlayTicker(Request $request, Tournament $tournament): Response
     {
+        $this->tournamentAccessService->assertCanViewCurrentUser($tournament);
+
         return response()->view('games.overlay-ticker', [
             'items' => $this->gameOverlayTickerService->itemsForTournament((int) $tournament->id),
             'stateUrl' => route('tournaments.overlay-ticker.state', $tournament),
@@ -244,6 +252,8 @@ class GameViewController extends Controller
 
     public function tournamentOverlayTickerState(Tournament $tournament): JsonResponse
     {
+        $this->tournamentAccessService->assertCanViewCurrentUser($tournament);
+
         return response()
             ->json(['items' => $this->gameOverlayTickerService->itemsForTournament((int) $tournament->id)])
             ->header('Cache-Control', 'no-store, no-cache, must-revalidate');

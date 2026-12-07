@@ -107,6 +107,7 @@
                                 :meta="$tournament->getPlayDateFormatted() ?? 'Data nieustalona'"
                                 :status-label="$tournament->status->label()"
                                 :status-variant="$tournament->status->badgeVariant()"
+                                :visibility-label="$tournament->visibility->badgeLabel()"
                             />
                         @endforeach
                     </div>

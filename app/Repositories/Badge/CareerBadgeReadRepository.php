@@ -5,6 +5,7 @@ namespace App\Repositories\Badge;
 use App\Enums\GameStatus;
 use App\Enums\LeagueGameStatus;
 use App\Enums\TournamentStatus;
+use App\Enums\TournamentVisibility;
 use App\Models\Game\Game;
 use App\Models\League\LeagueGame;
 use App\Models\PlayoffGame\PlayoffGame;
@@ -277,11 +278,20 @@ class CareerBadgeReadRepository
      */
     private function streakQuery(string $model, GameStatus|LeagueGameStatus $status): Builder
     {
-        return $model::query()
+        $query = $model::query()
             ->where('status', $status)
             ->whereNotNull('winner_id')
             ->whereNotNull('finished_at')
             ->whereHas('player1', fn (Builder $query) => $query->where('is_bye', false))
             ->whereHas('player2', fn (Builder $query) => $query->where('is_bye', false));
+
+        if ($model === Game::class || $model === PlayoffGame::class) {
+            $query->whereHas(
+                'tournament',
+                fn (Builder $tournament) => $tournament->where('visibility', TournamentVisibility::Public),
+            );
+        }
+
+        return $query;
     }
 }

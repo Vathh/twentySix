@@ -3,6 +3,7 @@
 namespace App\Models\Tournament;
 
 use App\Enums\TournamentStatus;
+use App\Enums\TournamentVisibility;
 use App\Models\Achievements\Achievement;
 use App\Models\Game\Game;
 use App\Models\GroupStanding\GroupStanding;
@@ -28,6 +29,7 @@ class Tournament extends Model
         'organization_id',
         'date',
         'status',
+        'visibility',
         'format',
         'grand_final_mode',
         'point_scheme_id',
@@ -46,6 +48,7 @@ class Tournament extends Model
     protected $casts = [
         'date' => 'date',
         'status' => TournamentStatus::class,
+        'visibility' => TournamentVisibility::class,
         'format' => \App\Enums\TournamentFormat::class,
         'grand_final_mode' => \App\Enums\GrandFinalMode::class,
         'group_advances' => 'array',

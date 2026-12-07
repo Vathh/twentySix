@@ -27,6 +27,15 @@ class CareerBadgeService
      */
     public function syncFinishedTournament(int $tournamentId): void
     {
+        $tournament = \App\Models\Tournament\Tournament::query()->find($tournamentId);
+        if ($tournament === null) {
+            return;
+        }
+        $visibility = $tournament->visibility ?? \App\Enums\TournamentVisibility::Public;
+        if (! $visibility->countsTowardOfficialRecord()) {
+            return;
+        }
+
         if (! $this->careerBadgeReadRepository->tournamentIsFinished($tournamentId)) {
             return;
         }

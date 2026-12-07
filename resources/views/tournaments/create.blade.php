@@ -48,6 +48,17 @@
                           maxlength="2000"
                           placeholder="Np. regulamin, lokalizacja, link do transmisji…">{{ old('description') }}</textarea>
 
+                <label class="form-label text-accent" for="visibility">Widoczność</label>
+                <select class="mb-3 input-field" id="visibility" name="visibility">
+                    @php($visibility = old('visibility', 'public'))
+                    <option value="public" @selected($visibility === 'public')>Publiczny</option>
+                    <option value="organization" @selected($visibility === 'organization')>Tylko organizacja</option>
+                    <option value="invite_only" @selected($visibility === 'invite_only')>Tylko zaproszeni</option>
+                </select>
+                <p class="mb-3 text-sm text-text-secondary">
+                    Turnieje niepubliczne nie trafiają do katalogu dla obcych i nie liczą się do oficjalnych statystyk graczy.
+                </p>
+
                 <button class="btn btn-primary mt-2" type="submit">Stwórz turniej</button>
 
                 @if($seasonId)

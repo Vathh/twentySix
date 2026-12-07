@@ -47,20 +47,26 @@ class PlayerGameHistoryRepository
             ->all();
 
         $games = DB::table('games')
+            ->join('tournaments', 'tournaments.id', '=', 'games.tournament_id')
             ->where(function ($q) use ($playerId) {
-                $q->where('player1_id', $playerId)->orWhere('player2_id', $playerId);
+                $q->where('games.player1_id', $playerId)->orWhere('games.player2_id', $playerId);
             })
-            ->where('status', 'finished')
+            ->where('games.status', 'finished')
+            ->where('tournaments.visibility', 'public')
+            ->whereNull('tournaments.deleted_at')
             ->selectRaw("'group' as type, games.updated_at as date, games.id as source_id, 'game' as source_type")
             ->get()
             ->map(fn ($r) => ['type' => 'group', 'date' => $r->date, 'source_id' => (int) $r->source_id, 'source_type' => 'game'])
             ->all();
 
         $playoff = DB::table('playoff_games')
+            ->join('tournaments', 'tournaments.id', '=', 'playoff_games.tournament_id')
             ->where(function ($q) use ($playerId) {
-                $q->where('player1_id', $playerId)->orWhere('player2_id', $playerId);
+                $q->where('playoff_games.player1_id', $playerId)->orWhere('playoff_games.player2_id', $playerId);
             })
-            ->where('status', 'finished')
+            ->where('playoff_games.status', 'finished')
+            ->where('tournaments.visibility', 'public')
+            ->whereNull('tournaments.deleted_at')
             ->selectRaw("'playoff' as type, playoff_games.updated_at as date, playoff_games.id as source_id, 'playoff' as source_type")
             ->get()
             ->map(fn ($r) => ['type' => 'playoff', 'date' => $r->date, 'source_id' => (int) $r->source_id, 'source_type' => 'playoff'])

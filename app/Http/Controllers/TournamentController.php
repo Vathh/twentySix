@@ -32,6 +32,7 @@ use App\Support\Catalog\CatalogSort;
 use App\Support\Catalog\TournamentCatalogStatus;
 use App\Support\Retention\ConfirmedEntityDeletion;
 use App\Support\Text\PolishFold;
+use App\Support\Tournament\TournamentVisibilityRequest;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -109,11 +110,11 @@ class TournamentController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
+        $validated = $request->validate(array_merge([
             'tournamentName' => 'required|string|max:25',
             'date' => 'required|date',
             'description' => 'nullable|string|max:2000',
-        ]);
+        ], TournamentVisibilityRequest::rules()));
 
         [$seasonId, $organizationId] = $this->createTarget($request);
         if ($seasonId === null && $organizationId === null) {
@@ -131,6 +132,7 @@ class TournamentController extends Controller
             Auth::id(),
             $organizationId,
             $this->normalizedDescription($validated['description'] ?? null),
+            TournamentVisibilityRequest::fromValidated($validated),
         );
 
         if ($seasonId !== null) {
@@ -146,6 +148,7 @@ class TournamentController extends Controller
 
     public function show(Request $request, Tournament $tournament)
     {
+        $this->tournamentService->assertCanView($tournament);
         $viewModel = $this->getTournamentGroupResults->get($tournament->id);
         $season = $viewModel->season();
         $tournamentDomain = $viewModel->tournament();
@@ -214,6 +217,7 @@ class TournamentController extends Controller
 
     public function board(Tournament $tournament): View
     {
+        $this->tournamentService->assertCanView($tournament);
         $viewModel = $this->getTournamentGroupResults->get($tournament->id);
         $tournamentDomain = $viewModel->tournament();
         $mode = $this->boardMode($tournamentDomain);
@@ -249,6 +253,8 @@ class TournamentController extends Controller
 
     public function groupsLive(Tournament $tournament): JsonResponse
     {
+        $this->tournamentService->assertCanView($tournament);
+
         return response()->json(
             $this->groupMatrixLiveService->snapshot($tournament->id),
         );
@@ -256,6 +262,8 @@ class TournamentController extends Controller
 
     public function playoffLive(Tournament $tournament): JsonResponse
     {
+        $this->tournamentService->assertCanView($tournament);
+
         return response()->json(
             $this->playoffBracketLiveService->snapshot($tournament->id),
         );
@@ -305,10 +313,10 @@ class TournamentController extends Controller
             abort(403, 'Zakończonego turnieju nie można edytować.');
         }
 
-        $rules = [
+        $rules = array_merge([
             'tournamentName' => 'required|string|max:25',
             'description' => 'nullable|string|max:2000',
-        ];
+        ], TournamentVisibilityRequest::rules());
         if ($tournamentDomain->canEditDate()) {
             $rules['date'] = 'required|date';
         }
@@ -319,6 +327,8 @@ class TournamentController extends Controller
             $validated['tournamentName'],
             $tournamentDomain->canEditDate() ? $validated['date'] : null,
             $this->normalizedDescription($validated['description'] ?? null),
+            true,
+            TournamentVisibilityRequest::fromValidated($validated, $tournamentDomain->visibility),
         );
 
         return redirect()

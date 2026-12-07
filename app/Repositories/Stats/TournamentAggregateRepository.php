@@ -18,6 +18,8 @@ class TournamentAggregateRepository
     {
         return DB::table('tournaments')
             ->where('season_id', $seasonId)
+            ->where('visibility', 'public')
+            ->whereNull('deleted_at')
             ->pluck('id')
             ->all();
     }

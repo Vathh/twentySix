@@ -19,6 +19,7 @@ use App\Models\Player\Player;
 use App\Models\Season\Season;
 use App\Models\Tournament\Tournament;
 use App\Queries\GetTournamentData;
+use App\Queries\TournamentVisibilityQuery;
 use App\Repositories\Tournament\TournamentRepository;
 use App\Services\Season\SeasonStatsService;
 use App\Services\Stats\CompetitionThreeDartAverageService;
@@ -28,6 +29,7 @@ use App\Support\Tournament\GroupRosterOrder;
 use App\Support\Tournament\PlayoffRoundLabel;
 use App\ViewModels\TournamentDataViewModel;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 
 class CompetitionShowSerializer
 {
@@ -37,6 +39,7 @@ class CompetitionShowSerializer
         private CompetitionThreeDartAverageService $threeDartAverages,
         private PlayoffBracketOutline $playoffBracketOutline,
         private TournamentRepository $tournaments,
+        private TournamentVisibilityQuery $visibilityQuery,
     ) {}
 
     /**
@@ -80,14 +83,20 @@ class CompetitionShowSerializer
             })
             ->all();
         $oneOffTournaments = $this->tournaments
-            ->oneOffForOrganization($organization->id)
-            ->map(fn (Tournament $tournament) => [
-                'id' => (int) $tournament->id,
-                'name' => $tournament->name,
-                'date' => $tournament->date?->format('Y-m-d'),
-                'statusLabel' => $tournament->status->label(),
-                'statusVariant' => $tournament->status->badgeVariant(),
-            ])
+            ->oneOffForOrganization($organization->id, Auth::id())
+            ->map(function (Tournament $tournament) {
+                $visibility = $tournament->visibility ?? \App\Enums\TournamentVisibility::Public;
+
+                return [
+                    'id' => (int) $tournament->id,
+                    'name' => $tournament->name,
+                    'date' => $tournament->date?->format('Y-m-d'),
+                    'statusLabel' => $tournament->status->label(),
+                    'statusVariant' => $tournament->status->badgeVariant(),
+                    'visibility' => $visibility->value,
+                    'visibilityLabel' => $visibility->badgeLabel(),
+                ];
+            })
             ->all();
 
         return [
@@ -131,7 +140,15 @@ class CompetitionShowSerializer
         }
         $domain = SeasonDomain::fromEloquent($season, ['organization', 'tournaments']);
 
+        $visibleIds = Tournament::query()
+            ->where('season_id', $season->id)
+            ->tap(fn ($query) => $this->visibilityQuery->applyVisibleTo($query, Auth::id()))
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
         $tournaments = $domain->tournaments
+            ->filter(fn (TournamentDomain $tournament) => in_array($tournament->id, $visibleIds, true))
             ->sortBy(function (TournamentDomain $tournament) {
                 $rank = match ($tournament->status) {
                     TournamentStatus::GROUP, TournamentStatus::PLAYOFF => 0,
@@ -149,6 +166,8 @@ class CompetitionShowSerializer
                 'date' => $t->getDate(),
                 'statusLabel' => $t->status->label(),
                 'statusVariant' => $t->status->badgeVariant(),
+                'visibility' => $t->visibility->value,
+                'visibilityLabel' => $t->visibility->badgeLabel(),
             ])
             ->all();
 
@@ -246,6 +265,11 @@ class CompetitionShowSerializer
                 'status' => $tournament->status->value,
                 'statusLabel' => $tournament->status->label(),
                 'statusVariant' => $tournament->status->badgeVariant(),
+                'visibility' => $tournament->visibility->value,
+                'visibilityLabel' => $tournament->visibility->label(),
+                'visibilityBadgeLabel' => $tournament->visibility->badgeLabel(),
+                'informalNotice' => $tournament->visibility->informalNotice(),
+                'countsTowardOfficialRecord' => $tournament->visibility->countsTowardOfficialRecord(),
                 'isStarted' => $tournament->isStarted(),
                 'hasPlayoff' => $tournament->showsBracketPreview(),
                 'tracksSeasonPoints' => $tournament->tracksSeasonPoints(),

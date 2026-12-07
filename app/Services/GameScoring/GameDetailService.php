@@ -18,6 +18,7 @@ use App\Repositories\QuickGame\QuickGameFfaSessionRepository;
 use App\Repositories\QuickGame\QuickGameFfaVisitRepository;
 use App\Repositories\QuickGame\QuickGameRepository;
 use App\Services\Game\HeadToHeadService;
+use App\Services\Tournament\TournamentAccessService;
 use App\Support\GameScoring\GameLegsSetGrouper;
 use App\Support\GameScoring\GameScoringContext;
 use App\Support\GameScoring\GameStatisticsCalculator;
@@ -43,6 +44,7 @@ class GameDetailService
         private QuickGameFfaSessionRepository $ffaSessionRepository,
         private QuickGameFfaVisitRepository $ffaVisitRepository,
         private HeadToHeadService $headToHeadService,
+        private TournamentAccessService $tournamentAccessService,
     ) {}
 
     /**
@@ -137,6 +139,8 @@ class GameDetailService
             throw (new ModelNotFoundException)->setModel(Game::class, [$game->id]);
         }
 
+        $this->tournamentAccessService->assertCanViewCurrentUser($game->tournament);
+
         return [
             GameScoringContext::fromGroupGame($game),
             $game,
@@ -156,6 +160,8 @@ class GameDetailService
         if ($game->tournament === null) {
             throw (new ModelNotFoundException)->setModel(PlayoffGame::class, [$game->id]);
         }
+
+        $this->tournamentAccessService->assertCanViewCurrentUser($game->tournament);
 
         return [
             GameScoringContext::fromPlayoffGame($game),

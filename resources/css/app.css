@@ -2247,6 +2247,17 @@
         @apply px-3 py-1 rounded-full text-xs font-semibold bg-success-muted text-success-bright border border-success/40;
     }
 
+    .badge-visibility {
+        @apply px-3 py-1 rounded-full text-xs font-semibold border border-accent/35;
+        background-color: var(--color-accent-muted);
+        color: var(--color-accent);
+    }
+
+    .tournament-visibility-note {
+        @apply mt-3 mb-1 rounded-lg border border-accent/25 px-3 py-2 text-sm text-text-secondary;
+        background-color: color-mix(in srgb, var(--color-accent-muted) 70%, transparent);
+    }
+
     /* --- Empty states --- */
     .empty-panel {
         @apply flex flex-col items-center justify-center text-center py-16 px-6 max-w-md mx-auto;

@@ -13,6 +13,7 @@ use App\Enums\GameStatus;
 use App\Enums\GrandFinalMode;
 use App\Enums\TournamentFormat;
 use App\Enums\TournamentStatus;
+use App\Enums\TournamentVisibility;
 use App\Models\Player\Player;
 use App\Models\Tournament\Tournament;
 use App\Repositories\Game\GameRepository;
@@ -29,6 +30,7 @@ use App\Support\Text\PolishFold;
 use App\Support\Tournament\PlayoffByePairing;
 use App\Support\Tournament\TournamentMatchFormatRequestParser;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -51,6 +53,7 @@ class TournamentService
         private PlayerService $playerService,
         private OrganizationRepository $organizationRepository,
         private ActivityRecorder $activityRecorder,
+        private TournamentAccessService $tournamentAccessService,
     ) {}
 
     public function assertCanCreate(?int $seasonId, ?int $organizationId = null): void
@@ -96,9 +99,9 @@ class TournamentService
         return $this->tournamentRepository->findModel($tournamentId, $relations);
     }
 
-    public function getAll(): Collection
+    public function getAll(?int $viewerUserId = null): Collection
     {
-        return $this->tournamentRepository->getAll()
+        return $this->tournamentRepository->getAll($viewerUserId ?? Auth::id())
             ->sortByDesc(
                 fn ($tournament) => $tournament->date?->getTimestamp() ?? PHP_INT_MIN,
             )
@@ -110,7 +113,13 @@ class TournamentService
      */
     public function getIndexPage(int $page, ?string $search = null, ?string $sort = null, ?string $status = null): array
     {
-        $pageData = $this->tournamentRepository->getPage($page, $search, $sort, $status);
+        $pageData = $this->tournamentRepository->getPage(
+            $page,
+            $search,
+            $sort,
+            $status,
+            Auth::id(),
+        );
 
         return [
             'items' => $pageData['items']->map(function ($tournament) {
@@ -131,6 +140,8 @@ class TournamentService
                     'subtitle_missing' => $date === null,
                     'status_label' => $tournament->status->label(),
                     'status_variant' => $tournament->status->badgeVariant(),
+                    'visibility' => $tournament->visibility->value,
+                    'visibility_label' => $tournament->visibility->badgeLabel(),
                 ];
             })->all(),
             'has_more' => $pageData['has_more'],
@@ -146,6 +157,7 @@ class TournamentService
         ?int $createdByUserId = null,
         ?int $organizationId = null,
         ?string $description = null,
+        TournamentVisibility $visibility = TournamentVisibility::Public,
     ): int {
         $tournamentId = $this->tournamentRepository->create(
             $seasonId,
@@ -154,6 +166,7 @@ class TournamentService
             $createdByUserId,
             $organizationId,
             $description,
+            $visibility,
         );
         $this->activityRecorder->tournamentAnnounced($tournamentId);
 
@@ -166,6 +179,7 @@ class TournamentService
         ?string $date,
         ?string $description = null,
         bool $updateDescription = true,
+        ?TournamentVisibility $visibility = null,
     ): void {
         $tournament = $this->tournamentRepository->findModel($tournamentId, ['admins', 'season.admins']);
         $this->gameAuthorizationService->authorizeManageTournament($tournament);
@@ -181,7 +195,13 @@ class TournamentService
             $domain->canEditDate() ? $date : null,
             $description,
             $updateDescription,
+            $visibility,
         );
+    }
+
+    public function assertCanView(Tournament $tournament): void
+    {
+        $this->tournamentAccessService->assertCanViewCurrentUser($tournament);
     }
 
     public function organizationName(int $organizationId): string
@@ -195,9 +215,11 @@ class TournamentService
     public function oneOffCards(int $organizationId): array
     {
         return $this->tournamentRepository
-            ->oneOffForOrganization($organizationId)
+            ->oneOffForOrganization($organizationId, Auth::id())
             ->map(function (Tournament $tournament) {
                 $date = $tournament->date?->locale(app()->getLocale())->translatedFormat('j F Y');
+
+                $visibility = $tournament->visibility ?? TournamentVisibility::Public;
 
                 return [
                     'id' => (int) $tournament->id,
@@ -206,6 +228,8 @@ class TournamentService
                     'meta' => $date ?? 'Data nieustalona',
                     'statusLabel' => $tournament->status->label(),
                     'statusVariant' => $tournament->status->badgeVariant(),
+                    'visibility' => $visibility->value,
+                    'visibilityLabel' => $visibility->badgeLabel(),
                 ];
             })
             ->all();

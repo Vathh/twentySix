@@ -188,17 +188,24 @@
                             </template>
                             <span class="place-card-name" x-text="item.name"></span>
                         </div>
-                        <span
-                            x-show="item.status_label"
-                            class="shrink-0 inline-flex items-center"
-                            :class="{
-                                'badge-planned': item.status_variant === 'planned',
-                                'badge-status-live': item.status_variant === 'live',
-                                'badge-finished': item.status_variant === 'finished',
-                            }"
-                        >
-                            <span x-show="item.status_variant === 'live'" class="place-live-dot" aria-hidden="true"></span>
-                            <span x-text="item.status_label"></span>
+                        <span class="shrink-0 inline-flex flex-wrap items-center justify-end gap-1.5">
+                            <span
+                                x-show="item.visibility_label"
+                                class="badge-visibility"
+                                x-text="item.visibility_label"
+                            ></span>
+                            <span
+                                x-show="item.status_label"
+                                class="inline-flex items-center"
+                                :class="{
+                                    'badge-planned': item.status_variant === 'planned',
+                                    'badge-status-live': item.status_variant === 'live',
+                                    'badge-finished': item.status_variant === 'finished',
+                                }"
+                            >
+                                <span x-show="item.status_variant === 'live'" class="place-live-dot" aria-hidden="true"></span>
+                                <span x-text="item.status_label"></span>
+                            </span>
                         </span>
                     </div>
                     <div class="catalog-stats" x-show="item.stats && item.stats.length">

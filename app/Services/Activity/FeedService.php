@@ -15,7 +15,9 @@ use App\Repositories\Activity\FollowRepository;
 use App\Repositories\Activity\ProfileCircleRepository;
 use App\Repositories\Friends\FriendshipRepository;
 use App\Repositories\Moderation\UserBlockRepository;
+use App\Services\Tournament\TournamentAccessService;
 use DomainException;
+use Illuminate\Support\Collection;
 
 class FeedService
 {
@@ -32,6 +34,7 @@ class FeedService
         private ProfileBoardGate $board,
         private ActivityEngagementService $engagement,
         private UserBlockRepository $blocks,
+        private TournamentAccessService $tournamentAccess,
     ) {}
 
     /**
@@ -204,16 +207,45 @@ class FeedService
      */
     private function pagePayload($items, bool $hasMore, ?User $viewer): array
     {
-        $overlay = $this->engagement->overlay($items, $viewer);
-        $cards = $items
+        $visible = $this->filterVisibleTournamentActivities(Collection::make($items), $viewer);
+        $overlay = $this->engagement->overlay($visible, $viewer);
+        $cards = $visible
             ->map(fn ($activity) => $this->cards->present($activity, $overlay[(int) $activity->id] ?? []))
             ->values()
             ->all();
-        $last = $items->last();
+        $last = $visible->last();
 
         return [
             'items' => $cards,
             'nextCursor' => $hasMore && $last !== null ? $this->cards->cursor($last) : null,
         ];
+    }
+
+    /**
+     * @param  Collection<int, \App\Models\Activity\Activity>  $items
+     * @return Collection<int, \App\Models\Activity\Activity>
+     */
+    private function filterVisibleTournamentActivities(Collection $items, ?User $viewer): Collection
+    {
+        return $items->filter(function ($activity) use ($viewer) {
+            if (($activity->subject_type ?? null) !== 'tournament') {
+                return true;
+            }
+
+            $tournamentId = (int) ($activity->subject_id ?? 0);
+            if ($tournamentId < 1) {
+                return true;
+            }
+
+            $tournament = \App\Models\Tournament\Tournament::query()
+                ->with(['admins', 'season.admins', 'organization', 'season.organization'])
+                ->find($tournamentId);
+
+            if ($tournament === null) {
+                return false;
+            }
+
+            return $this->tournamentAccess->canViewTournament($viewer, $tournament);
+        })->values();
     }
 }

@@ -158,6 +158,8 @@ class HeadToHeadRepository
             ->leftJoin('seasons', 'seasons.id', '=', 'tournaments.season_id')
             ->leftJoin('organizations as org_season', 'org_season.id', '=', 'seasons.organization_id')
             ->where($table.'.status', 'finished')
+            ->where('tournaments.visibility', 'public')
+            ->whereNull('tournaments.deleted_at')
             ->where(function ($query) use ($table, $left, $right) {
                 $this->eitherOrder($query, $table, $left, $right);
             })

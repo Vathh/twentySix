@@ -33,9 +33,14 @@
                     :tournament-name="$tournament->name"
                     :tournament-status-label="$tournament->status->label()"
                     :tournament-status-variant="$tournament->status->badgeVariant()"
+                    :tournament-visibility-label="$tournament->visibility->badgeLabel()"
                     :one-off="$season === null"
                     :current-meta="$tournament->getPlayDateFormatted() ?? 'Data nieustalona'"
                 />
+
+                @if($tournament->visibility->informalNotice())
+                    <p class="tournament-visibility-note">{{ $tournament->visibility->informalNotice() }}</p>
+                @endif
 
                 @if(filled($tournament->description) || ($threeDartAverages->tournamentAverage() !== null && $tournament->isStarted()))
                     <div class="mt-4 mb-2 space-y-2 text-sm text-text-secondary">

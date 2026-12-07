@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Domain\Retention\ApplicationEntityKind;
 use App\Domain\SeasonDomain;
 use App\Models\Season\Season;
+use App\Models\Tournament\Tournament;
+use App\Queries\TournamentVisibilityQuery;
 use App\Services\Organization\OrganizationService;
 use App\Services\Retention\ApplicationEntityDeletionService;
 use App\Services\Season\SeasonService;
@@ -28,6 +30,7 @@ class SeasonController extends Controller
         private OrganizationService $organizationService,
         private UserService $userService,
         private SeasonStatsService $seasonStatsService,
+        private TournamentVisibilityQuery $tournamentVisibilityQuery,
         private ApplicationEntityDeletionService $applicationEntityDeletionService,
     ) {}
 
@@ -81,7 +84,14 @@ class SeasonController extends Controller
 
     public function show(Season $season)
     {
-        $season->loadMissing(['admins', 'organization.admins.player', 'tournaments']);
+        $season->loadMissing(['admins', 'organization.admins.player']);
+        $visibleTournaments = Tournament::query()
+            ->where('season_id', $season->id)
+            ->tap(fn ($query) => $this->tournamentVisibilityQuery->applyVisibleTo($query, Auth::id()))
+            ->orderByRaw('COALESCE(date, ?) DESC', ['1970-01-01'])
+            ->orderByDesc('id')
+            ->get();
+        $season->setRelation('tournaments', $visibleTournaments);
         $season->organization?->loadCount(['relatedUsers', 'guests']);
         $seasonDomain = SeasonDomain::fromEloquent($season, ['admins', 'organization', 'tournaments']);
 

@@ -231,6 +231,7 @@
                                 :meta="$tournament['meta']"
                                 :status-label="$tournament['statusLabel']"
                                 :status-variant="$tournament['statusVariant']"
+                                :visibility-label="$tournament['visibilityLabel'] ?? null"
                             />
                         @endforeach
                     </div>

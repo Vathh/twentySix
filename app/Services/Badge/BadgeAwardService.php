@@ -11,7 +11,9 @@ use App\Domain\Badge\GameEligibility;
 use App\Domain\Badge\HighVisit\HighVisitBadgeDetector;
 use App\Domain\Badge\Qf\QfBadgeDetector;
 use App\Enums\GameKind;
+use App\Enums\TournamentVisibility;
 use App\Models\Game\Game;
+use App\Models\Tournament\Tournament;
 use App\Models\Game\GameVisit;
 use App\Models\League\LeagueGame;
 use App\Models\PlayoffGame\PlayoffGame;
@@ -56,6 +58,13 @@ class BadgeAwardService
         Game|PlayoffGame|LeagueGame|QuickGame $game,
     ): void {
         if (! in_array($context->kind, [GameKind::GROUP, GameKind::PLAYOFF, GameKind::LEAGUE], true)) {
+            return;
+        }
+
+        if (
+            in_array($context->kind, [GameKind::GROUP, GameKind::PLAYOFF], true)
+            && ! $this->tournamentCountsTowardOfficialRecord($context->tournamentId)
+        ) {
             return;
         }
 
@@ -301,5 +310,19 @@ class BadgeAwardService
         }
 
         return GameScoringContext::fromLeagueGame($game);
+    }
+
+    private function tournamentCountsTowardOfficialRecord(?int $tournamentId): bool
+    {
+        if ($tournamentId === null || $tournamentId < 1) {
+            return false;
+        }
+
+        $visibility = Tournament::query()->whereKey($tournamentId)->value('visibility');
+
+        return ($visibility instanceof TournamentVisibility
+            ? $visibility
+            : TournamentVisibility::tryFrom((string) $visibility) ?? TournamentVisibility::Public)
+            ->countsTowardOfficialRecord();
     }
 }

@@ -36,8 +36,16 @@ class GameAuthorizationService
             return false;
         }
 
+        return $this->canManageTournamentForUser($tournament, (int) Auth::id());
+    }
+
+    public function canManageTournamentForUser(?Tournament $tournament, int $userId): bool
+    {
+        if ($tournament === null || $userId < 1) {
+            return false;
+        }
+
         $tournament->loadMissing(['admins', 'season.admins']);
-        $userId = Auth::id();
 
         if ($tournament->admins->contains('id', $userId)) {
             return true;

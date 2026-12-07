@@ -26,7 +26,12 @@
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <a href="{{ route('tournaments.show', ['tournament' => $tournament['id']]) }}" class="font-semibold">{{ $tournament['name'] }}</a>
-                                <p class="text-text-muted text-xs">{{ $tournament['meta'] }} · {{ $tournament['statusLabel'] }}</p>
+                                <p class="text-text-muted text-xs">
+                                    {{ $tournament['meta'] }} · {{ $tournament['statusLabel'] }}
+                                    @if(! empty($tournament['visibilityLabel']))
+                                        · <span class="text-accent">{{ $tournament['visibilityLabel'] }}</span>
+                                    @endif
+                                </p>
                             </div>
                             @if($tournament['canChange'])
                                 <form method="POST" action="{{ route('organizations.tournament-seasons.attach', $organization->id) }}" class="flex flex-wrap items-center gap-2">
@@ -58,7 +63,12 @@
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <a href="{{ route('tournaments.show', ['tournament' => $tournament['id']]) }}" class="font-semibold">{{ $tournament['name'] }}</a>
-                                <p class="text-text-muted text-xs">{{ $tournament['seasonName'] }} · {{ $tournament['meta'] }} · {{ $tournament['statusLabel'] }}</p>
+                                <p class="text-text-muted text-xs">
+                                    {{ $tournament['seasonName'] }} · {{ $tournament['meta'] }} · {{ $tournament['statusLabel'] }}
+                                    @if(! empty($tournament['visibilityLabel']))
+                                        · <span class="text-accent">{{ $tournament['visibilityLabel'] }}</span>
+                                    @endif
+                                </p>
                             </div>
                             @if($tournament['canChange'])
                                 <form method="POST" action="{{ route('organizations.tournament-seasons.detach', $organization->id) }}"

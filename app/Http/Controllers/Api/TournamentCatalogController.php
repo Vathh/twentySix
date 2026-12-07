@@ -58,6 +58,7 @@ class TournamentCatalogController
      */
     public function show(Request $request, Tournament $tournament): JsonResponse
     {
+        $this->tournamentService->assertCanView($tournament);
         $payload = $this->showSerializer->tournament($tournament);
         $payload['canManage'] = $this->gameAuthorizationService->canManageTournament($tournament);
         $payload['roster'] = null;
@@ -103,11 +104,15 @@ class TournamentCatalogController
 
     public function groupsLive(Tournament $tournament): JsonResponse
     {
+        $this->tournamentService->assertCanView($tournament);
+
         return response()->json($this->groupMatrixLiveService->snapshot($tournament->id));
     }
 
     public function playoffLive(Tournament $tournament): JsonResponse
     {
+        $this->tournamentService->assertCanView($tournament);
+
         return response()->json($this->playoffBracketLiveService->snapshot($tournament->id));
     }
 }

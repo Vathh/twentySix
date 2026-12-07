@@ -3,6 +3,7 @@
 namespace App\Services\Player;
 
 use App\Domain\Player\LiveGameDomain;
+use App\Enums\TournamentVisibility;
 use App\Models\Game\Game;
 use App\Models\PlayoffGame\PlayoffGame;
 use App\Models\QuickGame\QuickGame;
@@ -40,6 +41,7 @@ class PlayerLiveGameService
     {
         $group = $this->gameRepository
             ->findInProgressForPlayer($playerId)
+            ->filter(fn (Game $game) => $this->isOfficialTournamentGame($game->tournament))
             ->map(fn (Game $game) => $this->mapH2h(
                 type: 'group',
                 id: (int) $game->id,
@@ -53,6 +55,7 @@ class PlayerLiveGameService
 
         $playoff = $this->playoffGameRepository
             ->findInProgressForPlayer($playerId)
+            ->filter(fn (PlayoffGame $game) => $this->isOfficialTournamentGame($game->tournament))
             ->map(fn (PlayoffGame $game) => $this->mapH2h(
                 type: 'playoff',
                 id: (int) $game->id,
@@ -108,6 +111,20 @@ class PlayerLiveGameService
             stageLabel: $stageLabel,
             liveUrl: route('games.live', ['type' => $type, 'id' => $id]),
         );
+    }
+
+    private function isOfficialTournamentGame(mixed $tournament): bool
+    {
+        if ($tournament === null) {
+            return false;
+        }
+
+        $visibility = $tournament->visibility ?? TournamentVisibility::Public;
+        if (! $visibility instanceof TournamentVisibility) {
+            $visibility = TournamentVisibility::tryFrom((string) $visibility) ?? TournamentVisibility::Public;
+        }
+
+        return $visibility->countsTowardOfficialRecord();
     }
 
     private function mapFfa(QuickGameFfaSession $session, int $playerId): LiveGameDomain

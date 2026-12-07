@@ -9,6 +9,7 @@ use App\Domain\GroupStandingDomain;
 use App\Domain\SeasonDomain;
 use App\Enums\TournamentFormat;
 use App\Enums\TournamentStatus;
+use App\Enums\TournamentVisibility;
 use App\Models\Organization\Organization;
 use App\Models\Tournament\Tournament;
 use Carbon\Carbon;
@@ -47,6 +48,7 @@ class TournamentDomain
         public readonly ?string $organizationLogoPath = null,
         public readonly int $organizationLogoVersion = 0,
         public readonly ?string $description = null,
+        public readonly TournamentVisibility $visibility = TournamentVisibility::Public,
     ) {}
 
     public static function fromEloquent(Tournament $tournament, array $with = []): self
@@ -86,6 +88,7 @@ class TournamentDomain
             organizationLogoPath: self::organizationLogoPath($tournament, $with),
             organizationLogoVersion: self::organizationLogoVersion($tournament, $with),
             description: $tournament->description,
+            visibility: $tournament->visibility ?? TournamentVisibility::Public,
         );
     }
 

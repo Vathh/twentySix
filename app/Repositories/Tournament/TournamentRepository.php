@@ -7,9 +7,11 @@ use App\Domain\Tournament\TournamentDomain;
 use App\Enums\TournamentFormat;
 use App\Enums\TournamentInvitationStatus;
 use App\Enums\TournamentStatus;
+use App\Enums\TournamentVisibility;
 use App\Models\Organization\Organization;
 use App\Models\Season\Season;
 use App\Models\Tournament\Tournament;
+use App\Queries\TournamentVisibilityQuery;
 use App\Support\Catalog\CatalogSort;
 use App\Support\Catalog\TournamentCatalogStatus;
 use App\Support\Text\PolishFold;
@@ -20,13 +22,20 @@ class TournamentRepository
 {
     public const INDEX_PER_PAGE = 9;
 
+    public function __construct(
+        private TournamentVisibilityQuery $visibilityQuery,
+    ) {}
+
     /**
      * @return Collection<int, TournamentDomain>
      */
-    public function getAll(): Collection
+    public function getAll(?int $viewerUserId = null): Collection
     {
-        return Tournament::query()
-            ->with(['season.organization', 'organization'])
+        $query = Tournament::query()
+            ->with(['season.organization', 'organization']);
+        $this->visibilityQuery->applyVisibleTo($query, $viewerUserId);
+
+        return $query
             ->get()
             ->map(fn (Tournament $tournament) => TournamentDomain::fromEloquent($tournament, ['season']));
     }
@@ -36,14 +45,20 @@ class TournamentRepository
      *
      * @return array{items: Collection<int, TournamentDomain>, has_more: bool, total: int}
      */
-    public function getPage(int $page, ?string $search = null, ?string $sort = null, ?string $status = null): array
-    {
+    public function getPage(
+        int $page,
+        ?string $search = null,
+        ?string $sort = null,
+        ?string $status = null,
+        ?int $viewerUserId = null,
+    ): array {
         $page = max(1, $page);
         $query = Tournament::query()
             ->with(['season.organization', 'organization'])
             ->withCount(['invitations as members_count' => function ($invitations) {
                 $invitations->where('status', TournamentInvitationStatus::ACCEPTED);
             }]);
+        $this->visibilityQuery->applyVisibleTo($query, $viewerUserId);
         $pattern = PolishFold::likePattern($search);
         if ($pattern !== null) {
             $query->where(function ($inner) use ($pattern) {
@@ -79,6 +94,7 @@ class TournamentRepository
         ?int $createdByUserId = null,
         ?int $organizationId = null,
         ?string $description = null,
+        TournamentVisibility $visibility = TournamentVisibility::Public,
     ): int {
         $tournament = Tournament::create([
             'season_id' => $seasonId,
@@ -86,6 +102,7 @@ class TournamentRepository
             'name' => $name,
             'description' => $description,
             'date' => $date,
+            'visibility' => $visibility,
         ]);
 
         if ($createdByUserId !== null) {
@@ -121,6 +138,7 @@ class TournamentRepository
         ?string $date,
         ?string $description = null,
         bool $updateDescription = true,
+        ?TournamentVisibility $visibility = null,
     ): void {
         $tournament = $this->findModel($tournamentId);
         $tournament->name = $name;
@@ -130,6 +148,9 @@ class TournamentRepository
         if ($date !== null) {
             $tournament->date = $date;
         }
+        if ($visibility !== null) {
+            $tournament->visibility = $visibility;
+        }
         $tournament->save();
     }
 
@@ -138,11 +159,14 @@ class TournamentRepository
      *
      * @return Collection<int, Tournament>
      */
-    public function oneOffForOrganization(int $organizationId): Collection
+    public function oneOffForOrganization(int $organizationId, ?int $viewerUserId = null): Collection
     {
-        return Tournament::query()
+        $query = Tournament::query()
             ->where('organization_id', $organizationId)
-            ->whereNull('season_id')
+            ->whereNull('season_id');
+        $this->visibilityQuery->applyVisibleTo($query, $viewerUserId);
+
+        return $query
             ->orderByRaw('COALESCE(date, ?) DESC', ['1970-01-01'])
             ->orderByDesc('id')
             ->get();
@@ -153,11 +177,14 @@ class TournamentRepository
      *
      * @return Collection<int, Tournament>
      */
-    public function seasonTournamentsForOrganization(int $organizationId): Collection
+    public function seasonTournamentsForOrganization(int $organizationId, ?int $viewerUserId = null): Collection
     {
-        return Tournament::query()
+        $query = Tournament::query()
             ->with('season')
-            ->whereHas('season', fn ($season) => $season->where('organization_id', $organizationId))
+            ->whereHas('season', fn ($season) => $season->where('organization_id', $organizationId));
+        $this->visibilityQuery->applyVisibleTo($query, $viewerUserId);
+
+        return $query
             ->orderByRaw('COALESCE(date, ?) DESC', ['1970-01-01'])
             ->orderByDesc('id')
             ->get();

@@ -7,6 +7,7 @@
     'tournamentName' => null,
     'tournamentStatusLabel' => null,
     'tournamentStatusVariant' => null,
+    'tournamentVisibilityLabel' => null,
     'oneOff' => false,
     'currentMeta' => null,
     'leagueName' => null,
@@ -69,6 +70,7 @@
             'current' => true,
             'statusLabel' => $tournamentStatusLabel,
             'statusVariant' => $tournamentStatusVariant ?: 'planned',
+            'visibilityLabel' => $tournamentVisibilityLabel,
         ];
     }
 @endphp
@@ -101,13 +103,18 @@
                         @if($slot['current'])
                             <div class="place-current-row">
                                 <h1 class="place-name">{{ $slot['name'] }}</h1>
-                                @if(! empty($slot['statusLabel']))
-                                    <x-place-status
-                                        :label="$slot['statusLabel']"
-                                        :variant="$slot['statusVariant']"
-                                        loud
-                                    />
-                                @endif
+                                <span class="inline-flex flex-wrap items-center gap-1.5">
+                                    @if(! empty($slot['visibilityLabel']))
+                                        <span class="badge-visibility place-status">{{ $slot['visibilityLabel'] }}</span>
+                                    @endif
+                                    @if(! empty($slot['statusLabel']))
+                                        <x-place-status
+                                            :label="$slot['statusLabel']"
+                                            :variant="$slot['statusVariant']"
+                                            loud
+                                        />
+                                    @endif
+                                </span>
                             </div>
                             @if(filled($currentMeta))
                                 <p class="place-slot-meta">{{ $currentMeta }}</p>

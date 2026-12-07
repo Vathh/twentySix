@@ -52,10 +52,26 @@ W n01 gracze turniejowi są tymczasowymi nazwami bez przypisanych osiągnięć i
 - Wszystko, co użytkownik zarejestrowany.
 - Tworzenie organizacji/turniejów (w MVP: rola **organizatora w organizacji**).
 
+### Widoczność turnieju
+
+Pole `visibility` na turnieju (domyślnie `public`):
+
+| Wartość | Kto widzi listę i pełne szczegóły |
+|---|---|
+| `public` | Wszyscy (także gość na webie) |
+| `organization` | Skład organizacji-gospodarza, admini turnieju/sezonu oraz uczestnicy `accepted` (także spoza org) |
+| `invite_only` | Admini oraz osoby z zaproszeniem `pending` / `accepted` |
+
+- Brak uprawnień → **403** (lista też nie pokazuje turnieju).
+- Kod QR / join code: wyjątek tylko do landing + zgłoszenia; pełny widok dopiero po `accepted`. Pending join request **nie** odblokowuje widoku.
+- Widoczność obowiązuje tak samo przed startem, w trakcie i po zakończeniu.
+- Turnieje niepubliczne to turnieje **towarzyskie / „widmo”**: zakładka osiągnięć w turnieju zostaje (informacyjnie), ale **nie** budują odznak, kariery, historii meczów na profilu, H2H, oficjalnych statystyk gracza ani rankingów sezonu/org. Mecze dostępne tylko z kontekstu turnieju (i bezpośredni URL tylko dla uprawnionych).
+- Feed aktywności o turnieju (ogłoszenie, mistrz) — tylko dla osób z prawem widoku.
+
 ### Publiczność vs uczestnik turnieju
 
-- Ten sam zakres podglądu turnieju.
-- Zarejestrowany uczestnik: zapis w **własnej historii i statystykach** po turnieju.
+- Dla turniejów `public`: ten sam zakres podglądu dla gościa i uczestnika; uczestnik ma zapis w **własnej historii i statystykach**.
+- Dla turniejów ograniczonych: podgląd tylko dla uprawnionej grupy; bez wpływu na oficjalny profil.
 
 ### Gracz tymczasowy (gość turniejowy)
 
@@ -587,6 +603,8 @@ Siedem rund po tarczy cricketowej. **Nie ma w turnieju.** Nazwa od wyniku perfec
 
 Wspólne dla **quick game online**, **treningu** i (tam gdzie dotyczy) **turnieju na tablecie**. Średnie w UI zawsze w formacie **xx.xx** (np. `9.00`).
 
+Zakładka **Statystyki** ma chipy **Cały mecz | Leg 1 | Leg 2 | …** (domyślnie cały mecz). Chip bieżącego lega jest widoczny, gdy mecz trwa (albo gdy bieżący leg ma już wizyty po zakończeniu). Widok lega liczy lokalnie z `legByLegScores` / `legsAverages` / `currentLeg*`.
+
 | Pole / etykieta UI | Znaczenie | Kto ma wartość |
 | ------------------ | --------- | -------------- |
 | **ms** — średnia meczowa (`matchAverage` / `gameAverage`) | Średnia 3-dartowa ze **wszystkich** rzutów gracza w meczu (wygrane i przegrane legi + bieżący leg). | Zawsze obaj / wszyscy gracze, gdy mają co najmniej jedną wizytę. |
@@ -597,6 +615,16 @@ Wspólne dla **quick game online**, **treningu** i (tam gdzie dotyczy) **turniej
 | `legsAverages[]` | Średnia legowa per zakończony leg — **każdy** rozegrany leg (wygrany i przegrany). | Backend / reducer — pod „najlepszą średnią legową”. |
 | `dartsPerLeg[]` | Liczba lotek gracza w legu, który **wygrał** (checkout). | Tylko wygrane legi — pod „najlepszy leg” w osiągach. |
 | Osiągi 60+, 80+, 100+, 140+, 180 | Liczba wizyt w przedziałach punktowych w meczu. | Wszystkie wizyty gracza (`legByLegScores` + bieżący leg). |
+
+**Widok wybranego lega** (chip Leg N) — te same typy wierszy, zawężone do lega:
+
+| Pole UI | Znaczenie |
+| ------- | --------- |
+| **Średnia lega** | `legsAverages[i]` (zamknięty) albo `currentLegAverage` (bieżący). |
+| **Pierwsze 9 lotek** | Średnia z pierwszych wizyt tego lega (do 3 wizyt; heurystyka 3 lotki/wizyta po stronie klienta). |
+| Osiągi 60+…180 | Liczba wizyt w przedziałach **tylko w tym legu**. |
+
+W widoku lega **nie** pokazujemy wierszy meczowych: „Cała gra”, „Najlepszy leg”, „Aktualny leg”.
 
 **Liczenie lotek (średnia 3-dartowa):**
 
@@ -621,7 +649,7 @@ Zarejestrowany gracz ma **jedną karierę** ze snapshotów (turniej, liga, quick
 
 ### Publiczny podgląd live (web)
 
-Podglądy live meczu (`/games/{type}/{id}/live` — H2H grupowy/playoff/quick) oraz sesji FFA (`/quick-game/lobby/{lobbyId}/live`) są **celowo publiczne** — bez `middleware('auth')`, dostępne po numerycznym id jako link do udostępnienia (ten sam wzorzec co istniejący `games.show`). Auth chroni **granie/wpisywanie wyniku**, nie **oglądanie**.
+Podglądy live meczu (`/games/{type}/{id}/live` — H2H grupowy/playoff/quick) oraz sesji FFA (`/quick-game/lobby/{lobbyId}/live`) są **celowo publiczne dla turniejów `public` i quick game** — bez `middleware('auth')`, dostępne po numerycznym id jako link do udostępnienia (ten sam wzorzec co istniejący `games.show`). Auth chroni **granie/wpisywanie wyniku**, nie **oglądanie**. Mecze z turniejów `organization` / `invite_only` wymagają prawa widoku turnieju (inaczej 403).
 
 ## MVP (wersja 1 — musi działać)
 

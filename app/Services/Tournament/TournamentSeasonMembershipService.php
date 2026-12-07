@@ -8,7 +8,9 @@ use App\Models\Tournament\Tournament;
 use App\Repositories\Season\SeasonRepository;
 use App\Repositories\Tournament\TournamentRepository;
 use App\Repositories\Tournament\TournamentResultRepository;
+use App\Enums\TournamentVisibility;
 use App\Services\PointScheme\PointSchemeService;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -39,10 +41,10 @@ class TournamentSeasonMembershipService
             'seasons' => $this->seasonRepository->listForOrganization($organizationId)
                 ->map(fn ($season) => ['id' => (int) $season->id, 'name' => $season->name])
                 ->all(),
-            'oneOff' => $this->tournamentRepository->oneOffForOrganization($organizationId)
+            'oneOff' => $this->tournamentRepository->oneOffForOrganization($organizationId, Auth::id())
                 ->map(fn (Tournament $tournament) => $this->row($tournament))
                 ->all(),
-            'inSeason' => $this->tournamentRepository->seasonTournamentsForOrganization($organizationId)
+            'inSeason' => $this->tournamentRepository->seasonTournamentsForOrganization($organizationId, Auth::id())
                 ->map(fn (Tournament $tournament) => $this->row($tournament))
                 ->all(),
         ];
@@ -133,6 +135,8 @@ class TournamentSeasonMembershipService
     {
         $date = $tournament->date?->locale(app()->getLocale())->translatedFormat('j F Y');
 
+        $visibility = $tournament->visibility ?? TournamentVisibility::Public;
+
         return [
             'id' => (int) $tournament->id,
             'name' => $tournament->name,
@@ -140,6 +144,7 @@ class TournamentSeasonMembershipService
             'seasonName' => $tournament->season?->name,
             'statusLabel' => $tournament->status->label(),
             'statusVariant' => $tournament->status->badgeVariant(),
+            'visibilityLabel' => $visibility->badgeLabel(),
             'canChange' => TournamentDomain::fromEloquent($tournament)->canChangeSeasonMembership(),
         ];
     }

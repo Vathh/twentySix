@@ -91,17 +91,23 @@ class PlayerStatRepository
     public function getDataForTournamentStats(int $playerId): array
     {
         $gamesCount = DB::table('games')
+            ->join('tournaments', 'tournaments.id', '=', 'games.tournament_id')
             ->where(function ($q) use ($playerId) {
-                $q->where('player1_id', $playerId)->orWhere('player2_id', $playerId);
+                $q->where('games.player1_id', $playerId)->orWhere('games.player2_id', $playerId);
             })
-            ->where('status', 'finished')
+            ->where('games.status', 'finished')
+            ->where('tournaments.visibility', 'public')
+            ->whereNull('tournaments.deleted_at')
             ->count();
 
         $gamesCount += DB::table('playoff_games')
+            ->join('tournaments', 'tournaments.id', '=', 'playoff_games.tournament_id')
             ->where(function ($q) use ($playerId) {
-                $q->where('player1_id', $playerId)->orWhere('player2_id', $playerId);
+                $q->where('playoff_games.player1_id', $playerId)->orWhere('playoff_games.player2_id', $playerId);
             })
-            ->where('status', 'finished')
+            ->where('playoff_games.status', 'finished')
+            ->where('tournaments.visibility', 'public')
+            ->whereNull('tournaments.deleted_at')
             ->count();
 
         $scoring = $this->getTournamentScoringAggregates($playerId);
@@ -153,13 +159,23 @@ class PlayerStatRepository
     {
         return DB::table('game_leg_player_stats as glps')
             ->join('game_legs as gl', 'gl.id', '=', 'glps.game_leg_id')
+            ->leftJoin('games', 'games.id', '=', 'gl.game_id')
+            ->leftJoin('playoff_games', 'playoff_games.id', '=', 'gl.playoff_game_id')
+            ->leftJoin('tournaments as t_group', 't_group.id', '=', 'games.tournament_id')
+            ->leftJoin('tournaments as t_playoff', 't_playoff.id', '=', 'playoff_games.tournament_id')
             ->where('glps.player_id', $playerId)
             ->whereColumn('gl.winner_id', 'glps.player_id')
             ->whereNotNull('gl.finished_at')
             ->where(function ($query) {
-                $query->whereNotNull('gl.game_id')
-                    ->orWhereNotNull('gl.playoff_game_id')
-                    ->orWhereNotNull('gl.league_game_id');
+                $query->where(function ($group) {
+                    $group->whereNotNull('gl.game_id')
+                        ->where('t_group.visibility', 'public')
+                        ->whereNull('t_group.deleted_at');
+                })->orWhere(function ($playoff) {
+                    $playoff->whereNotNull('gl.playoff_game_id')
+                        ->where('t_playoff.visibility', 'public')
+                        ->whereNull('t_playoff.deleted_at');
+                })->orWhereNotNull('gl.league_game_id');
             });
     }
 
@@ -192,34 +208,70 @@ class PlayerStatRepository
 
         $avg = DB::table('game_leg_player_stats as glps')
             ->join('game_legs as gl', 'gl.id', '=', 'glps.game_leg_id')
+            ->leftJoin('games', 'games.id', '=', 'gl.game_id')
+            ->leftJoin('playoff_games', 'playoff_games.id', '=', 'gl.playoff_game_id')
+            ->leftJoin('tournaments as t_group', 't_group.id', '=', 'games.tournament_id')
+            ->leftJoin('tournaments as t_playoff', 't_playoff.id', '=', 'playoff_games.tournament_id')
             ->where('glps.player_id', $playerId)
             ->whereNotNull('glps.leg_average')
             ->whereNotNull('gl.finished_at')
             ->where(function ($q) {
-                $q->whereNotNull('gl.game_id')->orWhereNotNull('gl.playoff_game_id');
+                $q->where(function ($group) {
+                    $group->whereNotNull('gl.game_id')
+                        ->where('t_group.visibility', 'public')
+                        ->whereNull('t_group.deleted_at');
+                })->orWhere(function ($playoff) {
+                    $playoff->whereNotNull('gl.playoff_game_id')
+                        ->where('t_playoff.visibility', 'public')
+                        ->whereNull('t_playoff.deleted_at');
+                });
             })
             ->avg('glps.leg_average');
 
         $visitRows = DB::table('game_visits as gv')
             ->join('game_legs as gl', 'gl.id', '=', 'gv.game_leg_id')
+            ->leftJoin('games', 'games.id', '=', 'gl.game_id')
+            ->leftJoin('playoff_games', 'playoff_games.id', '=', 'gl.playoff_game_id')
+            ->leftJoin('tournaments as t_group', 't_group.id', '=', 'games.tournament_id')
+            ->leftJoin('tournaments as t_playoff', 't_playoff.id', '=', 'playoff_games.tournament_id')
             ->where('gv.player_id', $playerId)
             ->where('gv.is_voided', false)
             ->where('gv.bust', false)
             ->where(function ($q) {
-                $q->whereNotNull('gl.game_id')->orWhereNotNull('gl.playoff_game_id');
+                $q->where(function ($group) {
+                    $group->whereNotNull('gl.game_id')
+                        ->where('t_group.visibility', 'public')
+                        ->whereNull('t_group.deleted_at');
+                })->orWhere(function ($playoff) {
+                    $playoff->whereNotNull('gl.playoff_game_id')
+                        ->where('t_playoff.visibility', 'public')
+                        ->whereNull('t_playoff.deleted_at');
+                });
             })
             ->select('gv.score', 'gv.closed_leg')
             ->get();
 
         $qfDarts = DB::table('game_leg_player_stats as glps')
             ->join('game_legs as gl', 'gl.id', '=', 'glps.game_leg_id')
+            ->leftJoin('games', 'games.id', '=', 'gl.game_id')
+            ->leftJoin('playoff_games', 'playoff_games.id', '=', 'gl.playoff_game_id')
+            ->leftJoin('tournaments as t_group', 't_group.id', '=', 'games.tournament_id')
+            ->leftJoin('tournaments as t_playoff', 't_playoff.id', '=', 'playoff_games.tournament_id')
             ->where('glps.player_id', $playerId)
             ->whereColumn('gl.winner_id', 'glps.player_id')
             ->whereNotNull('glps.darts_thrown')
             ->where('glps.darts_thrown', '<', 20)
             ->whereNotNull('gl.finished_at')
             ->where(function ($q) {
-                $q->whereNotNull('gl.game_id')->orWhereNotNull('gl.playoff_game_id');
+                $q->where(function ($group) {
+                    $group->whereNotNull('gl.game_id')
+                        ->where('t_group.visibility', 'public')
+                        ->whereNull('t_group.deleted_at');
+                })->orWhere(function ($playoff) {
+                    $playoff->whereNotNull('gl.playoff_game_id')
+                        ->where('t_playoff.visibility', 'public')
+                        ->whereNull('t_playoff.deleted_at');
+                });
             })
             ->pluck('glps.darts_thrown');
 
@@ -281,12 +333,18 @@ class PlayerStatRepository
     {
         $p1 = DB::table('game_legs')
             ->join('games', 'game_legs.game_id', '=', 'games.id')
+            ->join('tournaments', 'tournaments.id', '=', 'games.tournament_id')
             ->where('games.player1_id', $playerId)
+            ->where('tournaments.visibility', 'public')
+            ->whereNull('tournaments.deleted_at')
             ->whereNotNull('game_legs.player1_average')
             ->pluck('game_legs.player1_average');
         $p2 = DB::table('game_legs')
             ->join('games', 'game_legs.game_id', '=', 'games.id')
+            ->join('tournaments', 'tournaments.id', '=', 'games.tournament_id')
             ->where('games.player2_id', $playerId)
+            ->where('tournaments.visibility', 'public')
+            ->whereNull('tournaments.deleted_at')
             ->whereNotNull('game_legs.player2_average')
             ->pluck('game_legs.player2_average');
 
@@ -297,12 +355,18 @@ class PlayerStatRepository
     {
         $p1 = DB::table('game_legs')
             ->join('playoff_games', 'game_legs.playoff_game_id', '=', 'playoff_games.id')
+            ->join('tournaments', 'tournaments.id', '=', 'playoff_games.tournament_id')
             ->where('playoff_games.player1_id', $playerId)
+            ->where('tournaments.visibility', 'public')
+            ->whereNull('tournaments.deleted_at')
             ->whereNotNull('game_legs.player1_average')
             ->pluck('game_legs.player1_average');
         $p2 = DB::table('game_legs')
             ->join('playoff_games', 'game_legs.playoff_game_id', '=', 'playoff_games.id')
+            ->join('tournaments', 'tournaments.id', '=', 'playoff_games.tournament_id')
             ->where('playoff_games.player2_id', $playerId)
+            ->where('tournaments.visibility', 'public')
+            ->whereNull('tournaments.deleted_at')
             ->whereNotNull('game_legs.player2_average')
             ->pluck('game_legs.player2_average');
 

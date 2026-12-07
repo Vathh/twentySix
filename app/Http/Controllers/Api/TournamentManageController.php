@@ -41,11 +41,11 @@ class TournamentManageController
     {
         $this->tournamentService->assertCanCreate(null, $organization->id);
 
-        $validated = $request->validate([
+        $validated = $request->validate(array_merge([
             'name' => 'required|string|max:25',
             'date' => 'required|date',
             'description' => 'nullable|string|max:2000',
-        ]);
+        ], \App\Support\Tournament\TournamentVisibilityRequest::rules()));
 
         $id = $this->tournamentService->create(
             null,
@@ -54,6 +54,7 @@ class TournamentManageController
             (int) $request->user()->id,
             $organization->id,
             $this->normalizedDescription($validated['description'] ?? null),
+            \App\Support\Tournament\TournamentVisibilityRequest::fromValidated($validated),
         );
 
         return response()->json(['id' => $id], 201);
@@ -63,11 +64,11 @@ class TournamentManageController
     {
         $this->tournamentService->assertCanCreate($season->id, null);
 
-        $validated = $request->validate([
+        $validated = $request->validate(array_merge([
             'name' => 'required|string|max:25',
             'date' => 'required|date',
             'description' => 'nullable|string|max:2000',
-        ]);
+        ], \App\Support\Tournament\TournamentVisibilityRequest::rules()));
 
         $id = $this->tournamentService->create(
             $season->id,
@@ -76,6 +77,7 @@ class TournamentManageController
             (int) $request->user()->id,
             null,
             $this->normalizedDescription($validated['description'] ?? null),
+            \App\Support\Tournament\TournamentVisibilityRequest::fromValidated($validated),
         );
 
         return response()->json(['id' => $id], 201);
@@ -88,10 +90,10 @@ class TournamentManageController
             abort(403, 'Zakończonego turnieju nie można edytować.');
         }
 
-        $rules = [
+        $rules = array_merge([
             'name' => 'required|string|max:25',
             'description' => 'nullable|string|max:2000',
-        ];
+        ], \App\Support\Tournament\TournamentVisibilityRequest::rules());
         if ($domain->canEditDate()) {
             $rules['date'] = 'required|date';
         }
@@ -103,6 +105,7 @@ class TournamentManageController
             $domain->canEditDate() ? $validated['date'] : null,
             $this->normalizedDescription($validated['description'] ?? null),
             array_key_exists('description', $validated),
+            \App\Support\Tournament\TournamentVisibilityRequest::fromValidated($validated, $domain->visibility),
         );
 
         $tournament->refresh();
@@ -114,6 +117,7 @@ class TournamentManageController
                 'name' => $tournament->name,
                 'date' => $tournament->date?->format('Y-m-d'),
                 'description' => $tournament->description,
+                'visibility' => $tournament->visibility?->value ?? 'public',
             ],
         ]);
     }

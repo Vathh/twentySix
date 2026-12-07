@@ -13,12 +13,14 @@ use App\Domain\GameScoring\MatchFormat;
 use App\Domain\QuickGame\FfaMatchLog;
 use App\Enums\CareerSource;
 use App\Enums\GameKind;
+use App\Enums\TournamentVisibility;
 use App\Models\Career\TrainingGame;
 use App\Models\Game\Game;
 use App\Models\League\LeagueGame;
 use App\Models\PlayoffGame\PlayoffGame;
 use App\Models\QuickGame\QuickGame;
 use App\Models\QuickGame\QuickGameFfaSession;
+use App\Models\Tournament\Tournament;
 use App\Repositories\Career\PlayerGameSnapshotRepository;
 use App\Repositories\Game\GameLegPlayerStatRepository;
 use App\Repositories\Game\GameLegRepository;
@@ -52,6 +54,13 @@ class PlayerCareerSnapshotService
             GameKind::LEAGUE => CareerSource::League,
             GameKind::QUICK => CareerSource::Quick,
         };
+
+        if (
+            $source === CareerSource::Tournament
+            && ! $this->tournamentCountsTowardOfficialRecord($context->tournamentId)
+        ) {
+            return;
+        }
 
         $legs = $this->gameLegRepository->getForContext($context);
         $legIds = $legs->pluck('id')->map(fn ($id) => (int) $id)->all();
@@ -243,5 +252,19 @@ class PlayerCareerSnapshotService
         }
 
         return $bestId;
+    }
+
+    private function tournamentCountsTowardOfficialRecord(?int $tournamentId): bool
+    {
+        if ($tournamentId === null || $tournamentId < 1) {
+            return false;
+        }
+
+        $visibility = Tournament::query()->whereKey($tournamentId)->value('visibility');
+
+        return ($visibility instanceof TournamentVisibility
+            ? $visibility
+            : TournamentVisibility::tryFrom((string) $visibility) ?? TournamentVisibility::Public)
+            ->countsTowardOfficialRecord();
     }
 }
