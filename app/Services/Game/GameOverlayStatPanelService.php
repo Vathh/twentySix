@@ -32,6 +32,8 @@ class GameOverlayStatPanelService
 
     public const TYPE_FIRST_NINE = 'first_nine';
 
+    public const TYPE_MAX_180 = 'max_180';
+
     public const TYPE_MATCH_SUMMARY = 'match_summary';
 
     /** Typy odpalane ze sterowni (bez osobnego OBS podsumowania). */
@@ -42,6 +44,7 @@ class GameOverlayStatPanelService
         self::TYPE_CHECKOUTS,
         self::TYPE_HIGHEST_CHECKOUT,
         self::TYPE_FIRST_NINE,
+        self::TYPE_MAX_180,
     ];
 
     public function __construct(
@@ -201,6 +204,7 @@ class GameOverlayStatPanelService
             self::TYPE_CHECKOUTS => $this->checkoutsPanel($context, $player1Name, $player2Name, $visits),
             self::TYPE_HIGHEST_CHECKOUT => $this->highestCheckoutPanel($context, $player1Name, $player2Name, $visits),
             self::TYPE_FIRST_NINE => $this->firstNinePanel($player1Name, $player2Name, $stats1, $stats2),
+            self::TYPE_MAX_180 => $this->max180Panel($player1Name, $player2Name, $stats1, $stats2),
             self::TYPE_MATCH_SUMMARY => $this->matchSummaryPanel(
                 $context,
                 $game,
@@ -347,6 +351,26 @@ class GameOverlayStatPanelService
                 'name' => $player2Name,
                 'value' => $stats2['matchFirstNineAverage'],
                 'display' => AverageFormat::display($stats2['matchFirstNineAverage']),
+            ],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $stats1
+     * @param  array<string, mixed>  $stats2
+     * @return array<string, mixed>
+     */
+    private function max180Panel(string $player1Name, string $player2Name, array $stats1, array $stats2): array
+    {
+        return [
+            'title' => 'Maxy',
+            'left' => [
+                'name' => $player1Name,
+                'value' => (int) $stats1['max180'],
+            ],
+            'right' => [
+                'name' => $player2Name,
+                'value' => (int) $stats2['max180'],
             ],
         ];
     }

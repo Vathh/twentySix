@@ -36,6 +36,7 @@ class GameOverlayStatPanelController extends Controller
                 GameOverlayStatPanelService::TYPE_CHECKOUTS => 'Checkouty',
                 GameOverlayStatPanelService::TYPE_HIGHEST_CHECKOUT => 'Najwyższy checkout',
                 GameOverlayStatPanelService::TYPE_FIRST_NINE => 'First 9',
+                GameOverlayStatPanelService::TYPE_MAX_180 => 'Maxy (180)',
             ],
         ]);
     }

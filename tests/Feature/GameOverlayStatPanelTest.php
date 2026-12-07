@@ -54,6 +54,7 @@ class GameOverlayStatPanelTest extends TestCase
             ->assertOk()
             ->assertSee('Sterownia Overlay OBS')
             ->assertSee('Lotki na lega')
+            ->assertSee('Maxy (180)')
             ->assertSee('Ukryj')
             ->assertDontSee('Kopiuj link podsumowania');
 
@@ -158,6 +159,34 @@ class GameOverlayStatPanelTest extends TestCase
 
         Event::assertDispatched(GameOverlayStatPanelUpdated::class, function (GameOverlayStatPanelUpdated $event) {
             return ($event->payload['action'] ?? null) === 'hide';
+        });
+    }
+
+    public function test_show_max_180_broadcasts_counts(): void
+    {
+        Event::fake([GameOverlayStatPanelUpdated::class]);
+        [$admin, $game] = $this->playoffGameWithAdmin();
+        $this->seedTwoFinishedLegs($game);
+
+        $this->actingAs($admin)
+            ->get(route('games.overlay-controls', ['type' => 'playoff', 'id' => $game->id]))
+            ->assertOk()
+            ->assertSee('Maxy (180)');
+
+        $this->actingAs($admin)
+            ->postJson(route('games.overlay-controls.show', ['type' => 'playoff', 'id' => $game->id]), [
+                'type' => GameOverlayStatPanelService::TYPE_MAX_180,
+            ])
+            ->assertOk()
+            ->assertJsonPath('action', 'show')
+            ->assertJsonPath('type', 'max_180')
+            ->assertJsonPath('panel.title', 'Maxy')
+            ->assertJsonPath('panel.left.value', 1)
+            ->assertJsonPath('panel.right.value', 0);
+
+        Event::assertDispatched(GameOverlayStatPanelUpdated::class, function (GameOverlayStatPanelUpdated $event) {
+            return ($event->payload['type'] ?? null) === GameOverlayStatPanelService::TYPE_MAX_180
+                && ($event->payload['panel']['left']['value'] ?? null) === 1;
         });
     }
 

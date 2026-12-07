@@ -644,8 +644,32 @@ export function registerGameLiveViewer(Alpine) {
                 calloutTimer = null;
                 this.flashCalloutTimer = null;
                 this.flashCallout = null;
+                if (callout.type === 'high' && callout.tier === '180') {
+                    this.showMaxesStatPanelAfterCallout();
+                }
             }, durationMs);
             this.flashCalloutTimer = calloutTimer;
+        },
+
+        showMaxesStatPanelAfterCallout() {
+            if (!this.overlayFx) {
+                return;
+            }
+            this.showStatPanel({
+                type: 'max_180',
+                panel: {
+                    title: 'Maxy',
+                    left: {
+                        name: this.player1?.name ?? '—',
+                        value: Number(this.player1?.max180 ?? 0),
+                    },
+                    right: {
+                        name: this.player2?.name ?? '—',
+                        value: Number(this.player2?.max180 ?? 0),
+                    },
+                },
+                shownAt: new Date().toISOString(),
+            });
         },
 
         get calloutClass() {

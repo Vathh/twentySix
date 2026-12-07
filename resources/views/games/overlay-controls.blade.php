@@ -20,6 +20,7 @@
             </a>
             <p class="w-full text-text-muted text-xs leading-snug">
                 Stat panel wyjeżdża nad scorebugiem (~10 s) albo po „Ukryj”.
+                Po calloucie 180 panel Maxy pokazuje się automatycznie.
                 Tabelka końcowa to osobne źródło OBS — link na stronie meczu.
             </p>
         </div>

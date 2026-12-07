@@ -134,6 +134,18 @@
                             </div>
                         </div>
                     </template>
+                    <template x-if="statPanel?.type === 'max_180'">
+                        <div class="game-overlay-stat-split">
+                            <div class="game-overlay-stat-side">
+                                <p class="game-overlay-stat-side-name" x-text="statPanel.panel.left.name"></p>
+                                <p class="game-overlay-stat-side-hero" x-text="statPanel.panel.left.value ?? 0"></p>
+                            </div>
+                            <div class="game-overlay-stat-side is-right">
+                                <p class="game-overlay-stat-side-name" x-text="statPanel.panel.right.name"></p>
+                                <p class="game-overlay-stat-side-hero" x-text="statPanel.panel.right.value ?? 0"></p>
+                            </div>
+                        </div>
+                    </template>
                 </div>
             </div>
             <div class="game-overlay-scorebug" aria-live="polite">

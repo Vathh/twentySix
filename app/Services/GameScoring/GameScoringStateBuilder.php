@@ -202,6 +202,7 @@ class GameScoringStateBuilder
             'gameAverage' => GameStatisticsCalculator::gameAverage($gameVisits),
             'firstNineAverage' => GameStatisticsCalculator::firstNineAverage($openLegVisits),
             'matchFirstNineAverage' => GameStatisticsCalculator::matchFirstNineAverage($gameVisits),
+            'max180' => $gameVisits->where('bust', false)->filter(fn ($visit) => (int) $visit->score === 180)->count(),
             'doublePercent' => GameStatisticsCalculator::gameDoublePercent($allLegStats, $playerId),
             'legByLegScores' => $legByLegScores,
             'legsAverages' => $legsAverages,
