@@ -13,6 +13,10 @@
 | [`product.md`](product.md) | Wymagania produktowe, reguły gry, MVP vs później |
 | [`NEXT_STEPS.md`](NEXT_STEPS.md) | **Start dla agenta** — backlog rozwoju |
 | [`przewodnik.md`](przewodnik.md) | Opis działania aplikacji (flow + screenshoty) |
+| [`screen-map.md`](screen-map.md) + [`screen-map.json`](screen-map.json) | Inwentarz widoków web+mobile + Dev Jump |
+| [`UNRELEASED.md`](UNRELEASED.md) → [`CHANGELOG.md`](CHANGELOG.md) | Bufor dnia → historia wydań |
+| Skill **CIASTO** (`.cursor/skills/ciasto/`) | Koniec dnia: mapa → UNRELEASED → commit → push |
+| Skill **UPDATE** (`.cursor/skills/update/`) | Wydanie: UNRELEASED → CHANGELOG (+ AAB/pull na prośbę) |
 | [`../IMPLEMENTED_FEATURES.md`](../IMPLEMENTED_FEATURES.md) | Mapa kod ↔ MVP (backend) |
 | [`../../twentysix-mobile/IMPLEMENTED_FEATURES.md`](../../twentysix-mobile/IMPLEMENTED_FEATURES.md) | Mapa kod ↔ MVP (mobile) |
 | [`../CONVENTIONS.md`](../CONVENTIONS.md) | Konwencje kodu (Game vs Match, undo lega, …) |
@@ -54,6 +58,7 @@ Czytaj przed zmianami w danym obszarze (nie są planem prac):
 | [`design_scoring_result_delivery.md`](design_scoring_result_delivery.md) | Outbox / idempotentne closeLeg |
 | [`game-scoring-unification.md`](game-scoring-unification.md) | `useGameScoring` + transporty |
 | [`design_webcam_match_1v1.md`](design_webcam_match_1v1.md) | Mecz kamerkowy 1v1 — na `main` tylko dla platform adminów (`/admin/webcam`) |
+| [`design_match_night_visual.md`](design_match_night_visual.md) | **Match Night** — kierunek wizualny (mobile scoring → zdjęcia → landing/shell/motywy web) |
 
 ---
 

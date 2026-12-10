@@ -20,7 +20,7 @@
 ])
 
 <div
-    class="max-w-6xl mx-auto px-4 pt-2 pb-12"
+    class="catalog-page"
     x-data="indexLoadMore(@js([
         'items' => $items,
         'hasMore' => $hasMore,
@@ -41,6 +41,24 @@
         <span class="entity-rule" aria-hidden="true"></span>
         <p class="catalog-lead">{{ $lead }}</p>
     </header>
+
+    <div
+        class="catalog-now"
+        x-show="liveItems.length > 0"
+        x-cloak
+    >
+        <div class="catalog-now-head">
+            <span class="place-live-dot" aria-hidden="true"></span>
+            <h2 class="catalog-now-title">Dzieje się teraz</h2>
+            <span class="catalog-now-count" x-text="liveItems.length"></span>
+        </div>
+        <p
+            class="catalog-now-copy"
+            x-text="kind === 'season'
+                ? 'Sezony w trakcie — zajrzyj do tabeli i wyników.'
+                : 'Turnieje w trakcie — zajrzyj na wynik na żywo.'"
+        ></p>
+    </div>
 
     <form class="catalog-toolbar" method="get" action="{{ $url }}" role="search" @submit.prevent="search()">
         <div class="catalog-search">
@@ -161,8 +179,8 @@
         </div>
     </template>
 
-    <div class="index-grid catalog-grid" x-show="items.length > 0" :class="searching && 'opacity-60'">
-        <template x-for="(item, index) in items" :key="item.id">
+    <div class="index-grid catalog-grid" x-show="displayItems.length > 0" :class="searching && 'opacity-60'">
+        <template x-for="(item, index) in displayItems" :key="item.id">
             <a :href="item.url"
                class="block h-full"
                :style="'--stagger: ' + index">
@@ -236,7 +254,7 @@
         </template>
     </div>
 
-    <div class="mt-8 flex justify-center" x-show="hasMore && items.length > 0">
+    <div class="mt-8 flex justify-center" x-show="hasMore && displayItems.length > 0">
         <button type="button"
                 @click="loadMore()"
                 :disabled="loading"

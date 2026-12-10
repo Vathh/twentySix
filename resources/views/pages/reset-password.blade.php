@@ -3,15 +3,18 @@
 @section('title', 'Nowe hasło')
 
 @section('content')
-    <div class="flex items-center justify-center w-full min-h-[70vh] px-4">
+    <div class="auth-shell">
         <div class="auth-card">
             <form action="{{ route('password.update') }}" method="POST">
                 @csrf
                 <input type="hidden" name="token" value="{{ $token }}">
                 <div class="flex flex-col items-stretch">
-                    <h1 class="page-title text-center">Ustaw nowe hasło</h1>
+                    @include('pages.partials.auth-brand', [
+                        'title' => 'Ustaw nowe hasło',
+                        'lead' => 'Wybierz hasło, którego będziesz używać przy kolejnych logowaniach.',
+                    ])
 
-                    <label class="form-label text-accent" for="email">Email</label>
+                    <label class="form-label" for="email">Email</label>
                     <input class="mb-3 input-field"
                            type="email"
                            id="email"
@@ -19,7 +22,7 @@
                            value="{{ old('email', $email) }}"
                            required>
 
-                    <label class="form-label text-accent" for="password">Nowe hasło</label>
+                    <label class="form-label" for="password">Nowe hasło</label>
                     <input class="mb-3 input-field"
                            type="password"
                            id="password"
@@ -27,7 +30,7 @@
                            placeholder="Co najmniej 8 znaków"
                            required>
 
-                    <label class="form-label text-accent" for="password_confirmation">Powtórz hasło</label>
+                    <label class="form-label" for="password_confirmation">Powtórz hasło</label>
                     <input class="mb-3 input-field"
                            type="password"
                            id="password_confirmation"

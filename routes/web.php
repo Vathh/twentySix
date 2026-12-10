@@ -37,6 +37,10 @@ if (app()->environment('local')) {
     Route::get('/dev/checkout-wheel', [PagesController::class, 'showCheckoutWheel'])
         ->name('dev.checkout-wheel');
 }
+
+Route::middleware(['auth', 'platform.admin'])
+    ->get('/dev/screen-map', [PagesController::class, 'showScreenMap'])
+    ->name('dev.screen-map');
 Route::get('/join-tournament/{code}', [TournamentJoinLandingController::class, 'show'])
     ->where('code', '[A-Za-z0-9]+')
     ->name('tournaments.join-landing');

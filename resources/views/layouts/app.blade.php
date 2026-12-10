@@ -8,6 +8,9 @@
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/favicon.svg') }}">
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     @auth
         <script>
             try {
@@ -19,17 +22,37 @@
             } catch (e) {}
         </script>
     @endauth
+    @yield('head')
     @vite('resources/css/app.css')
     @vite('resources/js/app.js')
+    @php
+        $guestLanding = request()->routeIs('pages.home') && auth()->guest();
+        $authBleed = request()->routeIs([
+            'pages.loginPanel',
+            'pages.registerPanel',
+            'password.request',
+            'password.reset',
+            'verification.notice',
+        ]);
+        $fullBleedMain = $guestLanding || $authBleed;
+    @endphp
 </head>
-<body class="app-shell flex flex-col min-h-screen text-text" @auth x-data="friendsPanel({ url: '{{ route('friends.panel') }}' })" @endauth>
+<body @class([
+    'app-shell flex flex-col min-h-screen text-text',
+    'landing-page' => $guestLanding,
+    'auth-page' => $authBleed,
+]) @auth x-data="friendsPanel({ url: '{{ route('friends.panel') }}' })" @endauth>
 
     @include('components.notifications')
 
     @include('layouts.header')
 
     <div class="app-frame">
-        <main class="container mx-auto flex-grow py-4 px-4 min-w-0">
+        <main @class([
+            'flex-grow min-w-0',
+            'w-full' => $fullBleedMain,
+            'container mx-auto py-4 px-4' => ! $fullBleedMain,
+        ])>
             @yield('content')
         </main>
 

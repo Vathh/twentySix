@@ -3,14 +3,17 @@
 @section('title', 'Logowanie')
 
 @section('content')
-    <div class="flex items-center justify-center w-full min-h-[70vh] px-4">
+    <div class="auth-shell">
         <div class="auth-card">
             <form action="{{ route('login') }}" method="POST">
                 @csrf
                 <div class="flex flex-col items-stretch">
-                    <h1 class="page-title text-center">Zaloguj się</h1>
+                    @include('pages.partials.auth-brand', [
+                        'title' => 'Zaloguj się',
+                        'lead' => 'Wejdź do wyników, turniejów i swojej historii gry.',
+                    ])
 
-                    <label class="form-label text-accent" for="login">Email</label>
+                    <label class="form-label" for="login">Email</label>
                     <input class="mb-3 input-field"
                            type="email"
                            placeholder="Wprowadź email"
@@ -18,7 +21,7 @@
                            value="{{ old('email') }}"
                            required>
 
-                    <label class="form-label text-accent" for="password">Hasło</label>
+                    <label class="form-label" for="password">Hasło</label>
                     <input class="mb-3 input-field"
                            type="password"
                            placeholder="Wprowadź hasło"
@@ -45,9 +48,9 @@
                     <x-errors/>
                 </div>
             </form>
-            <p class="text-accent mt-5 text-center">
+            <p class="auth-footer-link">
                 Nie masz jeszcze konta?
-                <a href="{{ route('pages.registerPanel') }}" class="font-bold hover:underline">Zarejestruj się</a>
+                <a href="{{ route('pages.registerPanel') }}">Zarejestruj się</a>
             </p>
         </div>
     </div>

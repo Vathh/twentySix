@@ -3,14 +3,17 @@
 @section('title', 'Rejestracja')
 
 @section('content')
-    <div class="flex items-center justify-center w-full min-h-[80vh] px-4">
+    <div class="auth-shell">
         <div class="auth-card">
             <form action="{{ route('register') }}" method="POST">
                 @csrf
                 <div class="flex flex-col items-stretch">
-                    <h1 class="page-title text-center">Rejestracja</h1>
+                    @include('pages.partials.auth-brand', [
+                        'title' => 'Dołącz do twentySix',
+                        'lead' => 'Jedno konto — turnieje, statystyki i gra ze znajomymi.',
+                    ])
 
-                    <label class="form-label text-accent" for="name">Nazwa użytkownika</label>
+                    <label class="form-label" for="name">Nazwa użytkownika</label>
                     <input class="mb-3 input-field"
                            type="text"
                            placeholder="Wprowadź nazwę użytkownika"
@@ -19,7 +22,7 @@
                            value="{{ old('name') }}"
                            required>
 
-                    <label class="form-label text-accent" for="email">Email</label>
+                    <label class="form-label" for="email">Email</label>
                     <input class="mb-3 input-field"
                            type="email"
                            placeholder="Wprowadź email"
@@ -28,7 +31,7 @@
                            value="{{ old('email') }}"
                            required>
 
-                    <label class="form-label text-accent" for="password">Hasło</label>
+                    <label class="form-label" for="password">Hasło</label>
                     <input class="mb-3 input-field"
                            type="password"
                            placeholder="Wprowadź hasło"
@@ -36,7 +39,7 @@
                            id="password"
                            required>
 
-                    <label class="form-label text-accent" for="password_confirmation">Powtórz hasło</label>
+                    <label class="form-label" for="password_confirmation">Powtórz hasło</label>
                     <input class="mb-3 input-field"
                            type="password"
                            placeholder="Powtórz hasło"
@@ -65,9 +68,9 @@
                     <x-errors/>
                 </div>
             </form>
-            <p class="text-accent mt-5 text-center">
+            <p class="auth-footer-link">
                 Masz już konto?
-                <a href="{{ route('pages.loginPanel') }}" class="font-bold hover:underline">Zaloguj się</a>
+                <a href="{{ route('pages.loginPanel') }}">Zaloguj się</a>
             </p>
         </div>
     </div>

@@ -31,6 +31,7 @@
 
 | Temat | Stan |
 |-------|------|
+| **Match Night — wygląd (web + assety)** | Faza 0 (polish scoringu mobile) **zrobiona**. Dalej: zdjęcia (hero/apka/turniej), system wizualny web, runtime motywy, landing gościa, shell auth/header. Design: [`design_match_night_visual.md`](design_match_night_visual.md) |
 | **Kariera — metryki poza X01** | Dashboard (okna, źródła, średnia X01, duble, wykresy) jest na **webie i w aplikacji**. Na profilu brakuje zestawów z designu dla cricket / Bob's 27 / ATC / Catch 40 / Cricket 60 oraz personal best tych trybów. Design: [`design_player_career_stats.md`](design_player_career_stats.md) |
 | **Trener osobisty** | Kontrakt w kodzie (digest + plan + fallback), **bez UI i bez LLM**. Design: [`design_player_coach.md`](design_player_coach.md) |
 | **Tryby gry** (kolejne) | Zakres do ustalenia. Cricket, Bob's 27, Around the Clock, Catch 40 i Cricket 60 są w treningu i quick; w turnieju ich nie ma |

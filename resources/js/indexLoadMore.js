@@ -41,6 +41,33 @@ export function registerIndexLoadMore(Alpine) {
 			return config.emptyDescription;
 		},
 
+		get liveItems() {
+			if (this.kind !== 'tournament' && this.kind !== 'season') {
+				return [];
+			}
+
+			return this.items.filter((item) => item.status_variant === 'live');
+		},
+
+		/** Live first — the board “happening now” without dropping other rows. */
+		get displayItems() {
+			if (this.kind !== 'tournament' && this.kind !== 'season') {
+				return this.items;
+			}
+
+			const live = [];
+			const rest = [];
+			for (const item of this.items) {
+				if (item.status_variant === 'live') {
+					live.push(item);
+				} else {
+					rest.push(item);
+				}
+			}
+
+			return live.concat(rest);
+		},
+
 		async search() {
 			const q = this.query.trim();
 			if (q === this.pendingQuery) {

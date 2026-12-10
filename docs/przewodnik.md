@@ -3,6 +3,8 @@
 Krótki opis, **jak działa aplikacja** — od organizacji i turnieju po sędziowanie na tablecie i szybką grę ze znajomymi.
 
 > **Zrzuty ekranu:** wstaw swoje pliki PNG/JPG do folderu [`assets/screenshots/`](assets/screenshots/) pod nazwami wskazanymi przy każdym miejscu. Lista do zrobienia: [`assets/screenshots/README.md`](assets/screenshots/README.md).
+>
+> **Pełna mapa widoków (web + mobile) + Dev Jump:** [`screen-map.md`](screen-map.md).
 
 ---
 

@@ -3,21 +3,24 @@
 @section('title', 'Potwierdź email')
 
 @section('content')
-    <div class="flex items-center justify-center w-full min-h-[70vh] px-4">
+    <div class="auth-shell">
         <div class="auth-card text-center">
-            <h1 class="page-title">Sprawdź skrzynkę email</h1>
+            @include('pages.partials.auth-brand', [
+                'title' => 'Sprawdź skrzynkę email',
+                'lead' => 'Potwierdź adres, a potem wróć do gry.',
+            ])
 
             @if(session('success'))
                 <p class="text-text-secondary mb-4">{{ session('success') }}</p>
             @endif
 
             @if(session('registered_email'))
-                <p class="text-accent mb-6">
+                <p class="text-text-secondary mb-6">
                     Wysłaliśmy link potwierdzający na adres
-                    <strong class="text-text-secondary">{{ session('registered_email') }}</strong>.
+                    <strong class="text-text">{{ session('registered_email') }}</strong>.
                 </p>
             @else
-                <p class="text-accent mb-6">
+                <p class="text-text-secondary mb-6">
                     Kliknij link w wiadomości od twentySix, aby aktywować konto.
                 </p>
             @endif
@@ -34,9 +37,9 @@
                 </form>
             @endif
 
-            <a href="{{ route('pages.loginPanel') }}" class="text-accent font-bold hover:underline">
-                Przejdź do logowania
-            </a>
+            <p class="auth-footer-link">
+                <a href="{{ route('pages.loginPanel') }}">Przejdź do logowania</a>
+            </p>
         </div>
     </div>
 @endsection

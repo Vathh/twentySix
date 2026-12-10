@@ -49,62 +49,65 @@
         <nav id="site-nav"
              class="w-full md:w-auto md:flex md:flex-wrap md:items-center md:gap-1"
              :class="navOpen ? 'flex flex-col gap-1 border-t border-border pt-3 mt-1' : 'hidden'">
-            <a href="/" class="nav-btn {{ request()->routeIs('pages.home') ? 'active' : '' }}" @click="navOpen = false">Strona główna</a>
-
-            <div class="relative w-full md:w-auto"
-                 x-data="{ open: false }"
-                 @click.outside="open = false"
-                 @keydown.escape.window="open = false">
-                <button type="button"
-                        class="nav-btn inline-flex items-center gap-1 w-full md:w-auto {{ $rozgrywkiActive ? 'active' : '' }}"
-                        @click="open = !open"
-                        :aria-expanded="open.toString()"
-                        aria-haspopup="true"
-                        aria-controls="nav-rozgrywki-menu">
-                    <span>Rozgrywki</span>
-                    <span class="text-[0.65rem] opacity-70 leading-none" aria-hidden="true" x-text="open ? '▴' : '▾'"></span>
-                </button>
-                <div id="nav-rozgrywki-menu"
-                     x-show="open"
-                     x-cloak
-                     x-transition:enter="transition ease-out duration-150"
-                     x-transition:enter-start="opacity-0 -translate-y-1"
-                     x-transition:enter-end="opacity-100 translate-y-0"
-                     x-transition:leave="transition ease-in duration-100"
-                     x-transition:leave-start="opacity-100 translate-y-0"
-                     x-transition:leave-end="opacity-0 -translate-y-1"
-                     class="nav-dropdown"
-                     role="menu">
-                    <div class="nav-dropdown-panel">
-                        <a href="{{ route('organizations.index') }}"
-                           class="nav-dropdown-item {{ request()->routeIs('organizations.*') ? 'active' : '' }}"
-                           role="menuitem"
-                           @click="navOpen = false; open = false">Organizacje</a>
-                        <a href="{{ route('seasons.index') }}"
-                           class="nav-dropdown-item {{ request()->routeIs('seasons.*') ? 'active' : '' }}"
-                           role="menuitem"
-                           @click="navOpen = false; open = false">Sezony</a>
-                        <a href="{{ route('tournaments.index') }}"
-                           class="nav-dropdown-item {{ request()->routeIs('tournaments.*') ? 'active' : '' }}"
-                           role="menuitem"
-                           @click="navOpen = false; open = false">Turnieje</a>
-                    </div>
-                </div>
-            </div>
-
-            <a href='{{ route('players.search') }}' class="nav-btn {{ request()->routeIs('players.*') && ! $isMyProfile ? 'active' : '' }}" @click="navOpen = false">Szukaj graczy</a>
-            <a href="{{ route('referee.login') }}" class="nav-btn {{ request()->routeIs('referee.*') ? 'active' : '' }}" @click="navOpen = false">Sędziowanie</a>
-
-            @platformAdmin
-                <a href='{{ route('admin.dashboard') }}' class="nav-btn {{ request()->routeIs('admin.*') ? 'active' : '' }}" @click="navOpen = false">Panel</a>
-            @endplatformAdmin
-
             @guest
-                <a href='{{ route('pages.registerPanel') }}' class="nav-btn" @click="navOpen = false">Zarejestruj się</a>
-                <a href='{{ route('pages.loginPanel') }}' class="nav-btn" @click="navOpen = false">Zaloguj się</a>
+                <a href="{{ route('tournaments.index') }}" class="nav-btn {{ request()->routeIs('tournaments.*') ? 'active' : '' }}" @click="navOpen = false">Turnieje</a>
+                <a href="{{ route('organizations.index') }}" class="nav-btn {{ request()->routeIs('organizations.*') ? 'active' : '' }}" @click="navOpen = false">Organizacje</a>
+                <a href="{{ route('referee.login') }}" class="nav-btn {{ request()->routeIs('referee.*') ? 'active' : '' }}" @click="navOpen = false">Sędziowanie</a>
+                <a href="{{ route('pages.loginPanel') }}" class="nav-btn" @click="navOpen = false">Zaloguj się</a>
+                <a href="{{ route('pages.registerPanel') }}" class="nav-btn nav-btn-cta" @click="navOpen = false">Dołącz</a>
             @endguest
 
             @auth
+                <a href="/" class="nav-btn {{ request()->routeIs('pages.home') ? 'active' : '' }}" @click="navOpen = false">Strona główna</a>
+
+                <div class="relative w-full md:w-auto"
+                     x-data="{ open: false }"
+                     @click.outside="open = false"
+                     @keydown.escape.window="open = false">
+                    <button type="button"
+                            class="nav-btn inline-flex items-center gap-1 w-full md:w-auto {{ $rozgrywkiActive ? 'active' : '' }}"
+                            @click="open = !open"
+                            :aria-expanded="open.toString()"
+                            aria-haspopup="true"
+                            aria-controls="nav-rozgrywki-menu">
+                        <span>Rozgrywki</span>
+                        <span class="text-[0.65rem] opacity-70 leading-none" aria-hidden="true" x-text="open ? '▴' : '▾'"></span>
+                    </button>
+                    <div id="nav-rozgrywki-menu"
+                         x-show="open"
+                         x-cloak
+                         x-transition:enter="transition ease-out duration-150"
+                         x-transition:enter-start="opacity-0 -translate-y-1"
+                         x-transition:enter-end="opacity-100 translate-y-0"
+                         x-transition:leave="transition ease-in duration-100"
+                         x-transition:leave-start="opacity-100 translate-y-0"
+                         x-transition:leave-end="opacity-0 -translate-y-1"
+                         class="nav-dropdown"
+                         role="menu">
+                        <div class="nav-dropdown-panel">
+                            <a href="{{ route('organizations.index') }}"
+                               class="nav-dropdown-item {{ request()->routeIs('organizations.*') ? 'active' : '' }}"
+                               role="menuitem"
+                               @click="navOpen = false; open = false">Organizacje</a>
+                            <a href="{{ route('seasons.index') }}"
+                               class="nav-dropdown-item {{ request()->routeIs('seasons.*') ? 'active' : '' }}"
+                               role="menuitem"
+                               @click="navOpen = false; open = false">Sezony</a>
+                            <a href="{{ route('tournaments.index') }}"
+                               class="nav-dropdown-item {{ request()->routeIs('tournaments.*') ? 'active' : '' }}"
+                               role="menuitem"
+                               @click="navOpen = false; open = false">Turnieje</a>
+                        </div>
+                    </div>
+                </div>
+
+                <a href='{{ route('players.search') }}' class="nav-btn {{ request()->routeIs('players.*') && ! $isMyProfile ? 'active' : '' }}" @click="navOpen = false">Szukaj graczy</a>
+                <a href="{{ route('referee.login') }}" class="nav-btn {{ request()->routeIs('referee.*') ? 'active' : '' }}" @click="navOpen = false">Sędziowanie</a>
+
+                @platformAdmin
+                    <a href='{{ route('admin.dashboard') }}' class="nav-btn {{ request()->routeIs('admin.*') ? 'active' : '' }}" @click="navOpen = false">Panel</a>
+                @endplatformAdmin
+
                 <div class="relative w-full md:w-auto"
                      x-data="{ open: false }"
                      @click.outside="open = false"

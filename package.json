@@ -5,7 +5,8 @@
     "type": "module",
     "scripts": {
         "build": "npx vite build",
-        "dev": "npx vite"
+        "dev": "npx vite",
+        "sync:screen-map": "node .cursor/skills/ciasto/scripts/sync-screen-map.mjs"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",
