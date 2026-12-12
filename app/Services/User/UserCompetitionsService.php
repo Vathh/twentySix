@@ -2,6 +2,9 @@
 
 namespace App\Services\User;
 
+use App\Enums\TournamentInvitationStatus;
+use App\Enums\TournamentJoinRequestStatus;
+use App\Enums\TournamentStatus;
 use App\Models\Game\Game;
 use App\Models\League\League;
 use App\Models\League\LeagueGame;
@@ -118,11 +121,30 @@ class UserCompetitionsService
             ->all();
 
         $tournaments = $tournamentModels
+            ->filter(fn (Tournament $tournament) => $tournament->status !== TournamentStatus::FINISHED)
             ->map(function (Tournament $tournament) use ($adminSeasonIds, $adminOrganizationIds, $userId, $withUrls) {
                 $host = $tournament->hostOrganization();
                 $isAdmin = $tournament->admins->contains('id', $userId)
                     || ($tournament->season_id !== null && in_array((int) $tournament->season_id, $adminSeasonIds, true))
                     || ($host !== null && in_array((int) $host->id, $adminOrganizationIds, true));
+
+                $hasAccepted = $tournament->invitations
+                    ->contains(fn ($invitation) => (int) $invitation->user_id === $userId
+                        && $invitation->status === TournamentInvitationStatus::ACCEPTED);
+                $hasPendingJoin = ! $hasAccepted && $tournament->joinRequests
+                    ->contains(fn ($request) => (int) $request->user_id === $userId
+                        && $request->status === TournamentJoinRequestStatus::PENDING);
+
+                if ($isAdmin) {
+                    $role = 'admin';
+                    $roleLabel = 'Admin';
+                } elseif ($hasPendingJoin) {
+                    $role = 'applicant';
+                    $roleLabel = 'Zgłoszenie';
+                } else {
+                    $role = 'member';
+                    $roleLabel = 'Zawodnik';
+                }
 
                 $row = [
                     'id' => $tournament->id,
@@ -134,8 +156,8 @@ class UserCompetitionsService
                     'date' => $tournament->date?->format('Y-m-d'),
                     'status' => $tournament->status?->value,
                     'statusLabel' => $tournament->status?->label() ?? 'Zaplanowany',
-                    'role' => $isAdmin ? 'admin' : 'member',
-                    'roleLabel' => $isAdmin ? 'Admin' : 'Zawodnik',
+                    'role' => $role,
+                    'roleLabel' => $roleLabel,
                 ];
                 if ($withUrls) {
                     $row['url'] = route('tournaments.show', $tournament);

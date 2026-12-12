@@ -7,11 +7,25 @@
     $kontoActive = $isMyProfile || request()->routeIs('me.*', 'settings.*', 'invitations.*');
     $rozgrywkiActive = request()->routeIs('organizations.*', 'seasons.*', 'tournaments.*', 'leagues.*', 'league-seasons.*', 'league-games.*')
         && ! $kontoActive;
+    $navInvitationCount = (int) ($navInvitationCount ?? 0);
+    $signedInHome = request()->routeIs('pages.home') && Auth::check();
 @endphp
 <header class="site-header" x-data="{ navOpen: false }">
-    <div class="container mx-auto flex flex-col gap-3 px-4 md:flex-row md:flex-wrap md:items-center md:justify-between">
+    @if($signedInHome)
+        <div class="site-header-atmosphere" aria-hidden="true">
+            <img
+                src="{{ asset('images/home/atmosphere-band.jpg') }}"
+                alt=""
+                class="site-header-atmosphere-image"
+                width="1920"
+                height="400"
+            >
+            <div class="site-header-atmosphere-shade"></div>
+        </div>
+    @endif
+    <div class="site-header-inner container mx-auto flex flex-col gap-3 px-4 md:flex-row md:flex-wrap md:items-center md:justify-between">
         <div class="flex w-full min-w-0 flex-nowrap items-center gap-2 md:w-auto">
-            <a href="{{ route('pages.home') }}" class="flex shrink-0 items-center no-underline hover:opacity-95 transition">
+            <a href="{{ route('pages.home') }}" class="flex shrink-0 items-center no-underline hover:opacity-95 transition" @auth title="Strona główna" @endauth>
                 <img
                     class="brand-logo"
                     src="{{ asset('images/logo.svg') }}"
@@ -21,23 +35,23 @@
                 >
             </a>
             @auth
-                <span class="shrink-0 text-lg font-normal text-text-muted md:text-2xl" aria-hidden="true">/</span>
+                <span class="site-header-sep shrink-0" aria-hidden="true">/</span>
                 @if(Auth::user()->player)
                     <a href="{{ route('players.show', Auth::user()->player) }}"
-                       class="flex min-w-0 flex-1 items-center gap-2 no-underline transition hover:opacity-95 md:flex-none md:max-w-[14rem]"
+                       class="site-header-player flex min-w-0 flex-1 items-center gap-2 no-underline transition md:flex-none md:max-w-[14rem]"
                        @if($isMyProfile) aria-current="page" @endif
                        title="{{ Auth::user()->player->name }}">
                         <x-player-avatar :player="Auth::user()->player" size="sm" />
-                        <span class="min-w-0 truncate text-sm font-semibold text-accent md:text-lg">
+                        <span class="site-header-player-name min-w-0 truncate">
                             {{ Auth::user()->player->name }}
                         </span>
                     </a>
                 @else
-                    <span class="min-w-0 truncate text-sm font-semibold text-accent md:text-lg">Użytkownik</span>
+                    <span class="site-header-player-name min-w-0 truncate">Użytkownik</span>
                 @endif
             @endauth
             <button type="button"
-                    class="ml-auto inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border text-text-secondary hover:text-accent hover:border-accent/40 transition md:hidden"
+                    class="ml-auto inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border/70 text-text-secondary hover:text-accent hover:border-accent/40 transition md:hidden"
                     @click="navOpen = !navOpen"
                     :aria-expanded="navOpen.toString()"
                     aria-controls="site-nav"
@@ -47,8 +61,8 @@
         </div>
 
         <nav id="site-nav"
-             class="w-full md:w-auto md:flex md:flex-wrap md:items-center md:gap-1"
-             :class="navOpen ? 'flex flex-col gap-1 border-t border-border pt-3 mt-1' : 'hidden'">
+             class="site-nav w-full md:w-auto md:flex md:flex-wrap md:items-center md:gap-0.5"
+             :class="navOpen ? 'flex flex-col gap-1 border-t border-border/60 pt-3 mt-1' : 'hidden'">
             @guest
                 <a href="{{ route('tournaments.index') }}" class="nav-btn {{ request()->routeIs('tournaments.*') ? 'active' : '' }}" @click="navOpen = false">Turnieje</a>
                 <a href="{{ route('organizations.index') }}" class="nav-btn {{ request()->routeIs('organizations.*') ? 'active' : '' }}" @click="navOpen = false">Organizacje</a>
@@ -58,8 +72,6 @@
             @endguest
 
             @auth
-                <a href="/" class="nav-btn {{ request()->routeIs('pages.home') ? 'active' : '' }}" @click="navOpen = false">Strona główna</a>
-
                 <div class="relative w-full md:w-auto"
                      x-data="{ open: false }"
                      @click.outside="open = false"
@@ -71,7 +83,7 @@
                             aria-haspopup="true"
                             aria-controls="nav-rozgrywki-menu">
                         <span>Rozgrywki</span>
-                        <span class="text-[0.65rem] opacity-70 leading-none" aria-hidden="true" x-text="open ? '▴' : '▾'"></span>
+                        <span class="nav-btn-caret" aria-hidden="true" x-text="open ? '▴' : '▾'"></span>
                     </button>
                     <div id="nav-rozgrywki-menu"
                          x-show="open"
@@ -101,11 +113,10 @@
                     </div>
                 </div>
 
-                <a href='{{ route('players.search') }}' class="nav-btn {{ request()->routeIs('players.*') && ! $isMyProfile ? 'active' : '' }}" @click="navOpen = false">Szukaj graczy</a>
-                <a href="{{ route('referee.login') }}" class="nav-btn {{ request()->routeIs('referee.*') ? 'active' : '' }}" @click="navOpen = false">Sędziowanie</a>
+                <a href="{{ route('players.search') }}" class="nav-btn {{ request()->routeIs('players.*') && ! $isMyProfile ? 'active' : '' }}" @click="navOpen = false">Szukaj graczy</a>
 
                 @platformAdmin
-                    <a href='{{ route('admin.dashboard') }}' class="nav-btn {{ request()->routeIs('admin.*') ? 'active' : '' }}" @click="navOpen = false">Panel</a>
+                    <a href="{{ route('admin.dashboard') }}" class="nav-btn {{ request()->routeIs('admin.*') ? 'active' : '' }}" @click="navOpen = false">Panel</a>
                 @endplatformAdmin
 
                 <div class="relative w-full md:w-auto"
@@ -113,13 +124,16 @@
                      @click.outside="open = false"
                      @keydown.escape.window="open = false">
                     <button type="button"
-                            class="nav-btn inline-flex items-center gap-1 w-full md:w-auto {{ $kontoActive ? 'active' : '' }}"
+                            class="nav-btn inline-flex items-center gap-1.5 w-full md:w-auto {{ $kontoActive ? 'active' : '' }}"
                             @click="open = !open"
                             :aria-expanded="open.toString()"
                             aria-haspopup="true"
                             aria-controls="nav-konto-menu">
                         <span>Konto</span>
-                        <span class="text-[0.65rem] opacity-70 leading-none" aria-hidden="true" x-text="open ? '▴' : '▾'"></span>
+                        @if($navInvitationCount > 0)
+                            <span class="nav-badge" aria-label="{{ $navInvitationCount }} zaproszeń">{{ $navInvitationCount }}</span>
+                        @endif
+                        <span class="nav-btn-caret" aria-hidden="true" x-text="open ? '▴' : '▾'"></span>
                     </button>
                     <div id="nav-konto-menu"
                          x-show="open"
@@ -146,11 +160,22 @@
                             <a href="{{ route('invitations.index') }}"
                                class="nav-dropdown-item {{ request()->routeIs('invitations.*') ? 'active' : '' }}"
                                role="menuitem"
-                               @click="navOpen = false; open = false">Zaproszenia</a>
+                               @click="navOpen = false; open = false">
+                                <span class="inline-flex w-full items-center justify-between gap-3">
+                                    <span>Zaproszenia</span>
+                                    @if($navInvitationCount > 0)
+                                        <span class="nav-badge">{{ $navInvitationCount }}</span>
+                                    @endif
+                                </span>
+                            </a>
                             <a href="{{ route('settings.index') }}"
                                class="nav-dropdown-item {{ request()->routeIs('settings.*') ? 'active' : '' }}"
                                role="menuitem"
                                @click="navOpen = false; open = false">Ustawienia</a>
+                            <a href="{{ route('referee.login') }}"
+                               class="nav-dropdown-item nav-dropdown-item--muted {{ request()->routeIs('referee.*') ? 'active' : '' }}"
+                               role="menuitem"
+                               @click="navOpen = false; open = false">Sędziowanie</a>
                             <form action="{{ route('logout') }}" method="POST" class="m-0">
                                 @csrf
                                 <button class="nav-dropdown-item nav-dropdown-item-button" type="submit" role="menuitem">Wyloguj się</button>

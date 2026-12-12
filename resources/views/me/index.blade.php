@@ -10,7 +10,8 @@
             <span class="entity-rule" aria-hidden="true"></span>
         </header>
         <p class="text-text-muted mb-8 max-w-2xl text-sm">
-            Trwające turnieje, sezony turniejowe, ligi i organizacje, w których jesteś w składzie, grasz albo którymi zarządzasz.
+            Organizacje, ligi i niezakończone turnieje, w których jesteś w składzie, masz zgłoszenie, grasz albo którymi zarządzasz.
+            Zakończone turnieje tu nie wchodzą — to szybka nawigacja do tego, co Cię dotyczy teraz.
             Publiczny katalog jest w <a href="{{ route('organizations.index') }}" class="text-accent underline">Rozgrywkach</a>.
         </p>
 

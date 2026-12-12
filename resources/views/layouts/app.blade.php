@@ -27,6 +27,7 @@
     @vite('resources/js/app.js')
     @php
         $guestLanding = request()->routeIs('pages.home') && auth()->guest();
+        $signedInHome = request()->routeIs('pages.home') && auth()->check();
         $authBleed = request()->routeIs([
             'pages.loginPanel',
             'pages.registerPanel',
@@ -34,12 +35,13 @@
             'password.reset',
             'verification.notice',
         ]);
-        $fullBleedMain = $guestLanding || $authBleed;
+        $fullBleedMain = $guestLanding || $authBleed || $signedInHome;
     @endphp
 </head>
 <body @class([
     'app-shell flex flex-col min-h-screen text-text',
     'landing-page' => $guestLanding,
+    'home-signed' => $signedInHome,
     'auth-page' => $authBleed,
 ]) @auth x-data="friendsPanel({ url: '{{ route('friends.panel') }}' })" @endauth>
 

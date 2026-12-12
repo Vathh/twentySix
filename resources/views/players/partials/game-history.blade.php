@@ -1,6 +1,8 @@
-{{-- Przegląd: historia meczów --}}
+{{-- Historia meczów (profil + home). `$showHeading = false` ukrywa h2. --}}
 <section>
-    <h2 class="text-base font-bold text-accent mb-2.5">Ostatnie mecze</h2>
+    @if($showHeading ?? true)
+        <h2 class="text-base font-bold text-accent mb-2.5">{{ $heading ?? 'Ostatnie mecze' }}</h2>
+    @endif
     <div class="history-panel">
         <p class="history-empty" x-show="gameHistory.items.length === 0">Brak meczów w historii.</p>
 

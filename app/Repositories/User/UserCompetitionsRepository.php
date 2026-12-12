@@ -3,6 +3,7 @@
 namespace App\Repositories\User;
 
 use App\Enums\TournamentInvitationStatus;
+use App\Enums\TournamentJoinRequestStatus;
 use App\Enums\TournamentStatus;
 use App\Models\League\League;
 use App\Models\Organization\Organization;
@@ -73,14 +74,21 @@ class UserCompetitionsRepository
     }
 
     /**
-     * Turnieje niezakończone: admin organizacji, sezonu albo turnieju oraz zaakceptowany uczestnik.
+     * Turnieje niezakończone: admin, zaakceptowany uczestnik albo oczekujące zgłoszenie dołączenia.
+     * Zakończone (`finished`) nigdy nie wchodzą — „Gdzie gram” to szybka nawigacja do żyjących bytów.
      *
      * @return Collection<int, Tournament>
      */
     public function tournamentsForUser(int $userId): Collection
     {
         return Tournament::query()
-            ->with(['organization', 'season.organization', 'admins'])
+            ->with([
+                'organization',
+                'season.organization',
+                'admins',
+                'invitations' => fn ($q) => $q->where('user_id', $userId),
+                'joinRequests' => fn ($q) => $q->where('user_id', $userId),
+            ])
             ->where(function ($query) {
                 $query->whereNull('status')
                     ->orWhere('status', '!=', TournamentStatus::FINISHED->value);
@@ -95,6 +103,12 @@ class UserCompetitionsRepository
                         fn ($invitations) => $invitations
                             ->where('user_id', $userId)
                             ->where('status', TournamentInvitationStatus::ACCEPTED->value),
+                    )
+                    ->orWhereHas(
+                        'joinRequests',
+                        fn ($requests) => $requests
+                            ->where('user_id', $userId)
+                            ->where('status', TournamentJoinRequestStatus::PENDING->value),
                     );
             })
             ->orderByDesc('date')

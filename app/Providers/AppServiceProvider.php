@@ -8,6 +8,7 @@ use App\Models\League\LeagueGame;
 use App\Models\PlayoffGame\PlayoffGame;
 use App\Models\QuickGame\QuickGame;
 use App\Services\Friends\FriendshipService;
+use App\Services\Home\HomeHubService;
 use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -70,10 +71,15 @@ class AppServiceProvider extends ServiceProvider
 
         View::composer('layouts.app', function ($view) {
             $friendsCount = 0;
+            $navInvitationCount = 0;
             if (Auth::check()) {
                 $friendsCount = app(FriendshipService::class)->countFriends(Auth::id());
+                $navInvitationCount = app(HomeHubService::class)->invitationCount(Auth::user());
             }
-            $view->with('friendsCount', $friendsCount);
+            $view->with([
+                'friendsCount' => $friendsCount,
+                'navInvitationCount' => $navInvitationCount,
+            ]);
         });
 
         Blade::if('canCreateOrganizations', function () {

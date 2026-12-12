@@ -11,65 +11,76 @@ class HomeChromeTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_signed_in_home_shows_hub_feed_and_preview_switch_in_stack(): void
+    public function test_signed_in_home_shows_split_hub_feed_and_history(): void
     {
         $user = User::factory()->create();
         app(PlayerService::class)->create('Ala', $user->id);
 
         $html = $this->actingAs($user)->get(route('pages.home'))->assertOk()->getContent();
 
-        $this->assertStringContainsString('home-auth--stack', $html);
+        $this->assertStringContainsString('home-auth--split', $html);
+        $this->assertStringContainsString('home-signed', $html);
         $this->assertStringContainsString('Cześć, Ala', $html);
-        $this->assertStringContainsString('Zaproszenia', $html);
-        $this->assertStringContainsString('Sędziowanie', $html);
-        $this->assertStringContainsString('Pobierz aplikację mobilną', $html);
+        $this->assertStringNotContainsString('>Strona główna</a>', $html);
+        $this->assertStringContainsString('Nadchodzące', $html);
+        $this->assertStringContainsString('Kartkówką z darta', $html);
+        $this->assertStringContainsString('promo-kartkowka.jpg', $html);
+        $this->assertStringContainsString('punktacja', $html);
+        $this->assertStringContainsString('Szukaj w aplikacji', $html);
+        $this->assertStringContainsString('site-header-atmosphere', $html);
+        $this->assertStringContainsString('atmosphere-band.jpg', $html);
+        $this->assertStringContainsString('dartboard-mark.svg', $html);
+        $this->assertStringContainsString('Historia meczów', $html);
+        $this->assertStringNotContainsString('Zagraj w aplikacji', $html);
+        $this->assertStringNotContainsString('scorowanie', $html);
         $this->assertStringContainsString('Gdzie gram', $html);
         $this->assertStringContainsString('Z bańki', $html);
         $this->assertStringContainsString('Na razie cisza', $html);
-        $this->assertStringContainsString('Podgląd layoutu', $html);
         $this->assertStringContainsString('friends-rail', $html);
         $this->assertStringContainsString('Schowaj znajomych', $html);
         $this->assertStringNotContainsString('Znajomi (', $html);
-
-        $downloadAt = strpos($html, 'Pobierz aplikację mobilną');
-        $feedAt = strpos($html, 'Z bańki');
-        $this->assertNotFalse($downloadAt);
-        $this->assertNotFalse($feedAt);
-        $this->assertLessThan($feedAt, $downloadAt);
+        $this->assertStringNotContainsString('home-auth--stack', $html);
+        $this->assertStringNotContainsString('Podgląd layoutu', $html);
+        $this->assertStringNotContainsString('home-hub-action-label">Sędziowanie', $html);
+        $this->assertStringNotContainsString('home-hub-action-label">Pobierz aplikację', $html);
     }
 
-    public function test_signed_in_home_split_layout_via_query(): void
+    public function test_signed_in_home_ignores_legacy_layout_query_and_cookie(): void
     {
         $user = User::factory()->create();
         app(PlayerService::class)->create('Bartek', $user->id);
 
         $html = $this->actingAs($user)
-            ->get(route('pages.home', ['home' => 'split']))
+            ->withCookie('home_layout', 'stack')
+            ->get(route('pages.home', ['home' => 'stack']))
             ->assertOk()
-            ->assertCookie('home_layout', 'split')
             ->getContent();
 
         $this->assertStringContainsString('home-auth--split', $html);
-        $this->assertStringContainsString('Cześć, Bartek', $html);
-        $this->assertStringContainsString('Z bańki', $html);
-        $this->assertStringContainsString('Podgląd layoutu', $html);
+        $this->assertStringNotContainsString('home-auth--stack', $html);
+        $this->assertStringNotContainsString('Podgląd layoutu', $html);
     }
 
-    public function test_signed_in_home_remembers_layout_cookie(): void
+    public function test_signed_in_home_preview_query_shows_live_pulse_and_ambience(): void
     {
         $user = User::factory()->create();
         app(PlayerService::class)->create('Celina', $user->id);
 
         $html = $this->actingAs($user)
-            ->withCookie('home_layout', 'split')
-            ->get(route('pages.home'))
+            ->get(route('pages.home', [
+                'ambience' => 'tournament_day',
+                'live' => 1,
+            ]))
             ->assertOk()
             ->getContent();
 
-        $this->assertStringContainsString('home-auth--split', $html);
+        $this->assertStringContainsString('home-auth-shell--ambience-tournament_day', $html);
+        $this->assertStringContainsString('home-live-pulse', $html);
+        $this->assertStringContainsString('Na żywo', $html);
+        $this->assertStringContainsString('Piątkowe Granie', $html);
     }
 
-    public function test_guest_home_keeps_landing_without_hub_switch(): void
+    public function test_guest_home_keeps_landing_without_hub(): void
     {
         $html = $this->get(route('pages.home'))->assertOk()->getContent();
 
@@ -77,10 +88,11 @@ class HomeChromeTest extends TestCase
         $this->assertStringNotContainsString('friends-rail', $html);
         $this->assertStringNotContainsString('Podgląd layoutu', $html);
         $this->assertStringNotContainsString('home-auth--stack', $html);
+        $this->assertStringNotContainsString('home-auth--split', $html);
         $this->assertStringNotContainsString('Z bańki', $html);
     }
 
-    public function test_hosted_apk_download_stays_on_the_current_site(): void
+    public function test_apk_download_lives_in_footer_not_hub(): void
     {
         config([
             'mobile.apk_download_url' => 'https://dartscore.studiokam.pl/downloads/twentysix-1.0.23.apk',
@@ -92,6 +104,14 @@ class HomeChromeTest extends TestCase
         $html = $this->actingAs($user)->get(route('pages.home'))->assertOk()->getContent();
 
         $this->assertStringContainsString('href="/downloads/twentysix-1.0.23.apk"', $html);
+        $this->assertStringContainsString('>Pobierz aplikację</a>', $html);
         $this->assertStringNotContainsString('dartscore.studiokam.pl', $html);
+        $this->assertStringNotContainsString('Pobierz aplikację mobilną', $html);
+
+        $footerAt = strpos($html, 'site-footer');
+        $downloadAt = strpos($html, '>Pobierz aplikację</a>');
+        $this->assertNotFalse($footerAt);
+        $this->assertNotFalse($downloadAt);
+        $this->assertGreaterThan($footerAt, $downloadAt);
     }
 }

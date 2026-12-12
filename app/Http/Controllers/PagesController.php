@@ -29,15 +29,25 @@ class PagesController extends Controller
         }
 
         if (Auth::check()) {
-            $layout = $this->resolveHomeLayout();
+            $hub = $this->homeHub->forUser(Auth::user());
+            $ambiencePreview = request()->query('ambience');
+            if (in_array($ambiencePreview, ['tournament_day', 'league_window', 'default'], true)) {
+                $hub['ambience'] = $ambiencePreview;
+            }
+            if (request()->boolean('live') && $hub['liveItems'] === []) {
+                $hub['liveItems'] = [
+                    [
+                        'label' => 'Piątkowe Granie · vs Andrzej',
+                        'meta' => 'Play-off',
+                        'url' => route('tournaments.index'),
+                    ],
+                ];
+            }
 
-            return response()
-                ->view('pages.home', [
-                    'feed' => $this->feed->home(Auth::user(), null),
-                    'hub' => $this->homeHub->forUser(Auth::user()),
-                    'homeLayout' => $layout,
-                ])
-                ->cookie('home_layout', $layout, 60 * 24 * 30);
+            return view('pages.home', [
+                'feed' => $this->feed->home(Auth::user(), null),
+                'hub' => $hub,
+            ]);
         }
 
         $highlights = $this->landing->highlights();
@@ -45,28 +55,9 @@ class PagesController extends Controller
         return view('pages.home', [
             'feed' => null,
             'hub' => null,
-            'homeLayout' => null,
             'landingTournaments' => $highlights['tournaments'],
             'landingOrganizations' => $highlights['organizations'],
         ]);
-    }
-
-    /**
-     * Tymczasowy A/B: ?home=stack|split, potem cookie. Domyślnie stack.
-     */
-    private function resolveHomeLayout(): string
-    {
-        $fromQuery = request()->query('home');
-        if (in_array($fromQuery, ['stack', 'split'], true)) {
-            return $fromQuery;
-        }
-
-        $fromCookie = request()->cookie('home_layout');
-        if (in_array($fromCookie, ['stack', 'split'], true)) {
-            return $fromCookie;
-        }
-
-        return 'stack';
     }
 
     public function showLoginPage(): Response

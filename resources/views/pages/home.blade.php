@@ -2,6 +2,80 @@
 
 @section('title', 'twentySix')
 
+@section('scripts')
+@if((($hub ?? [])['playerId'] ?? null) !== null)
+<script>
+document.addEventListener('alpine:init', () => {
+    Alpine.data('homeHubData', () => ({
+        gameHistory: {
+            items: @json($hub['gameHistoryItems'] ?? []),
+            hasMore: @json($hub['gameHistoryHasMore'] ?? false),
+            page: 1,
+            loading: false
+        },
+        loadMoreGames() {
+            if (this.gameHistory.loading || !this.gameHistory.hasMore) return;
+            this.gameHistory.loading = true;
+            fetch('{{ url('/players') }}/{{ $hub['playerId'] }}/games?page=' + (this.gameHistory.page + 1), {
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(r => r.json())
+            .then(data => {
+                this.gameHistory.items = this.gameHistory.items.concat(data.items);
+                this.gameHistory.hasMore = data.has_more;
+                this.gameHistory.page++;
+            })
+            .finally(() => { this.gameHistory.loading = false; });
+        },
+        typeLabel(type) {
+            if (type === 'quick') return 'Szybkie';
+            if (type === 'group' || type === 'playoff') return 'Turniej';
+            if (type === 'league') return 'Liga';
+            if (type === 'training') return 'Trening';
+            return type || '–';
+        },
+        typeTone(type) {
+            if (type === 'quick') return 'quick';
+            if (type === 'league') return 'league';
+            if (type === 'training') return 'training';
+            if (type === 'group' || type === 'playoff') return 'tournament';
+            return 'muted';
+        },
+        resultLabel(result) {
+            if (result === 'wygrana') return 'Wygrana';
+            if (result === 'porażka') return 'Porażka';
+            return result || '–';
+        },
+        formatScore(score) {
+            return score ? String(score).replaceAll(' : ', '–') : '';
+        },
+        historyDate(formatted) {
+            return String(formatted || '').split(' ')[0] || '–';
+        },
+        historyTime(formatted) {
+            return String(formatted || '').split(' ')[1] || '';
+        },
+        gameUrl(m) {
+            if (m?.type === 'league' && m?.id) {
+                return '{{ url('/league-games') }}/' + m.id;
+            }
+            if (!m?.id || !['quick', 'group', 'playoff'].includes(m.type)) {
+                return null;
+            }
+            return '{{ url('/games') }}/' + m.type + '/' + m.id;
+        },
+        openGame(m) {
+            const url = this.gameUrl(m);
+            if (url) {
+                window.location.href = url;
+            }
+        }
+    }));
+});
+</script>
+@endif
+@endsection
+
 @section('content')
 
     @guest
@@ -110,11 +184,7 @@
     @endguest
 
     @auth
-        @if(($homeLayout ?? 'stack') === 'split')
-            @include('pages.partials.home-layout-split', ['hub' => $hub, 'feed' => $feed, 'homeLayout' => $homeLayout])
-        @else
-            @include('pages.partials.home-layout-stack', ['hub' => $hub, 'feed' => $feed, 'homeLayout' => $homeLayout ?? 'stack'])
-        @endif
+        @include('pages.partials.home-layout-split', ['hub' => $hub, 'feed' => $feed])
     @endauth
 
 @endsection

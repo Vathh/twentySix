@@ -30,6 +30,10 @@
     --color-info: #38bdf8;
     --color-info-muted: rgba(56, 189, 248, 0.15);
 
+    /* Byty — oznaczenia rodzajów */
+    --color-entity-organization: #a78bfa;
+    --color-entity-organization-muted: rgba(167, 139, 250, 0.16);
+
     --color-text: #f4f4f5;
     --color-text-secondary: #e8e8e8;
     --color-text-muted: #c5c5c5;

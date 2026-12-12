@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\TournamentInvitationStatus;
+use App\Enums\TournamentJoinRequestStatus;
 use App\Enums\TournamentStatus;
 use App\Models\League\League;
 use App\Models\League\LeagueDivision;
@@ -12,6 +13,7 @@ use App\Models\Player\Player;
 use App\Models\Season\Season;
 use App\Models\Tournament\Tournament;
 use App\Models\Tournament\TournamentInvitation;
+use App\Models\Tournament\TournamentJoinRequest;
 use App\Models\Users\User;
 use App\Services\Player\PlayerService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -232,6 +234,58 @@ class MyCompetitionsTest extends TestCase
             ->assertDontSee('Sezon przyszły')
             ->assertDontSee('Turniej Sezon zakończony')
             ->assertDontSee('Turniej Sezon przyszły');
+    }
+
+    public function test_hub_lists_pending_join_request_but_not_finished_tournament(): void
+    {
+        $applicant = $this->makeUser('Zgłaszający');
+        $org = Organization::create(['name' => 'Klub zgłoszeń', 'description' => '']);
+        $open = Tournament::create([
+            'organization_id' => $org->id,
+            'name' => 'Turniej otwarty',
+            'date' => now()->addWeek()->toDateString(),
+            'status' => TournamentStatus::CREATED,
+            'join_code' => 'JOINCODE1',
+        ]);
+        $finished = Tournament::create([
+            'organization_id' => $org->id,
+            'name' => 'Turniej skończony',
+            'date' => now()->subMonth()->toDateString(),
+            'status' => TournamentStatus::FINISHED,
+            'join_code' => 'JOINCODE2',
+        ]);
+        TournamentJoinRequest::create([
+            'tournament_id' => $open->id,
+            'user_id' => $applicant->id,
+            'status' => TournamentJoinRequestStatus::PENDING,
+        ]);
+        TournamentJoinRequest::create([
+            'tournament_id' => $finished->id,
+            'user_id' => $applicant->id,
+            'status' => TournamentJoinRequestStatus::PENDING,
+        ]);
+        TournamentInvitation::create([
+            'tournament_id' => $finished->id,
+            'user_id' => $applicant->id,
+            'invited_by' => $applicant->id,
+            'status' => TournamentInvitationStatus::ACCEPTED,
+        ]);
+
+        Sanctum::actingAs($applicant);
+        $this->getJson('/api/me/competitions')
+            ->assertOk()
+            ->assertJsonCount(1, 'tournaments')
+            ->assertJsonPath('tournaments.0.id', $open->id)
+            ->assertJsonPath('tournaments.0.role', 'applicant')
+            ->assertJsonPath('tournaments.0.roleLabel', 'Zgłoszenie');
+
+        $this->withoutVite();
+        $this->actingAs($applicant)
+            ->get(route('me.index'))
+            ->assertOk()
+            ->assertSee('Turniej otwarty')
+            ->assertSee('Zgłoszenie')
+            ->assertDontSee('Turniej skończony');
     }
 
     public function test_hub_lists_open_tournaments_for_admin_and_accepted_player(): void

@@ -9,7 +9,11 @@ Format jednej linii: `- [web|mobile|api|process] krótki opis po polsku (co zauw
 
 - [web] Landing gościa: hero Match Night, sekcje turnieje/apka, live highlights
 - [web] Auth (login / rejestracja / hasło / weryfikacja): branding Match Night
-- [web] Home zalogowanego: hub (Teraz / Gdzie gram) + tablica; tymczasowy podgląd Stack vs Split (`?home=stack|split`)
+- [web] Home zalogowanego: layout Split — Nadchodzące, historia meczów, Gdzie gram + tablica; APK w stopce
+- [web] Home: promo strip „Kartkówka z darta”; watermark tarczy; live pulse; skin dnia turnieju / okna ligowego
+- [web] Nav zalogowanego: bez „Strona główna”, badge zaproszeń, sędziowanie w Konto; grafika atmosphere jako tło nava na home
+- [web] Kolor organizacji (fiolet `#a78bfa`) jako token `--color-entity-organization` / mobile `entityOrganization`
+- [web/api/mobile] Gdzie gram: bez zakończonych turniejów; widać też oczekujące zgłoszenia dołączenia
 - [web] Dev Jump: `/dev/screen-map` (local) + link w stopce
 - [mobile] Dev Jump: Konto → Dev · Mapa ekranów (`__DEV__`)
 - [process] Mapa ekranów: `docs/screen-map.json` (+ sync do mobile)

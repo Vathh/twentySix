@@ -1,46 +1,64 @@
-{{-- Wspólna treść huba (stack i split). Oczekuje $hub. --}}
+{{-- Hub lewej kolumny (Split). Oczekuje $hub. --}}
 @php
-    /** @var array{playerName: string, invitationCount: int, places: list<array{label: string, url: string, kind: string}>, placesTotal: int} $hub */
-    $invitationCount = (int) ($hub['invitationCount'] ?? 0);
+    /** @var array{
+     *   playerName: string,
+     *   playerId: int|null,
+     *   invitationCount: int,
+     *   todos: list<array{kind: string, kindLabel: string, label: string, meta: string, url: string, badge: int|null, accent: bool}>,
+     *   places: list<array{kind: string, kindLabel: string, label: string, meta: string, url: string}>,
+     *   placesTotal: int,
+     *   gameHistoryItems: list<array<string, mixed>>,
+     *   gameHistoryHasMore: bool
+     * } $hub
+     */
+    $todos = $hub['todos'] ?? [];
     $places = $hub['places'] ?? [];
     $placesTotal = (int) ($hub['placesTotal'] ?? 0);
+    $playerId = $hub['playerId'] ?? null;
 @endphp
 
 <section class="home-hub" aria-label="Twój hub">
     <header class="home-hub-welcome">
         <p class="home-hub-kicker">twentySix</p>
         <h1 class="home-hub-title">Cześć, {{ $hub['playerName'] }}</h1>
-        <p class="home-hub-lead">Turnieje, organizacje i tablica bańki — w jednym miejscu.</p>
     </header>
 
-    <section class="home-hub-block" aria-labelledby="home-hub-now">
-        <h2 id="home-hub-now" class="home-hub-block-title">Teraz</h2>
-        <div class="home-hub-actions">
-            <a href="{{ route('invitations.index') }}" class="home-hub-action {{ $invitationCount > 0 ? 'home-hub-action--accent' : '' }}">
-                <span class="home-hub-action-label">Zaproszenia</span>
-                @if($invitationCount > 0)
-                    <span class="home-hub-action-badge">{{ $invitationCount }}</span>
-                @else
-                    <span class="home-hub-action-meta">Brak nowych</span>
-                @endif
-            </a>
-            <a href="{{ route('referee.login') }}" class="home-hub-action">
-                <span class="home-hub-action-label">Sędziowanie</span>
-                <span class="home-hub-action-meta">Tablet / przeglądarka</span>
-            </a>
-            @if(config('mobile.apk_download_url'))
-                <a
-                    href="{{ \App\Support\MobileApkDownloadUrl::href(config('mobile.apk_download_url')) }}"
-                    class="home-hub-action"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-                    <span class="home-hub-action-label">Pobierz aplikację mobilną</span>
-                    <span class="home-hub-action-meta">Quick game i trening</span>
-                </a>
-            @endif
-        </div>
+    <section class="home-hub-block" aria-labelledby="home-hub-todo">
+        <h2 id="home-hub-todo" class="home-hub-block-title">Nadchodzące</h2>
+        @if(count($todos) === 0)
+            <p class="home-hub-empty">Nic pilnego — zerknij na tablicę albo
+                <a href="{{ route('tournaments.index') }}">przeglądaj turnieje</a>.
+            </p>
+        @else
+            <div class="home-hub-actions">
+                @foreach($todos as $todo)
+                    <a
+                        href="{{ $todo['url'] }}"
+                        class="home-hub-action home-hub-action--{{ $todo['kind'] }} {{ ! empty($todo['accent']) ? 'home-hub-action--accent' : '' }}"
+                        data-kind="{{ $todo['kind'] }}"
+                    >
+                        <span class="home-hub-action-text">
+                            <span class="home-hub-action-kind">{{ $todo['kindLabel'] ?? '' }}</span>
+                            <span class="home-hub-action-label">{{ $todo['label'] }}</span>
+                            @if(($todo['meta'] ?? '') !== '')
+                                <span class="home-hub-action-meta home-hub-action-meta--block">{{ $todo['meta'] }}</span>
+                            @endif
+                        </span>
+                        @if(! empty($todo['badge']))
+                            <span class="home-hub-action-badge">{{ $todo['badge'] }}</span>
+                        @endif
+                    </a>
+                @endforeach
+            </div>
+        @endif
     </section>
+
+    @if($playerId !== null)
+        <section class="home-hub-block" aria-labelledby="home-hub-history">
+            <h2 id="home-hub-history" class="home-hub-block-title">Historia meczów</h2>
+            @include('players.partials.game-history', ['showHeading' => false])
+        </section>
+    @endif
 
     <section class="home-hub-block" aria-labelledby="home-hub-places">
         <div class="home-hub-block-head">
@@ -58,11 +76,22 @@
                 <a href="{{ route('players.search') }}">szukaj graczy</a>.
             </p>
         @else
-            <ul class="home-hub-chips">
+            <ul class="home-hub-places">
                 @foreach($places as $place)
                     <li>
-                        <a href="{{ $place['url'] }}" class="home-hub-chip" data-kind="{{ $place['kind'] }}">
-                            {{ $place['label'] }}
+                        <a
+                            href="{{ $place['url'] }}"
+                            class="home-hub-place home-hub-place--{{ $place['kind'] }}"
+                            data-kind="{{ $place['kind'] }}"
+                        >
+                            <span class="home-hub-place-text">
+                                <span class="home-hub-place-kind">{{ $place['kindLabel'] }}</span>
+                                <span class="home-hub-place-label">{{ $place['label'] }}</span>
+                                @if(($place['meta'] ?? '') !== '')
+                                    <span class="home-hub-place-meta">{{ $place['meta'] }}</span>
+                                @endif
+                            </span>
+                            <span class="home-hub-place-chevron" aria-hidden="true">›</span>
                         </a>
                     </li>
                 @endforeach
