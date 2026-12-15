@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
-@section('title', 'Powiązani użytkownicy')
+@section('title', 'Członkowie')
 
 @section('content')
     <x-people-page
-        title="Powiązani użytkownicy"
-        kind="Powiązani"
+        title="Członkowie"
+        kind="Członkowie"
         tone="league"
         :organization-name="$league->organization?->name"
         :organization-url="$league->organization ? route('organizations.show', $league->organization) : null"
@@ -24,7 +24,7 @@
                 'name' => $invitation->userPlayer?->name ?? 'Brak nazwy',
             ])->values()->all()"
             add-label="Zaproś"
-            empty-related="Nikt jeszcze nie jest powiązany z tą ligą."
+            empty-related="Brak członków w tej lidze."
         />
     </x-people-page>
 @endsection

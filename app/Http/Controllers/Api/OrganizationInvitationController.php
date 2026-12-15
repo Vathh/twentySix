@@ -50,7 +50,7 @@ class OrganizationInvitationController
         try {
             $this->invitationService->leave($organization->id, (int) $request->user()->id);
 
-            return response()->json(['message' => 'Wypisano ze składu organizacji.']);
+            return response()->json(['message' => 'Wypisano z organizacji.']);
         } catch (\RuntimeException $e) {
             return response()->json(['message' => $e->getMessage()], 400);
         }

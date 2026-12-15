@@ -137,7 +137,7 @@ class AdminParticipationTest extends TestCase
         $this->actingAs($admin)
             ->post("/organizations/{$organization->id}/relatedUsers/add", ['user_id' => $admin->id])
             ->assertRedirect("/organizations/{$organization->id}/relatedUsers")
-            ->assertSessionHas('error', 'Użytkownik jest już powiązany z tą organizacją');
+            ->assertSessionHas('error', 'Użytkownik jest już członkiem tej organizacji');
     }
 
     public function test_league_admin_cannot_leave_roster_and_can_join_self(): void

@@ -7,7 +7,7 @@
     'pending' => [],
     'addLabel' => 'Zaproś',
     'minChars' => 5,
-    'emptyRelated' => 'Brak użytkowników powiązanych z tą pulą.',
+    'emptyRelated' => 'Brak członków w tej puli.',
     'manage' => true,
 ])
 

@@ -176,7 +176,7 @@ class TournamentControllerTest extends TestCase
         $response->assertSee("x-data=\"{ activeTab: 'registered' }\"", false);
         $response->assertSee('Anna Testowa');
         $response->assertSee('Player3');
-        $response->assertDontSee('Brak powiązanych użytkowników.');
+        $response->assertDontSee('Brak członków.');
     }
 
     public function test_season_admin_can_run_tournament_with_4_players_and_2_groups(): void

@@ -24,7 +24,7 @@ class HomeChromeTest extends TestCase
         $this->assertStringNotContainsString('>Strona główna</a>', $html);
         $this->assertStringContainsString('Nadchodzące', $html);
         $this->assertStringContainsString('Kartkówką z darta', $html);
-        $this->assertStringContainsString('promo-kartkowka.jpg', $html);
+        $this->assertStringContainsString('promo-kartkowka-16x9.jpg', $html);
         $this->assertStringContainsString('punktacja', $html);
         $this->assertStringContainsString('Szukaj w aplikacji', $html);
         $this->assertStringContainsString('site-header-atmosphere', $html);

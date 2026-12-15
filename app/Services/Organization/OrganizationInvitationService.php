@@ -38,7 +38,7 @@ class OrganizationInvitationService
     {
         $relatedIds = $this->organizationRepository->getRelatedUsers($organizationId)->pluck('id');
         if ($relatedIds->contains($userId)) {
-            throw new \RuntimeException('Użytkownik jest już powiązany z tą organizacją');
+            throw new \RuntimeException('Użytkownik jest już członkiem tej organizacji');
         }
 
         if ($userId === $invitedBy) {
@@ -114,7 +114,7 @@ class OrganizationInvitationService
     public function leave(int $organizationId, int $userId): void
     {
         if (! $this->organizationRepository->isRelated($organizationId, $userId)) {
-            throw new \RuntimeException('Nie jesteś w składzie tej organizacji.');
+            throw new \RuntimeException('Nie jesteś członkiem tej organizacji.');
         }
 
         $this->removeMember($organizationId, $userId);

@@ -94,7 +94,7 @@ class OrganizationLeaveTest extends TestCase
         Sanctum::actingAs($stranger);
         $this->postJson('/api/organizations/'.$organization->id.'/leave')
             ->assertStatus(400)
-            ->assertJsonPath('message', 'Nie jesteś w składzie tej organizacji.');
+            ->assertJsonPath('message', 'Nie jesteś członkiem tej organizacji.');
 
         $this->assertTrue($organization->fresh()->relatedUsers->contains('id', $member->id));
 

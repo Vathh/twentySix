@@ -163,7 +163,7 @@
                                     method="POST"
                                     action="{{ route('me.organizations.leave', $item['id']) }}"
                                     class="mt-2"
-                                    data-confirm="Wypisać się ze składu organizacji {{ $item['name'] }}?"
+                                    data-confirm="Wypisać się z organizacji {{ $item['name'] }}?"
                                     onsubmit="return confirm(this.dataset.confirm);"
                                 >
                                     @csrf

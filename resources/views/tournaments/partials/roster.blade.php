@@ -434,7 +434,7 @@
                                     : 'bg-bg text-text-secondary hover:bg-bg/80'"
                                 class="px-5 py-2 rounded-t-lg font-semibold text-sm transition"
                             >
-                                Stały skład
+                                Członkowie
                             </button>
                             <button
                                 type="button"
@@ -450,15 +450,15 @@
                     </div>
 
                     <div class="p-6">
-                        {{-- Stały skład --}}
+                        {{-- Członkowie --}}
                         <div x-show="activeTab === 'registered'">
                             <div x-data="{ selectedRegulars: [] }">
-                                <h3 class="text-accent font-semibold mb-2">Stały skład organizacji</h3>
-                                <p class="text-text-secondary text-sm mb-3">Zaznacz bywalców i wyślij masowe zaproszenia.</p>
+                                <h3 class="text-accent font-semibold mb-2">Członkowie organizacji</h3>
+                                <p class="text-text-secondary text-sm mb-3">Zaznacz członków i wyślij masowe zaproszenia.</p>
 
                                 @if($regulars->isEmpty())
                                     <p class="text-text-secondary text-sm">
-                                        Brak powiązanych użytkowników.
+                                        Brak członków.
                                         <a href="{{ route('organizations.relatedUsers', $hostOrganizationId) }}" class="text-accent underline">Organizacja</a>
                                     </p>
                                 @else

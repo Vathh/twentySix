@@ -284,7 +284,7 @@ Działają poprawnie w MVP w meczu turniejowym (180, 170+, QF, HF itd.).
 
 #### Stały skład organizacji (`relatedUsers`)
 
-- Organizacja utrzymuje jedną listę **powiązanych użytkowników** — **stali bywalcy**, którzy regularnie grają w turniejach tej organizacji. Sezon nie ma własnego składu.
+- Organizacja utrzymuje jedną listę **członków** (w kodzie: `relatedUsers`) — **stali bywalcy**, którzy regularnie grają w turniejach tej organizacji. Sezon nie ma własnego składu. W UI: **Członkowie** (nie „powiązani użytkownicy”).
 - Lista **nie wpisuje** nikogo automatycznie do turnieju — służy do **szybkiego masowego wysyłania zaproszeń** (zaznaczenie wielu osób → wyślij zaproszenia).
 - Na stronie startu turnieju skład do masowego invite = **`organization.relatedUsers`** (użytkownicy z kontem — bez gości).
 - **Skład organizacji:** admin na **webie** wysyła zaproszenie (ekran `relatedUsers`); gracz akceptuje na **mobile** albo **webie** (zakładka **Gra**). Do `relatedUsers` wpisuje się **dopiero po akceptacji**. Wyjątek: administrator organizacji jest w składzie od razu (także przy nadaniu roli i dla obecnych adminów). Dopóki jest administratorem, nie schodzi ze składu. Zdjęcie roli admina zostawia go w składzie. Usunięcie ze składu zdejmuje powiązanie; można zaprosić ponownie. Gracz może **sam wypisać się** ze składu (tylko siebie) na webie i w aplikacji, w „Gdzie gram” — dopóki nie jest administratorem. Wypisanie nie wycofuje udziału w turnieju ani z puli ligi.
@@ -294,7 +294,7 @@ Działają poprawnie w MVP w meczu turniejowym (180, 170+, QF, HF itd.).
 
 1. **Uczestnicy turnieju** (na górze; na desktopie sticky z ograniczoną wysokością listy i przewijaniem) — skład startowy; licznik min. graczy; usuwanie (×).
 2. **Dodaj uczestników** — jedna sekcja z zakładkami:
-   - **Zarejestrowani:** wyszukiwarka, zaproszenia w toku (bez accepted), stały skład organizacji (masowy invite).
+   - **Zarejestrowani:** wyszukiwarka, zaproszenia w toku (bez accepted), członkowie organizacji (masowy invite).
    - **Goście:** powiązani goście organizacji → „Dodaj” do turnieju.
 3. **Start turnieju** — grupy / awans / tablety (wszyscy z segmentu uczestników).
 
@@ -326,7 +326,7 @@ Działają poprawnie w MVP w meczu turniejowym (180, 170+, QF, HF itd.).
 
 #### Zaproszenia do organizacji (`relatedUsers`)
 
-- Wysyłka: admin na **webie** (ekran powiązanych użytkowników organizacji) — przycisk **Zaproś**.
+- Wysyłka: admin na **webie** (ekran członków organizacji) — przycisk **Zaproś**.
 - Akceptacja / odrzucenie: **mobile** i **web** (zakładka **Gra**, Konto → Zaproszenia).
 - `GET /api/organizations/invitations/received`
 - `POST /api/organizations/invitations/{id}/accept`
@@ -364,13 +364,13 @@ Organizacja
 ├── Sezon turniejowy     ← Season + Tournament (jak dotychczas)
 └── Liga (wiele na organizację)
       ├── Szczebel (pozycja 0 = najwyższa)
-      ├── Pula ligi (powiązani użytkownicy + goście) — osobna od organizacji
+      ├── Pula ligi (członkowie + goście) — osobna od organizacji
       ├── Trwały skład piramidy (przydział z puli na szczebel)
       └── Sezony ligowe (zamrożone zdjęcie + mecze + tabela)
 ```
 
 - Tylko **indywidualna**; format **X01** per szczebel (501 / legi / sety), zamrażany na start sezonu.
-- **Pula ligi** jest własna: powiązani użytkownicy i goście ligi (nie mieszanka ze składu organizacji). Admin zaprasza użytkowników do puli (akceptacja na mobile albo webie), gości dodaje od razu. Administrator organizacji jest w puli od razu. **Skład szczebli:** przeciąganie znaczników z puli (powiązani / goście) na szczeble.
+- **Pula ligi** jest własna: członkowie i goście ligi (nie mieszanka ze składu organizacji). Admin zaprasza użytkowników do puli (akceptacja na mobile albo webie), gości dodaje od razu. Administrator organizacji jest w puli od razu. **Skład szczebli:** przeciąganie znaczników z puli (członkowie / goście) na szczeble.
 - Sezon ligowy i sezon turniejowy to **osobne byty**.
 - Kalendarz przy starcie sezonu ligowego:
   - **Kolejki:** albo **długość kolejki + data startu** (koniec sezonu wyliczany ze składu), albo **start i koniec sezonu** (długość kolejki = równy podział tego okresu).

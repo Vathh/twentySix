@@ -90,7 +90,7 @@ class OrganizationInvitationRepository
             throw new \RuntimeException(
                 $existing->status === OrganizationInvitationStatus::PENDING
                     ? 'Użytkownik ma już oczekujące zaproszenie do tej organizacji'
-                    : 'Użytkownik jest już powiązany z tą organizacją'
+                    : 'Użytkownik jest już członkiem tej organizacji'
             );
         }
 

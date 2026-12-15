@@ -7,6 +7,8 @@ Format jednej linii: `- [web|mobile|api|process] krótki opis po polsku (co zauw
 
 ## Do następnego update’u
 
+- [web] Landing + home: podmiana placeholderów na realne zdjęcia (hero, apka, turnieje, atmosphere nav, promo Kartkówka 16:9)
+- [web/mobile] Organizacja: w UI „Członkowie” zamiast „skład / powiązani użytkownicy”
 - [web] Landing gościa: hero Match Night, sekcje turnieje/apka, live highlights
 - [web] Auth (login / rejestracja / hasło / weryfikacja): branding Match Night
 - [web] Home zalogowanego: layout Split — Nadchodzące, historia meczów, Gdzie gram + tablica; APK w stopce

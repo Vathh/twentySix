@@ -30,6 +30,6 @@ class MyCompetitionsController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', 'Wypisano ze składu organizacji.');
+        return back()->with('success', 'Wypisano z organizacji.');
     }
 }

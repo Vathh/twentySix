@@ -49,7 +49,7 @@
     >
         <div class="catalog-now-head">
             <span class="place-live-dot" aria-hidden="true"></span>
-            <h2 class="catalog-now-title">Dzieje się teraz</h2>
+            <h2 class="catalog-now-title">Teraz grane</h2>
             <span class="catalog-now-count" x-text="liveItems.length"></span>
         </div>
         <p

@@ -66,7 +66,7 @@ class LeagueInvitationRepository
             throw new \RuntimeException(
                 $existing->status === OrganizationInvitationStatus::PENDING
                     ? 'Użytkownik ma już oczekujące zaproszenie do tej ligi'
-                    : 'Użytkownik jest już powiązany z tą ligą'
+                    : 'Użytkownik jest już członkiem tej ligi'
             );
         }
 

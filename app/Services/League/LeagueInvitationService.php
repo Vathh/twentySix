@@ -38,7 +38,7 @@ class LeagueInvitationService
     {
         $relatedIds = $this->leagueRepository->getRelatedUserIds($leagueId);
         if ($relatedIds->contains($userId)) {
-            throw new \RuntimeException('Użytkownik jest już powiązany z tą ligą');
+            throw new \RuntimeException('Użytkownik jest już członkiem tej ligi');
         }
 
         if ($userId === $invitedBy) {

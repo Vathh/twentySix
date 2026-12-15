@@ -66,7 +66,7 @@
             <div class="space-y-4 lg:sticky lg:top-4">
                 <div class="card">
                     <div class="flex items-baseline justify-between gap-2 mb-3">
-                        <h2 class="section-title text-accent !mb-0">Powiązani użytkownicy</h2>
+                        <h2 class="section-title text-accent !mb-0">Członkowie</h2>
                         <a :href="relatedManageUrl" class="text-accent text-sm underline shrink-0">Dodaj do puli</a>
                     </div>
                     <div

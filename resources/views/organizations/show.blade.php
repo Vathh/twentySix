@@ -24,7 +24,7 @@
                         🔀 Turnieje i sezony
                     </a>
                     <a href="{{ route('organizations.relatedUsers', $organization->id) }}" class="admin-sidebar-link">
-                        👥 Powiązani użytkownicy
+                        👥 Członkowie
                     </a>
                     <a href="{{ route('organizations.guests', $organization->id) }}" class="admin-sidebar-link">
                         👤 Goście
@@ -63,7 +63,7 @@
                     $relatedUsersUrl = route('organizations.relatedUsers', $organization->id);
                     $guestsUrl = route('organizations.guests', $organization->id);
                 @endphp
-                <div class="place-facts">
+                <div class="place-facts place-facts--strip" role="group" aria-label="Podsumowanie organizacji">
                     <section class="place-fact-group">
                         <p class="place-fact-group-label">Daty</p>
                         <div class="place-fact-group-items">
@@ -73,7 +73,7 @@
                     </section>
                     <section class="place-fact-group">
                         <p class="place-fact-group-label">Rozgrywki</p>
-                        <div class="place-fact-group-items">
+                        <div class="place-fact-group-items place-fact-group-items--inline">
                             <x-place-stat icon="seasons" label="Sezony"><span class="score-num">{{ $seasonCount }}</span></x-place-stat>
                             <x-place-stat icon="leagues" label="Ligi"><span class="score-num">{{ $leagueCount }}</span></x-place-stat>
                             <x-place-stat icon="tournaments" label="Turnieje"><span class="score-num">{{ $tournamentCount }}</span></x-place-stat>
@@ -92,44 +92,42 @@
                     </section>
                 </div>
 
-                @auth
-                    @if(!empty($follow['allowed']))
-                        <form method="POST" action="{{ $follow['following']
-                            ? route('organizations.unfollow', $organization->id)
-                            : route('organizations.follow', $organization->id) }}" class="mt-4">
-                            @csrf
-                            @if($follow['following'])
-                                @method('DELETE')
-                            @endif
-                            <button type="submit" class="btn-outline {{ $follow['following'] ? 'btn-outline-neutral' : 'btn-outline-accent' }}">
-                                <x-moderation-icon :name="$follow['following'] ? 'unfollow' : 'follow'" />{{ $follow['following'] ? 'Przestań obserwować' : 'Obserwuj' }}
-                            </button>
-                        </form>
-                    @endif
-                @endauth
+                <div class="place-actions">
+                    @auth
+                        @if(!empty($follow['allowed']))
+                            <form method="POST" action="{{ $follow['following']
+                                ? route('organizations.unfollow', $organization->id)
+                                : route('organizations.follow', $organization->id) }}">
+                                @csrf
+                                @if($follow['following'])
+                                    @method('DELETE')
+                                @endif
+                                <button type="submit" class="btn-outline {{ $follow['following'] ? 'btn-outline-neutral' : 'btn-outline-accent' }}">
+                                    <x-moderation-icon :name="$follow['following'] ? 'unfollow' : 'follow'" />{{ $follow['following'] ? 'Przestań obserwować' : 'Obserwuj' }}
+                                </button>
+                            </form>
+                        @endif
+                    @endauth
 
-                @if(Auth::check())
-                    <div class="mt-4">
+                    @if(Auth::check())
                         @if(!empty($join['alreadyMember']))
-                            <p class="text-text-secondary text-sm">Jesteś w składzie tej organizacji.</p>
+                            <p class="text-text-secondary text-sm m-0">Jesteś członkiem tej organizacji.</p>
                         @elseif(!empty($join['alreadyPending']))
-                            <p class="text-text-secondary text-sm">Zgłoszenie wysłane. Czekasz na decyzję organizatora.</p>
+                            <p class="text-text-secondary text-sm m-0">Zgłoszenie wysłane. Czekasz na decyzję organizatora.</p>
                         @elseif(!empty($join['hasInvitation']))
-                            <p class="text-text-secondary text-sm">Masz zaproszenie do tej organizacji.</p>
+                            <p class="text-text-secondary text-sm m-0">Masz zaproszenie do tej organizacji.</p>
                         @elseif(!empty($join['canApply']))
                             <form method="POST" action="{{ route('organizations.join-requests.store', $organization->id) }}">
                                 @csrf
-                                <button type="submit" class="btn btn-primary">Zgłoś się</button>
+                                <button type="submit" class="btn-outline btn-outline-accent">Zgłoś się</button>
                             </form>
                         @elseif(!empty($join['reason']))
-                            <p class="text-text-secondary text-sm">{{ $join['reason'] }}</p>
+                            <p class="text-text-secondary text-sm m-0">{{ $join['reason'] }}</p>
                         @endif
-                    </div>
-                @else
-                    <div class="mt-4">
-                        <a href="{{ route('pages.loginPanel') }}" class="btn btn-primary">Zaloguj się, aby się zgłosić</a>
-                    </div>
-                @endif
+                    @else
+                        <a href="{{ route('pages.loginPanel') }}" class="btn-outline btn-outline-accent">Zaloguj się, aby się zgłosić</a>
+                    @endif
+                </div>
 
                 <x-section-head title="Sezony turniejowe" class="mt-8">
                     <x-slot:action>

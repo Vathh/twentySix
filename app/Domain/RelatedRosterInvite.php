@@ -7,9 +7,9 @@ namespace App\Domain;
  */
 final class RelatedRosterInvite
 {
-    public const ADMIN_MEMBERSHIP_MESSAGE = 'Administrator jest w składzie z urzędu.';
+    public const ADMIN_MEMBERSHIP_MESSAGE = 'Administrator jest członkiem z urzędu.';
 
-    public const SELF_JOIN_MESSAGE = 'Dodano Cię do składu';
+    public const SELF_JOIN_MESSAGE = 'Dodano Cię do członków';
 
     /**
      * @param  array{id: int, name: string}|null  $member

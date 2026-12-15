@@ -84,7 +84,7 @@ class LeagueService
 
         $eligible = $this->leagueRepository->eligiblePlayers($leagueId);
         if (! $eligible->contains('id', $playerId)) {
-            throw ValidationException::withMessages(['player_id' => 'Gracz musi być w puli ligi (powiązany użytkownik albo gość).']);
+            throw ValidationException::withMessages(['player_id' => 'Gracz musi być w puli ligi (członek albo gość).']);
         }
 
         $this->leagueRepository->assignPlayer($leagueId, $divisionId, $playerId);

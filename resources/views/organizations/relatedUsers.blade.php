@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
-@section('title', 'Powiązani użytkownicy')
+@section('title', 'Członkowie')
 
 @section('content')
     <x-people-page
-        title="Powiązani użytkownicy"
-        kind="Powiązani"
+        title="Członkowie"
+        kind="Członkowie"
         tone="organization"
         :organization-name="$organization->name"
         :organization-url="route('organizations.show', $organization->id)"
@@ -23,7 +23,7 @@
                 'name' => $invitation->userPlayer?->name ?? 'Brak nazwy',
             ])->values()->all() : []"
             add-label="Zaproś"
-            empty-related="Nikt jeszcze nie jest powiązany z tą organizacją."
+            empty-related="Brak członków w tej organizacji."
         />
         @if($canManage && count($pendingJoinRequests ?? []) > 0)
             <div class="card mt-6">

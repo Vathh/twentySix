@@ -185,7 +185,7 @@ class PlaceWayfindingTest extends TestCase
             ->assertSee('place-stat-label">Sezony', false)
             ->assertSee('place-stat-label">Ligi', false)
             ->assertSee('place-stat-label">Turnieje', false)
-            ->assertSee('place-stat-label">Powiązani użytkownicy', false)
+            ->assertSee('place-stat-label">Członkowie', false)
             ->assertSee('place-stat-value"><span class="score-num">1</span>', false)
             ->assertSee('place-stat-label">Goście', false)
             ->assertSee('place-stat-value"><span class="score-num">2</span>', false)
@@ -195,7 +195,7 @@ class PlaceWayfindingTest extends TestCase
         $this->actingAs($admin)
             ->get(route('seasons.show', $season))
             ->assertOk()
-            ->assertSee('place-stat-label">Powiązani użytkownicy', false)
+            ->assertSee('place-stat-label">Członkowie', false)
             ->assertSee('place-stat-value"><span class="score-num">1</span>', false)
             ->assertSee('place-stat-label">Goście', false)
             ->assertSee('place-stat-value"><span class="score-num">2</span>', false)
@@ -208,7 +208,7 @@ class PlaceWayfindingTest extends TestCase
 
         $this->get(route('organizations.show', $organization))
             ->assertOk()
-            ->assertSee('place-stat-label">Powiązani użytkownicy', false)
+            ->assertSee('place-stat-label">Członkowie', false)
             ->assertSee('place-stat-value"><span class="score-num">1</span>', false)
             ->assertDontSee(route('organizations.relatedUsers', $organization), false);
     }
@@ -232,7 +232,7 @@ class PlaceWayfindingTest extends TestCase
             ->get(route('organizations.relatedUsers', $organization))
             ->assertOk()
             ->assertSee('place-slot--organization is-ancestor', false)
-            ->assertSee('Powiązani użytkownicy')
+            ->assertSee('Członkowie')
             ->assertSee('people-row', false)
             ->assertSee('Szukaj konta', false)
             ->assertSee('Admin śladu')

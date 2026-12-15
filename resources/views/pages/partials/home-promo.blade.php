@@ -2,7 +2,7 @@
 <aside class="home-promo" aria-label="Wyróżnione">
     <div class="home-promo-media" aria-hidden="true">
         <img
-            src="{{ asset('images/home/promo-kartkowka.jpg') }}"
+            src="{{ asset('images/home/promo-kartkowka-16x9.jpg') }}"
             alt=""
             class="home-promo-image"
             width="1920"

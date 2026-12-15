@@ -47,7 +47,7 @@ class OrganizationJoinRequestService
             return [
                 ...$empty,
                 'alreadyMember' => true,
-                'reason' => 'Jesteś w składzie tej organizacji.',
+                'reason' => 'Jesteś członkiem tej organizacji.',
             ];
         }
 
@@ -90,7 +90,7 @@ class OrganizationJoinRequestService
         }
 
         if ($this->organizations->isRelated($organization->id, $user->id)) {
-            throw new RuntimeException('Jesteś w składzie tej organizacji.');
+            throw new RuntimeException('Jesteś członkiem tej organizacji.');
         }
 
         if ($this->invitations->findPendingForPair($organization->id, $user->id) !== null) {
