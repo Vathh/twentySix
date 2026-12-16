@@ -73,24 +73,33 @@
                             @endphp
                             <div x-data="pointSchemeRows(@js($rows))">
                                 <h3 class="font-semibold mb-3">{{ $label }}</h3>
-                                <div class="grid grid-cols-[1fr_1fr_1fr_auto] gap-2 text-xs text-text-secondary mb-2">
+                                <div class="hidden sm:grid sm:grid-cols-[1fr_1fr_1fr_auto] gap-2 text-xs text-text-secondary mb-2">
                                     <span>Od miejsca</span>
                                     <span>Do miejsca</span>
                                     <span>Punkty</span>
                                     <span></span>
                                 </div>
                                 <template x-for="(row, index) in rows" :key="index">
-                                    <div class="grid grid-cols-[1fr_1fr_1fr_auto] gap-2 mb-2 items-center">
-                                        <input class="input-field" type="number" min="1" max="{{ $band['max_players'] }}" inputmode="numeric"
-                                               :name="'bands[{{ $min }}][{{ $format }}][' + index + '][place_from]'"
-                                               x-model="row.place_from">
-                                        <input class="input-field" type="number" min="1" max="{{ $band['max_players'] }}" inputmode="numeric"
-                                               :name="'bands[{{ $min }}][{{ $format }}][' + index + '][place_to]'"
-                                               x-model="row.place_to">
-                                        <input class="input-field" type="number" min="0" max="65535" inputmode="numeric"
-                                               :name="'bands[{{ $min }}][{{ $format }}][' + index + '][points]'"
-                                               x-model="row.points">
-                                        <button type="button" class="btn-mini-danger" @click="remove(index)">Usuń</button>
+                                    <div class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_1fr_auto] gap-2 mb-3 sm:mb-2 items-stretch sm:items-center rounded-lg border border-border/50 p-3 sm:border-0 sm:p-0 sm:rounded-none">
+                                        <label class="block sm:contents">
+                                            <span class="mb-1 block text-xs text-text-secondary sm:hidden">Od miejsca</span>
+                                            <input class="input-field w-full" type="number" min="1" max="{{ $band['max_players'] }}" inputmode="numeric"
+                                                   :name="'bands[{{ $min }}][{{ $format }}][' + index + '][place_from]'"
+                                                   x-model="row.place_from">
+                                        </label>
+                                        <label class="block sm:contents">
+                                            <span class="mb-1 block text-xs text-text-secondary sm:hidden">Do miejsca</span>
+                                            <input class="input-field w-full" type="number" min="1" max="{{ $band['max_players'] }}" inputmode="numeric"
+                                                   :name="'bands[{{ $min }}][{{ $format }}][' + index + '][place_to]'"
+                                                   x-model="row.place_to">
+                                        </label>
+                                        <label class="block sm:contents">
+                                            <span class="mb-1 block text-xs text-text-secondary sm:hidden">Punkty</span>
+                                            <input class="input-field w-full" type="number" min="0" max="65535" inputmode="numeric"
+                                                   :name="'bands[{{ $min }}][{{ $format }}][' + index + '][points]'"
+                                                   x-model="row.points">
+                                        </label>
+                                        <button type="button" class="btn-mini-danger w-full sm:w-auto" @click="remove(index)">Usuń</button>
                                     </div>
                                 </template>
                                 <button type="button" class="btn btn-secondary mt-2" @click="add()">Dodaj zakres</button>

@@ -212,7 +212,7 @@
                                         alt="QR dołączania do turnieju"
                                     >
                                 </div>
-                                <div class="flex-1 min-w-[180px]">
+                                <div class="flex-1 min-w-0 w-full sm:min-w-[180px]">
                                     <p class="text-text-secondary text-sm mb-1">Kod</p>
                                     <p class="font-mono text-2xl tracking-widest text-accent mb-3">{{ $joinCode }}</p>
                                     <p class="text-text-secondary text-xs break-all mb-4">{{ $joinUrl }}</p>
@@ -320,7 +320,7 @@
                                 type="text"
                                 x-model="query"
                                 placeholder="Min. 2 znaki..."
-                                class="input-field flex-1 min-w-[200px]"
+                                class="input-field w-full flex-1 min-w-0 sm:min-w-[12rem]"
                                 autocomplete="off"
                             >
                             <button type="submit" class="btn btn-primary" :disabled="loading">
@@ -360,7 +360,7 @@
                                    x-model="$store.tournamentStartLive.guestName"
                                    placeholder="Imię gościa..."
                                    maxlength="20"
-                                   class="input-field flex-1 min-w-[200px]"
+                                   class="input-field w-full flex-1 min-w-0 sm:min-w-[12rem]"
                                    required>
                             <button
                                 type="submit"

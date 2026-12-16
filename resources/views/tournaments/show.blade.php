@@ -104,15 +104,15 @@
                                 {{ $label }}
                             </a>
                         @endforeach
-                        <span class="tournament-screen-links">
-                            <a href="{{ route('tournaments.board', $tournament->id) }}" target="_blank" rel="noopener" class="board-open-link">
-                                Tablica na ekran
-                            </a>
-                            <a href="{{ route('tournaments.overlay-ticker', $tournament->id) }}" target="_blank" rel="noopener" class="board-open-link">
-                                Pasek na ekran
-                            </a>
-                        </span>
                     </nav>
+                    <div class="tournament-screen-links-row">
+                        <a href="{{ route('tournaments.board', $tournament->id) }}" target="_blank" rel="noopener" class="board-open-link">
+                            Tablica na ekran
+                        </a>
+                        <a href="{{ route('tournaments.overlay-ticker', $tournament->id) }}" target="_blank" rel="noopener" class="board-open-link">
+                            Pasek na ekran
+                        </a>
+                    </div>
 
                     @if($tab === 'playoff')
                         @if($tournament->showsBracketPreview())

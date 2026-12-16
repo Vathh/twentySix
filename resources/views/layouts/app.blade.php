@@ -35,6 +35,8 @@
             'password.reset',
             'verification.notice',
         ]);
+        // Atmosphere nav wszędzie poza landingiem gościa i stronami auth.
+        $navAtmosphere = ! $guestLanding && ! $authBleed;
         $fullBleedMain = $guestLanding || $authBleed || $signedInHome;
     @endphp
 </head>
@@ -42,6 +44,7 @@
     'app-shell flex flex-col min-h-screen text-text',
     'landing-page' => $guestLanding,
     'home-signed' => $signedInHome,
+    'nav-atmosphere' => $navAtmosphere,
     'auth-page' => $authBleed,
 ]) @auth x-data="friendsPanel({ url: '{{ route('friends.panel') }}' })" @endauth>
 
@@ -59,6 +62,13 @@
         </main>
 
         @auth
+            <div
+                class="friends-rail-backdrop"
+                x-show="!collapsed"
+                x-cloak
+                @click="toggle()"
+                aria-hidden="true"
+            ></div>
             <aside id="friends-panel" class="friends-rail" :class="{ 'is-collapsed': collapsed }">
                 <button
                     type="button"

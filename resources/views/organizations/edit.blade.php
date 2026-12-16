@@ -117,7 +117,7 @@
                                         <td class="py-2 pr-3 whitespace-nowrap">{{ $stage['label'] }}</td>
                                         <td class="py-2 px-2">
                                             <select
-                                                class="select-field w-full min-w-[5rem]"
+                                                class="select-field w-full min-w-0"
                                                 name="matchFormats[{{ $stage['value'] }}][startingScore]"
                                             >
                                                 @foreach($startingScoreOptions as $score)
@@ -130,7 +130,7 @@
                                         </td>
                                         <td class="py-2 px-2">
                                             <select
-                                                class="select-field w-full min-w-[4rem]"
+                                                class="select-field w-full min-w-0"
                                                 name="matchFormats[{{ $stage['value'] }}][legsToWinSet]"
                                             >
                                                 @for($n = 1; $n <= 15; $n++)
@@ -143,7 +143,7 @@
                                         </td>
                                         <td class="py-2 pl-2">
                                             <select
-                                                class="select-field w-full min-w-[4rem]"
+                                                class="select-field w-full min-w-0"
                                                 name="matchFormats[{{ $stage['value'] }}][setsToWinMatch]"
                                             >
                                                 @for($n = 1; $n <= 5; $n++)

@@ -21,7 +21,7 @@ use Illuminate\Support\Collection;
 
 class FeedService
 {
-    public const PAGE_SIZE = 20;
+    public const PAGE_SIZE = 10;
 
     public function __construct(
         private ActivityRepository $activities,

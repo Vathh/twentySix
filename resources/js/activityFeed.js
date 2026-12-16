@@ -1,4 +1,4 @@
-/** Dociąganie starszych wpisów tablicy, gdy sentinel wejdzie w widok. */
+/** Dociąganie starszych wpisów tablicy (sentinel lub przycisk). */
 
 export function observeFeedEnd(node, onReach) {
 	if (!node || typeof IntersectionObserver === 'undefined') {
@@ -9,7 +9,7 @@ export function observeFeedEnd(node, onReach) {
 		if (entries.some((entry) => entry.isIntersecting)) {
 			onReach();
 		}
-	}, { rootMargin: '320px' });
+	}, { rootMargin: '240px' });
 	observer.observe(node);
 }
 
@@ -20,8 +20,12 @@ export function registerHomeFeed(Alpine) {
 		loading: false,
 		error: '',
 		paused: false,
+		mode: config.mode === 'button' ? 'button' : 'scroll',
 
 		init() {
+			if (this.mode !== 'scroll') {
+				return;
+			}
 			this.$nextTick(() => {
 				observeFeedEnd(this.$root.querySelector('[data-feed-end]'), () => this.loadOlder());
 			});
@@ -47,6 +51,13 @@ export function registerHomeFeed(Alpine) {
 			this.loadOlder();
 		},
 
+		sentinelStillInView() {
+			const end = this.$root.querySelector('[data-feed-end]');
+			if (!end) return false;
+			const rect = end.getBoundingClientRect();
+			return rect.top < window.innerHeight + 240;
+		},
+
 		async loadOlder() {
 			if (this.loading || this.paused || !this.nextCursor) return;
 			this.loading = true;
@@ -69,6 +80,13 @@ export function registerHomeFeed(Alpine) {
 				this.paused = true;
 			} finally {
 				this.loading = false;
+				if (this.mode === 'scroll') {
+					this.$nextTick(() => {
+						if (this.nextCursor && !this.paused && this.sentinelStillInView()) {
+							this.loadOlder();
+						}
+					});
+				}
 			}
 		},
 	}));

@@ -90,6 +90,39 @@ class HomeChromeTest extends TestCase
         $this->assertStringNotContainsString('home-auth--stack', $html);
         $this->assertStringNotContainsString('home-auth--split', $html);
         $this->assertStringNotContainsString('Z bańki', $html);
+        $this->assertStringNotContainsString('site-header-atmosphere', $html);
+        $this->assertStringNotContainsString('nav-atmosphere', $html);
+    }
+
+    public function test_guest_catalog_uses_atmosphere_nav(): void
+    {
+        $html = $this->get(route('tournaments.index'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('nav-atmosphere', $html);
+        $this->assertStringContainsString('site-header-atmosphere', $html);
+        $this->assertStringContainsString('atmosphere-band.jpg', $html);
+    }
+
+    public function test_signed_in_catalog_uses_atmosphere_nav(): void
+    {
+        $user = User::factory()->create();
+        app(PlayerService::class)->create('Ewa', $user->id);
+
+        $html = $this->actingAs($user)->get(route('tournaments.index'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('nav-atmosphere', $html);
+        $this->assertStringContainsString('site-header-atmosphere', $html);
+        $this->assertStringContainsString('atmosphere-band.jpg', $html);
+        $this->assertStringNotContainsString('home-signed', $html);
+    }
+
+    public function test_guest_auth_keeps_bleed_nav_without_atmosphere(): void
+    {
+        $html = $this->get(route('pages.loginPanel'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('auth-page', $html);
+        $this->assertStringNotContainsString('site-header-atmosphere', $html);
+        $this->assertStringNotContainsString('nav-atmosphere', $html);
     }
 
     public function test_apk_download_lives_in_footer_not_hub(): void

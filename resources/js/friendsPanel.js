@@ -12,9 +12,16 @@ export function registerFriendsPanel(Alpine) {
 			const narrow = window.matchMedia('(max-width: 767px)').matches;
 			this.collapsed = stored === '1' || (stored === null && narrow);
 			this.sync();
+			this._onViewport = () => this.sync();
+			window.matchMedia('(max-width: 767px)').addEventListener('change', this._onViewport);
 			if (!this.collapsed) {
 				this.load();
 			}
+		},
+
+		destroy() {
+			window.matchMedia('(max-width: 767px)').removeEventListener('change', this._onViewport);
+			document.documentElement.classList.remove('friends-rail-drawer-open');
 		},
 
 		toggle() {
@@ -27,7 +34,12 @@ export function registerFriendsPanel(Alpine) {
 		},
 
 		sync() {
+			const narrow = window.matchMedia('(max-width: 767px)').matches;
 			document.documentElement.classList.toggle('friends-rail-collapsed', this.collapsed);
+			document.documentElement.classList.toggle(
+				'friends-rail-drawer-open',
+				!this.collapsed && narrow,
+			);
 		},
 
 		async load() {

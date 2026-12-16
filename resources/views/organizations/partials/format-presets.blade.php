@@ -23,21 +23,21 @@
                     <tr class="border-b border-border/60 last:border-0">
                         <td class="py-2 pr-3 whitespace-nowrap">{{ $stage['label'] }}</td>
                         <td class="py-2 px-2">
-                            <select class="select-field w-full min-w-[5rem]" name="{{ $field }}[{{ $stage['value'] }}][startingScore]">
+                            <select class="select-field w-full min-w-0" name="{{ $field }}[{{ $stage['value'] }}][startingScore]">
                                 @foreach($startingScoreOptions as $score)
                                     <option value="{{ $score }}" @selected((int) ($format['startingScore'] ?? 501) === (int) $score)>{{ $score }}</option>
                                 @endforeach
                             </select>
                         </td>
                         <td class="py-2 px-2">
-                            <select class="select-field w-full min-w-[4rem]" name="{{ $field }}[{{ $stage['value'] }}][legsToWinSet]">
+                            <select class="select-field w-full min-w-0" name="{{ $field }}[{{ $stage['value'] }}][legsToWinSet]">
                                 @for($n = 1; $n <= 15; $n++)
                                     <option value="{{ $n }}" @selected((int) ($format['legsToWinSet'] ?? 2) === $n)>{{ $n }}</option>
                                 @endfor
                             </select>
                         </td>
                         <td class="py-2 pl-2">
-                            <select class="select-field w-full min-w-[4rem]" name="{{ $field }}[{{ $stage['value'] }}][setsToWinMatch]">
+                            <select class="select-field w-full min-w-0" name="{{ $field }}[{{ $stage['value'] }}][setsToWinMatch]">
                                 @for($n = 1; $n <= 5; $n++)
                                     <option value="{{ $n }}" @selected((int) ($format['setsToWinMatch'] ?? 1) === $n)>{{ $n }}</option>
                                 @endfor

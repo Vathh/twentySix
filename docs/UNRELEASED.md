@@ -7,6 +7,10 @@ Format jednej linii: `- [web|mobile|api|process] krótki opis po polsku (co zauw
 
 ## Do następnego update’u
 
+- [web] Nav atmosphere (tarcza): na home i katalogu gościa oraz na stronach zalogowanego; miękka maska / dalsza perspektywa
+- [web] Responsywność telefon: overlay menu + friends drawer, historia jako karty, taby turnieju scroll, wygodniejsze formularze admina
+- [web] Home na telefonie: kolejność wyzwanie → cześć → nadchodzące → Z bańki → gdzie gram → historia; „Załaduj starsze” zamiast infinite scroll
+- [web/api] Tablica „Z bańki”: partie po 10 wpisów (cursor)
 - [web] Landing + home: podmiana placeholderów na realne zdjęcia (hero, apka, turnieje, atmosphere nav, promo Kartkówka 16:9)
 - [web/mobile] Organizacja: w UI „Członkowie” zamiast „skład / powiązani użytkownicy”
 - [web] Landing gościa: hero Match Night, sekcje turnieje/apka, live highlights

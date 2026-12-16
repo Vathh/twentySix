@@ -333,7 +333,7 @@
                                             <tr class="border-b border-border/60 last:border-0">
                                                 <td class="py-2 pr-3 whitespace-nowrap" x-text="stage.label"></td>
                                                 <td class="py-2 px-2">
-                                                    <select class="select-field w-full min-w-[5rem]"
+                                                    <select class="select-field w-full min-w-0"
                                                             x-bind:name="'matchFormats[' + stage.value + '][startingScore]'"
                                                             x-model.number="matchFormats[stage.value].startingScore">
                                                         {{-- Opcje muszą być w DOM zanim zadziała x-model, inaczej select wraca do 101. --}}
@@ -343,7 +343,7 @@
                                                     </select>
                                                 </td>
                                                 <td class="py-2 px-2">
-                                                    <select class="select-field w-full min-w-[4rem]"
+                                                    <select class="select-field w-full min-w-0"
                                                             x-bind:name="'matchFormats[' + stage.value + '][legsToWinSet]'"
                                                             x-model.number="matchFormats[stage.value].legsToWinSet">
                                                         @for ($n = 1; $n <= 15; $n++)
@@ -352,7 +352,7 @@
                                                     </select>
                                                 </td>
                                                 <td class="py-2 pl-2">
-                                                    <select class="select-field w-full min-w-[4rem]"
+                                                    <select class="select-field w-full min-w-0"
                                                             x-bind:name="'matchFormats[' + stage.value + '][setsToWinMatch]'"
                                                             x-model.number="matchFormats[stage.value].setsToWinMatch">
                                                         @for ($n = 1; $n <= 5; $n++)
@@ -481,7 +481,7 @@
                                             <tr class="border-b border-border/60 last:border-0">
                                                 <td class="py-2 pr-3 whitespace-nowrap" x-text="stage.label"></td>
                                                 <td class="py-2 px-2">
-                                                    <select class="select-field w-full min-w-[5rem]"
+                                                    <select class="select-field w-full min-w-0"
                                                             x-bind:name="'consolationMatchFormats[' + stage.value + '][startingScore]'"
                                                             x-model.number="consolationMatchFormats[stage.value].startingScore">
                                                         @foreach ($startingScoreOptions as $score)
@@ -490,7 +490,7 @@
                                                     </select>
                                                 </td>
                                                 <td class="py-2 px-2">
-                                                    <select class="select-field w-full min-w-[4rem]"
+                                                    <select class="select-field w-full min-w-0"
                                                             x-bind:name="'consolationMatchFormats[' + stage.value + '][legsToWinSet]'"
                                                             x-model.number="consolationMatchFormats[stage.value].legsToWinSet">
                                                         @for ($n = 1; $n <= 15; $n++)
@@ -499,7 +499,7 @@
                                                     </select>
                                                 </td>
                                                 <td class="py-2 pl-2">
-                                                    <select class="select-field w-full min-w-[4rem]"
+                                                    <select class="select-field w-full min-w-0"
                                                             x-bind:name="'consolationMatchFormats[' + stage.value + '][setsToWinMatch]'"
                                                             x-model.number="consolationMatchFormats[stage.value].setsToWinMatch">
                                                         @for ($n = 1; $n <= 5; $n++)

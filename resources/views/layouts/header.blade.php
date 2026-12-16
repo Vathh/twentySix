@@ -8,10 +8,14 @@
     $rozgrywkiActive = request()->routeIs('organizations.*', 'seasons.*', 'tournaments.*', 'leagues.*', 'league-seasons.*', 'league-games.*')
         && ! $kontoActive;
     $navInvitationCount = (int) ($navInvitationCount ?? 0);
-    $signedInHome = request()->routeIs('pages.home') && Auth::check();
+    $navAtmosphere = (bool) ($navAtmosphere ?? false);
 @endphp
-<header class="site-header" x-data="{ navOpen: false }">
-    @if($signedInHome)
+<header
+    class="site-header"
+    x-data="{ navOpen: false }"
+    x-effect="document.documentElement.classList.toggle('nav-menu-open', navOpen)"
+>
+    @if($navAtmosphere)
         <div class="site-header-atmosphere" aria-hidden="true">
             <img
                 src="{{ asset('images/home/atmosphere-band.jpg') }}"
@@ -24,7 +28,7 @@
         </div>
     @endif
     <div class="site-header-inner container mx-auto flex flex-col gap-3 px-4 md:flex-row md:flex-wrap md:items-center md:justify-between">
-        <div class="flex w-full min-w-0 flex-nowrap items-center gap-2 md:w-auto">
+        <div class="site-header-bar flex w-full min-w-0 flex-nowrap items-center gap-2 md:w-auto">
             <a href="{{ route('pages.home') }}" class="flex shrink-0 items-center no-underline hover:opacity-95 transition" @auth title="Strona główna" @endauth>
                 <img
                     class="brand-logo"
@@ -62,7 +66,7 @@
 
         <nav id="site-nav"
              class="site-nav w-full md:w-auto md:flex md:flex-wrap md:items-center md:gap-0.5"
-             :class="navOpen ? 'flex flex-col gap-1 border-t border-border/60 pt-3 mt-1' : 'hidden'">
+             :class="navOpen ? 'site-nav--open' : 'site-nav--closed'">
             @guest
                 <a href="{{ route('tournaments.index') }}" class="nav-btn {{ request()->routeIs('tournaments.*') ? 'active' : '' }}" @click="navOpen = false">Turnieje</a>
                 <a href="{{ route('organizations.index') }}" class="nav-btn {{ request()->routeIs('organizations.*') ? 'active' : '' }}" @click="navOpen = false">Organizacje</a>
@@ -186,4 +190,11 @@
             @endauth
         </nav>
     </div>
+    <div
+        class="site-nav-backdrop"
+        x-show="navOpen"
+        x-cloak
+        @click="navOpen = false"
+        aria-hidden="true"
+    ></div>
 </header>

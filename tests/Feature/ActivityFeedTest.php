@@ -57,7 +57,7 @@ class ActivityFeedTest extends TestCase
             ->assertSee(route('tournaments.show', $tournament), false)
             ->assertSee(route('organizations.show', $organization), false)
             ->assertSee(route('players.show', $playerId), false)
-            ->assertSee('data-feed-end', false)
+            ->assertDontSee('data-feed-end', false)
             ->assertDontSee('>Starsze<', false);
 
         $this->actingAs($viewer)
@@ -314,6 +314,42 @@ class ActivityFeedTest extends TestCase
         ]);
 
         return [$viewer, $andrzej, $organizationModel, $tournament];
+    }
+
+    public function test_home_feed_pages_in_batches_of_ten(): void
+    {
+        $viewer = User::factory()->create();
+        app(PlayerService::class)->create('Widz', $viewer->id);
+        $friendships = app(FriendshipRepository::class);
+        $recorder = app(ActivityRecorder::class);
+
+        for ($i = 1; $i <= 11; $i++) {
+            $friend = User::factory()->create();
+            app(PlayerService::class)->create('Gracz'.$i, $friend->id);
+            $friendships->addFriendship($viewer->id, $friend->id);
+            $playerId = (int) Player::query()->where('user_id', $friend->id)->value('id');
+            $recorder->playerFirst180($playerId, now()->subMinutes($i));
+        }
+
+        $page1 = $this->actingAs($viewer, 'sanctum')
+            ->getJson('/api/feed')
+            ->assertOk()
+            ->assertJsonCount(10, 'items');
+
+        $cursor = $page1->json('nextCursor');
+        $this->assertIsString($cursor);
+        $this->assertNotSame('', $cursor);
+
+        $this->actingAs($viewer, 'sanctum')
+            ->getJson('/api/feed?cursor='.urlencode($cursor))
+            ->assertOk()
+            ->assertJsonCount(1, 'items')
+            ->assertJsonPath('nextCursor', null);
+
+        $html = $this->actingAs($viewer)->get('/')->assertOk()->getContent();
+        $this->assertStringContainsString('data-feed-load-more', $html);
+        $this->assertStringContainsString('Załaduj starsze', $html);
+        $this->assertSame(10, substr_count($html, 'zaliczył swoje pierwsze 180!'));
     }
 
     public function test_creating_a_tournament_posts_one_announcement_for_followers(): void
