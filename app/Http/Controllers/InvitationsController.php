@@ -116,10 +116,15 @@ class InvitationsController extends Controller
 
     public function joinQuickGame(int $lobby): RedirectResponse
     {
-        return $this->attempt(
-            fn () => $this->quickGameLobbyService->joinById($lobby, $this->user()->id),
-            'Dołączono do lobby. Rozgrywkę kontynuujesz w aplikacji.',
-        );
+        try {
+            $this->quickGameLobbyService->joinById($lobby, $this->user()->id);
+        } catch (\RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return redirect()
+            ->route('play.quick.lobby', ['lobbyId' => $lobby])
+            ->with('success', 'Dołączono do lobby.');
     }
 
     public function rejectQuickGame(int $invitation): RedirectResponse
@@ -132,10 +137,15 @@ class InvitationsController extends Controller
 
     public function acceptLeagueGame(int $leagueGame): RedirectResponse
     {
-        return $this->attempt(
-            fn () => $this->leagueGamePlayService->accept($this->user(), $leagueGame),
-            'Zaakceptowano mecz ligowy. Rozgrywkę kontynuujesz w aplikacji.',
-        );
+        try {
+            $this->leagueGamePlayService->accept($this->user(), $leagueGame);
+        } catch (\RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return redirect()
+            ->route('play.league.lobby', $leagueGame)
+            ->with('success', 'Zaakceptowano mecz ligowy.');
     }
 
     public function rejectLeagueGame(int $leagueGame): RedirectResponse

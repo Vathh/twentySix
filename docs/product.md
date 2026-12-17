@@ -44,7 +44,7 @@ W n01 gracze turniejowi są tymczasowymi nazwami bez przypisanych osiągnięć i
 - Akceptacja zaproszeń (znajomi, turniej, skład organizacji i puli ligi, lobby quick game, mecz ligowy) na **mobile** i na **webie** (Konto → Zaproszenia). Wypisanie się ze składu organizacji — w „Gdzie gram”.
 - Własne statystyki i historia: turnieje, liga, quick oraz trening slotu JA (trening tylko na własnym profilu). **Trener osobisty** — w kodzie na później, **nie** w aplikacji.
 - **Tablica** bańki (obserwowani gracze i organizacje; znajomi i skład organizacji obserwują się sami): na webie strona główna zalogowanego. W aplikacji jest pierwszym ekranem po zalogowaniu na konto; dolny pasek nie ma na nią osobnego przycisku, wraca się logo w lewym górnym rogu. Profil gracza ma zakładkę **Tablica** obok **Podsumowania** — domyślnie publiczną, właściciel może ją zawęzić. Katalog i reguły: [`design_activity_feed.md`](design_activity_feed.md).
-- **Mobile:** lobby quick game online, akceptacja zaproszeń (turniej, lobby, znajomi), tablet turniejowy, **mecz treningowy** (lokalny; zalogowany ze slotem JA zapisuje sesję na konto). Ten sam ekran zaproszeń jest też na **webie** (Konto → Zaproszenia); samą rozgrywkę quick game i meczu ligowego gracz kontynuuje w aplikacji.
+- **Mobile:** lobby quick game online, akceptacja zaproszeń (turniej, lobby, znajomi), tablet turniejowy, **mecz treningowy** (lokalny; zalogowany ze slotem JA zapisuje sesję na konto). Ten sam ekran zaproszeń jest też na **webie** (Konto → Zaproszenia). **Web Centrum gry (`/graj`):** szybka gra FFA, wolna gra, mecze ligowe, trening strukturalny i link do sędziowania — te same tryby co hub Graj w aplikacji.
 - Docelowo: komunikator na webie, odznaczenia, link live quick game.
 
 ### Premium (docelowo)
@@ -99,7 +99,7 @@ Quick game: FFA (każdy gra sam), max **8** graczy, format konfigurowalny (domy�
 | ------------------------- | ------------- | ---------------- | ---------------- |
 | Quick game online (lobby) | tak           | tak              | tak (sync meczu) |
 | Turniej (kod tabletu)     | tak           | tak              | tak              |
-| **Trening (mobile)**      | **nie**       | **nie**          | **nie**          |
+| **Trening / wolna gra** (mobile + web `/graj`) | **nie** (wizyty lokalne) | **nie** | **nie** |
 
 ## Status meczu turniejowego
 
@@ -342,7 +342,7 @@ Działają poprawnie w MVP w meczu turniejowym (180, 170+, QF, HF itd.).
 
 - **Jeden ekran** z zakładkami: **Gra** | **Znajomi**. Na webie: Konto → Zaproszenia.
 - **Gra:** zaproszenia do turnieju, organizacji, puli ligi, quick game i meczu ligowego.
-- Dołączenie do lobby quick game i akceptacja meczu ligowego na webie wykonują tę samą operację co w aplikacji; rozgrywkę gracz kontynuuje na telefonie.
+- Dołączenie do lobby quick game i akceptacja meczu ligowego na webie wykonują tę samą operację co w aplikacji; po akceptacji web otwiera **Centrum gry** (`/graj/...`) — można też grać dalej w aplikacji.
 - Pull-to-refresh na liście. **Push** przy nowym zaproszeniu (znajomi / turniej / organizacja / liga / lobby / mecz ligowy) — ✅.
 
 ## Organizacja i punktacja (MVP)
@@ -377,7 +377,7 @@ Organizacja
   - albo **pula meczów z jednym deadline’em**.
 - Mecze: pełny round-robin, 1 albo 2 spotkania każdy z każdym (rewanż bez przewagi gospodarza).
 - Długość meczu **na sezon** (wszystkie szczeble): **First to N** (bez remisów) albo **Best of** parzyste (z remisami). 501 itd. nadal **per szczebel**. Tiebreaki i baraże zawsze First to (musi być zwycięzca).
-- Start meczu z **mobile**: Graj → Mecze ligowe → **Rozpocznij** tylko w aktualnym oknie kolejki. Lobby 1v1 z auto-zaproszeniem przeciwnika (zakładka **Gra**), akceptacja, potem scoring H2H na **jednym telefonie**. Gość bez konta: wynik wpisuje admin na webie.
+- Start meczu z **mobile** lub **web Centrum gry** (`/graj/liga`): Graj → Mecze ligowe → **Rozpocznij** tylko w aktualnym oknie kolejki. Lobby 1v1 z auto-zaproszeniem przeciwnika (zakładka **Gra**), akceptacja, potem scoring H2H na **jednym urządzeniu**. Gość bez konta: wynik wpisuje admin na webie.
 - Admin web: WO, korekta, rezygnacja; przy otwartym lobby / meczu w trakcie nie nadpisuje wyniku z formularza.
 
 ### Cykl życia
@@ -419,7 +419,7 @@ WO obustronny przy **pojedynczym** meczu: obaj porażka, 0:0. WO jednostronny: w
 **Wymaga:** konto zalogowane, internet, lobby ze znajomymi.
 
 - Lobby zakłada zalogowany użytkownik (host).
-- **Dołączenie wyłącznie przez zaproszenie** — host zaprasza znajomego z listy znajomych; zaproszony **akceptuje** na mobile albo na stronie Zaproszenia i wtedy dołącza do lobby (`POST …/lobby/{id}/join`). Rozgrywkę kontynuuje w aplikacji.
+- **Dołączenie wyłącznie przez zaproszenie** — host zaprasza znajomego z listy znajomych; zaproszony **akceptuje** na mobile albo na stronie Zaproszenia i wtedy dołącza do lobby (`POST …/lobby/{id}/join`). Na webie po akceptacji redirect do Centrum gry (`/graj/szybka-gra`).
 - **Brak kodów lobby** w quick game — kody 6-znakowe dotyczą **tylko turniejów** (logowanie tabletu / sędziowanie). Quick game nie generuje ani nie udostępnia kodu do dołączenia.
 - Tylko **znajomi**; max **8** zawodników.
 - **FFA** — każdy gra sam (1v1, 1v1v1v1…; nie drużyny 2v2).
@@ -436,24 +436,24 @@ WO obustronny przy **pojedynczym** meczu: obaj porażka, 0:0. WO jednostronny: w
 - **Minimum 2** zaakceptowanych zawodników do startu.
 - Wyniki w statystykach gracza (zapis w bazie po zakończeniu meczu FFA).
 
-### Mecz treningowy (mobile, MVP)
+### Mecz treningowy / wolna gra (mobile + web, MVP)
 
-**Wymaga:** tylko aplikacja mobilna — **bez konta**, **bez internetu**, **bez zapisu** w bazie po meczu.
+**Wymaga:** aplikacja mobilna **lub** Centrum gry w przeglądarce (`/graj/wolna-gra`) — **bez konta**, **bez internetu**, **bez zapisu** wizyt w bazie po meczu.
 
 Przeznaczenie: grupa znajomych przy tarczy (np. w klubie bez Wi‑Fi) albo szybka gra „na miejscu”, gdy nie chcemy zapisywać wyniku w statystykach — **nawet jeśli internet jest dostępny**.
 
-| Aspekt | Trening | Quick game online |
+| Aspekt | Trening / wolna gra | Quick game online |
 | ------ | ------- | ----------------- |
-| Wejście w app | **Trening** (ekran konfiguracji) | **Quick game** → lobby |
+| Wejście | Mobile: Trening · Web: `/graj` → Wolna gra | Mobile / web `/graj/szybka-gra` → lobby |
 | Konto | nie wymagane | wymagane |
 | Internet | nie wymagany | wymagany (sync) |
 | Zapis wyniku | **nie** — dane znikają po zamknięciu meczu | tak (`quick_games`, statystyki) |
 | Gracze | **1–8**, **imiona wpisane lokalnie** (bez kont); **solo dozwolone** we wszystkich trybach | 2–8, tylko **znajomi** z kont |
 | Format | Konfigurowalny (host); domyślnie 501 / 1 set / 2 legi | j.w. |
-| Tryb urządzeń | **`one_device`** — jeden telefon wpisuje wszystkich | `one_device` lub `each_own` + sync |
+| Tryb urządzeń | **`one_device`** — jedno urządzenie wpisuje wszystkich | `one_device` lub `each_own` + sync |
 | Reguły FFA | ta sama rotacja openera i kolejność tur co online | j.w. |
 
-**Implementacja:** scoring wyłącznie w aplikacji (`GameScoringScreen`, lokalne reducery). Backend **nie uczestniczy** w treningu. Wyniki quick game online zapisuje `QuickGameFfaScoringService` → `quick_games`; achievementy opcjonalnie przez `POST /api/quick-game/update`.
+**Implementacja:** scoring lokalny — mobile (`GameScoringScreen`) lub web Alpine (`resources/js/play/`). Backend **nie uczestniczy** w wolnej grze. Wyniki quick game online zapisuje `QuickGameFfaScoringService` → `quick_games`; achievementy opcjonalnie przez `POST /api/quick-game/update`.
 
 **Poza MVP treningu:** sync wielu telefonów bez konta, zapis opcjonalny.
 

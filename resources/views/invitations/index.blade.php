@@ -14,19 +14,19 @@
             <a href="{{ route('invitations.index') }}"
                role="tab"
                aria-selected="{{ $tab === 'gra' ? 'true' : 'false' }}"
-               class="inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold transition {{ $tab === 'gra' ? 'bg-accent text-on-accent' : 'text-text-secondary hover:text-text' }}">
+               class="inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold transition {{ $tab === 'gra' ? 'bg-bg-elevated text-accent border border-accent' : 'text-text-secondary hover:text-text' }}">
                 Gra
                 @if($graCount > 0)
-                    <span class="text-xs font-bold {{ $tab === 'gra' ? 'text-on-accent' : 'text-accent' }}">{{ $graCount }}</span>
+                    <span class="text-xs font-bold text-accent">{{ $graCount }}</span>
                 @endif
             </a>
             <a href="{{ route('invitations.index', ['tab' => 'friends']) }}"
                role="tab"
                aria-selected="{{ $tab === 'friends' ? 'true' : 'false' }}"
-               class="inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold transition {{ $tab === 'friends' ? 'bg-accent text-on-accent' : 'text-text-secondary hover:text-text' }}">
+               class="inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold transition {{ $tab === 'friends' ? 'bg-bg-elevated text-accent border border-accent' : 'text-text-secondary hover:text-text' }}">
                 Znajomi
                 @if($friendCount > 0)
-                    <span class="text-xs font-bold {{ $tab === 'friends' ? 'text-on-accent' : 'text-accent' }}">{{ $friendCount }}</span>
+                    <span class="text-xs font-bold text-accent">{{ $friendCount }}</span>
                 @endif
             </a>
         </div>

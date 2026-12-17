@@ -106,6 +106,7 @@ Szczegóły wymagań: [`docs/product.md`](docs/product.md). Otwarte tematy: [`do
 | Single / double elimination | ✅ | `DoubleEliminationBracketFactory`, `DoubleEliminationPlacement`; wybór przy starcie |
 | Drabinka pocieszenia | ✅ | Opcja przy `groups_playoff`; osobna drabinka SE |
 | Sędziowanie w przeglądarce | ✅ | `routes/web.php` prefix `referee` — ten sam kod tabletu |
+| Centrum gry web (`/graj`) | ✅ | Hub + wolna gra + quick FFA + liga + trening; Alpine → te same `/api/*` co mobile |
 | Kariera gracza | ✅ | Web `players/partials/career-dashboard` i mobile `ProfileCareerDashboard` — okna, źródła, średnia X01, duble, wykresy. Zestawy metryk pozostałych trybów na profilu: [`docs/NEXT_STEPS.md`](docs/NEXT_STEPS.md) |
 | Trening slotu JA | ✅ | Zapis na konto zalogowanego; lokalne imię zostaje lokalne |
 | Cricket, Bob's 27, ATC, Catch 40, Cricket 60 | ✅ | Trening + quick FFA. Brak w turnieju |

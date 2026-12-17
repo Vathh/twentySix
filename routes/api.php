@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\FriendshipController;
 use App\Http\Controllers\Api\GameController;
 use App\Http\Controllers\Api\GameDetailController;
+use App\Http\Controllers\Api\HomeBriefController;
 use App\Http\Controllers\Api\GameScoring\GroupGameScoringController;
 use App\Http\Controllers\Api\GameScoring\LeagueGameScoringController;
 use App\Http\Controllers\Api\GameScoring\PlayoffGameScoringController;
@@ -73,6 +74,7 @@ Route::middleware(['auth:sanctum', 'not.banned'])->group(function () {
     Route::delete('/push-tokens', [PushTokenController::class, 'destroy']);
 
     Route::get('/me/competitions', [MyCompetitionsController::class, 'index']);
+    Route::get('/home/brief', [HomeBriefController::class, 'show']);
 
     Route::get('/blocks', [FeedModerationController::class, 'blocked']);
     Route::post('/blocks', [FeedModerationController::class, 'block']);

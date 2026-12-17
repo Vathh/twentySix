@@ -35,7 +35,7 @@
                 </label>
             </div>
             <button type="submit"
-                    class="px-4 py-2 rounded bg-accent text-on-accent font-semibold text-sm hover:bg-accent-hover transition">
+                    class="btn btn-primary !py-2 !px-4 text-sm">
                 Zapisz wynik
             </button>
         </form>

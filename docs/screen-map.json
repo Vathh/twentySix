@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-10",
+  "updated": "2026-12-17",
   "notes": "Źródło prawdy mapy ekranów. Nowy widok = nowy wpis w tym samym PR. Web: /dev/screen-map (local). Mobile: Konto → Dev · Mapa ekranów (__DEV__). Kopię jump dla mobile trzymaj w sync: twentysix-mobile/helpers/dev/screenMapData.js",
   "surfaces": [
     {
@@ -124,6 +124,143 @@
       "entry": "Konto → Zaproszenia",
       "role": "user",
       "jumpable": true
+    },
+    {
+      "id": "WEB-PLAY-HUB",
+      "title": "Centrum gry — hub",
+      "platform": "web",
+      "group": "Graj",
+      "route": "/graj",
+      "route_name": "play.hub",
+      "entry": "Nav → Graj",
+      "role": "any",
+      "jumpable": true
+    },
+    {
+      "id": "WEB-PLAY-WOLNA-SETUP",
+      "title": "Wolna gra — setup",
+      "platform": "web",
+      "group": "Graj",
+      "route": "/graj/wolna-gra",
+      "route_name": "play.training.setup",
+      "entry": "Graj → Wolna gra / Trening",
+      "role": "any",
+      "jumpable": true
+    },
+    {
+      "id": "WEB-PLAY-WOLNA-SCORE",
+      "title": "Wolna gra — scoring",
+      "platform": "web",
+      "group": "Graj",
+      "route": "/graj/wolna-gra/gra",
+      "route_name": "play.training.score",
+      "entry": "Setup → Start",
+      "role": "any",
+      "jumpable": false
+    },
+    {
+      "id": "WEB-PLAY-QUICK-LOBBY",
+      "title": "Szybka gra — lobby",
+      "platform": "web",
+      "group": "Graj",
+      "route": "/graj/szybka-gra",
+      "route_name": "play.quick.lobby",
+      "entry": "Graj → Szybka gra",
+      "role": "user",
+      "jumpable": true
+    },
+    {
+      "id": "WEB-PLAY-QUICK-SCORE",
+      "title": "Szybka gra — scoring FFA",
+      "platform": "web",
+      "group": "Graj",
+      "route": "/graj/szybka-gra/gra",
+      "route_name": "play.quick.score",
+      "entry": "Lobby → Start",
+      "role": "user",
+      "jumpable": false
+    },
+    {
+      "id": "WEB-PLAY-LEAGUE",
+      "title": "Mecze ligowe",
+      "platform": "web",
+      "group": "Graj",
+      "route": "/graj/liga",
+      "route_name": "play.league.index",
+      "entry": "Graj → Mecze ligowe",
+      "role": "user",
+      "jumpable": true
+    },
+    {
+      "id": "WEB-PLAY-LEAGUE-LOBBY",
+      "title": "Mecz ligowy — lobby",
+      "platform": "web",
+      "group": "Graj",
+      "route": "/graj/liga/{leagueGame}",
+      "route_name": "play.league.lobby",
+      "entry": "Mecze ligowe → Rozpocznij / Zaproszenia → mecz",
+      "role": "user",
+      "jumpable": false,
+      "params_required": true
+    },
+    {
+      "id": "WEB-PLAY-LEAGUE-SCORE",
+      "title": "Mecz ligowy — scoring",
+      "platform": "web",
+      "group": "Graj",
+      "route": "/graj/liga/{leagueGame}/gra",
+      "route_name": "play.league.score",
+      "entry": "Lobby ligowe → Start",
+      "role": "user",
+      "jumpable": false,
+      "params_required": true
+    },
+    {
+      "id": "WEB-PLAY-TRAINING",
+      "title": "Trening strukturalny",
+      "platform": "web",
+      "group": "Graj",
+      "route": "/graj/trening",
+      "route_name": "play.training.home",
+      "entry": "Graj → Trening",
+      "role": "user",
+      "jumpable": true
+    },
+    {
+      "id": "WEB-PLAY-TRAINING-CATALOG",
+      "title": "Trening — katalog",
+      "platform": "web",
+      "group": "Graj",
+      "route": "/graj/trening/katalog/{kind}",
+      "route_name": "play.training.catalog",
+      "entry": "Trening → Ćwiczenia / Plany / Wyzwania / Eventy",
+      "role": "user",
+      "jumpable": false,
+      "params_required": true
+    },
+    {
+      "id": "WEB-PLAY-TRAINING-EXERCISE",
+      "title": "Ćwiczenie treningowe",
+      "platform": "web",
+      "group": "Graj",
+      "route": "/graj/trening/cwiczenie/{exercise}",
+      "route_name": "play.training.exercise",
+      "entry": "Trening → Ćwiczenia → pozycja",
+      "role": "user",
+      "jumpable": false,
+      "params_required": true
+    },
+    {
+      "id": "WEB-PLAY-TRAINING-CHALLENGE",
+      "title": "Wyzwanie treningowe",
+      "platform": "web",
+      "group": "Graj",
+      "route": "/graj/trening/wyzwanie/{challenge}",
+      "route_name": "play.training.challenge",
+      "entry": "Trening → Wyzwania → pozycja",
+      "role": "user",
+      "jumpable": false,
+      "params_required": true
     },
     {
       "id": "WEB-SETTINGS",

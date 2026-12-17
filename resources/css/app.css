@@ -27,17 +27,18 @@
     }
 
     .btn-primary {
-        @apply bg-accent text-on-accent hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40;
+        @apply bg-bg-elevated text-accent border border-accent hover:bg-bg-elevated-hover hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40;
         box-shadow: 0 0 0 0 transparent;
         transition:
             background-color 150ms,
-            box-shadow 200ms,
+            border-color 150ms,
+            color 150ms,
             transform 150ms;
     }
 
     .btn-primary:hover {
-        box-shadow: 0 8px 24px
-            color-mix(in srgb, var(--color-accent) 28%, transparent);
+        border-color: var(--color-accent-hover);
+        color: var(--color-accent-hover);
     }
 
     .btn-primary:active {
@@ -57,7 +58,7 @@
     }
 
     .btn-mini {
-        @apply inline-flex items-center gap-1.5 text-sm font-semibold px-3 py-2 sm:py-1.5 rounded-md transition-colors duration-150 bg-accent text-on-accent hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40;
+        @apply inline-flex items-center gap-1.5 text-sm font-semibold px-3 py-2 sm:py-1.5 rounded-md transition-colors duration-150 bg-bg-elevated text-accent border border-accent hover:bg-bg-elevated-hover hover:border-accent-hover hover:text-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40;
         min-height: 2.5rem;
     }
 
@@ -136,7 +137,7 @@
     .btn-fab {
         @apply inline-flex items-center justify-center font-bold py-3 px-5 sm:py-4 sm:px-8 rounded-xl shadow-lg
             fixed bottom-4 right-4 sm:bottom-8 sm:right-8 z-20
-            bg-accent text-on-accent hover:bg-accent-hover
+            bg-bg-elevated text-accent border border-accent hover:bg-bg-elevated-hover hover:border-accent-hover hover:text-accent-hover
             focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40
             transition-colors duration-150 text-sm sm:text-base;
     }
@@ -626,8 +627,9 @@
         background: var(--color-accent);
     }
 
-    .nav-btn-cta {
-        @apply text-on-accent font-semibold bg-accent hover:bg-accent-hover hover:text-on-accent md:hover:bg-accent-hover;
+    .nav-btn-cta,
+    .nav-btn-cta.active {
+        @apply text-accent font-semibold bg-bg-elevated border border-accent hover:bg-bg-elevated-hover hover:text-accent-hover hover:border-accent-hover;
         margin-left: 0.25rem;
     }
 
@@ -754,7 +756,7 @@
     }
 
     .referee-numpad-key-accent {
-        @apply bg-accent text-on-accent border-accent hover:bg-accent-hover;
+        @apply bg-bg-elevated text-accent border-accent hover:bg-bg-elevated-hover hover:text-accent-hover;
     }
 
     .referee-numpad-key-muted {
@@ -2610,8 +2612,10 @@
     .career-seg-btn {
         @apply px-2.5 py-1 text-xs sm:text-sm font-medium rounded-md text-text-secondary whitespace-nowrap;
         background-color: transparent;
+        border: 1px solid transparent;
         transition:
             background-color 280ms ease,
+            border-color 280ms ease,
             color 280ms ease;
     }
 
@@ -2621,12 +2625,14 @@
     }
 
     .career-seg-btn.is-on {
-        @apply text-on-accent;
-        background-color: var(--color-accent);
+        @apply text-accent;
+        background-color: var(--color-bg-elevated);
+        border-color: var(--color-accent);
     }
 
     .career-seg-btn.is-on:hover {
-        background-color: var(--color-accent-hover);
+        color: var(--color-accent-hover);
+        border-color: var(--color-accent-hover);
     }
 
     .career-filter-bar.is-stuck .career-seg {
@@ -3553,8 +3559,9 @@
     }
 
     .referee-group-switch button.is-active {
-        background: var(--color-accent);
-        color: var(--color-on-accent);
+        background: var(--color-bg-elevated);
+        color: var(--color-accent);
+        box-shadow: inset 0 0 0 1px var(--color-accent);
     }
 
     .referee-group-table.table-surface {
@@ -6649,4 +6656,168 @@ main .bracket-scroll > .se-bracket {
 
 .home-auth--split .home-split-block--history .history-table {
     min-width: 0;
+}
+
+/* --- Centrum gry (/graj) --- */
+.play-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1rem 1.15rem;
+    border-radius: 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--color-border) 85%, transparent);
+    background: color-mix(in srgb, var(--color-bg-elevated) 70%, transparent);
+    text-decoration: none;
+    color: inherit;
+    transition:
+        border-color 150ms,
+        background-color 150ms,
+        transform 120ms;
+}
+
+.play-tile:hover {
+    border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
+    background: color-mix(in srgb, var(--color-accent) 8%, var(--color-bg-elevated));
+}
+
+.play-tile:active {
+    transform: translateY(1px);
+}
+
+.play-tile--primary {
+    border-color: color-mix(in srgb, var(--color-accent) 50%, var(--color-border));
+    background: color-mix(in srgb, var(--color-accent) 12%, var(--color-bg-elevated));
+}
+
+.play-tile--referee {
+    border-style: dashed;
+}
+
+.play-tile-title {
+    font-weight: 650;
+    font-size: 1.05rem;
+}
+
+.play-tile-hint {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+}
+
+.play-pad-key {
+    @apply inline-flex items-center justify-center rounded-lg border border-border bg-bg-elevated py-3 text-lg font-semibold text-text transition;
+}
+
+.play-pad-key:hover {
+    border-color: color-mix(in srgb, var(--color-accent) 40%, var(--color-border));
+    background: color-mix(in srgb, var(--color-accent) 10%, var(--color-bg-elevated));
+}
+
+.play-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: color-mix(in srgb, var(--color-bg-deep) 72%, transparent);
+    backdrop-filter: blur(4px);
+}
+
+.play-modal {
+    width: min(22rem, 100%);
+    border-radius: 1rem;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-elevated);
+    padding: 1.25rem;
+    box-shadow: 0 16px 48px color-mix(in srgb, black 35%, transparent);
+}
+
+.play-train-guide {
+    border-radius: 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--color-border) 85%, transparent);
+    background: color-mix(in srgb, var(--color-bg-elevated) 55%, transparent);
+    padding: 1rem 1.1rem;
+}
+
+.play-train-bar {
+    height: 0.4rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-border) 80%, transparent);
+    overflow: hidden;
+}
+
+.play-train-bar-fill {
+    height: 100%;
+    background: var(--color-accent);
+    transition: width 200ms linear;
+}
+
+.play-train-reel {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.play-train-reel-item {
+    min-width: 3.2rem;
+    text-align: center;
+    padding: 0.45rem 0.6rem;
+    border-radius: 0.7rem;
+    border: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    font-weight: 650;
+}
+
+.play-train-reel-item.is-active {
+    border-color: var(--color-accent);
+    color: var(--color-text);
+    background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+}
+
+.btn:disabled,
+.play-train-hit:disabled,
+.play-train-miss:disabled,
+.play-pad-key:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.play-train-hit,
+.play-train-miss {
+    @apply inline-flex items-center justify-center rounded-lg border py-3 text-base font-semibold transition;
+}
+
+.play-train-hit {
+    border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
+    background: color-mix(in srgb, var(--color-accent) 14%, var(--color-bg-elevated));
+    color: var(--color-text);
+}
+
+.play-train-miss {
+    border-color: var(--color-border);
+    background: var(--color-bg-elevated);
+    color: var(--color-text);
+}
+
+.play-train-rot {
+    display: grid;
+    grid-template-columns: 2.2rem 1fr 1fr 1fr;
+    gap: 0.4rem;
+    align-items: center;
+    opacity: 0.55;
+}
+
+.play-train-rot.is-active {
+    opacity: 1;
+}
+
+.play-train-rot-n {
+    font-weight: 750;
+    text-align: center;
+}
+
+.play-train-mod-on {
+    border-color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 16%, var(--color-bg-elevated));
 }

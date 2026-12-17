@@ -35,7 +35,7 @@ Nie mapuj osobno każdego `POST` — tylko **widoki**, które ktoś ogląda.
 ### Web
 
 - Router: `routes/web.php`
-- Panel użytkownika, organizacje, turnieje, live/overlay, `/referee/*`, `/admin/*`
+- Panel użytkownika, organizacje, turnieje, live/overlay, `/graj/*`, `/referee/*`, `/admin/*`
 - Dev: `/dev/*` wyłącznie w `local`
 
 ### Mobile (`pages/Screens.jsx`)
@@ -52,7 +52,7 @@ Nie mapuj osobno każdego `POST` — tylko **widoki**, które ktoś ogląda.
 
 ## Grupy (orientacyjnie)
 
-**Web:** Core, Auth, Legal, Konto, Gracze, Rozgrywki, Ligi, Mecze, Sędziowanie / QR, Admin, Dev  
+**Web:** Core, Auth, Legal, Konto, Gracze, Graj, Rozgrywki, Ligi, Mecze, Sędziowanie / QR, Admin, Dev  
 
 **Mobile:** Guest, Core, Graj, Trening, Turniej, Rozgrywki, Społeczność, Mecze, Konto, Sędziowanie, Dev  
 

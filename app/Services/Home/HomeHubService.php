@@ -354,6 +354,21 @@ class HomeHubService
         return $rows;
     }
 
+    /**
+     * Skrót pod home aplikacji (bez hubu webowego).
+     *
+     * @return array{playerName: string, invitationCount: int}
+     */
+    public function briefForApp(User $user): array
+    {
+        $user->loadMissing('player');
+
+        return [
+            'playerName' => $user->player?->name ?: 'Graczu',
+            'invitationCount' => $this->invitationCount($user),
+        ];
+    }
+
     public function invitationCount(User $user): int
     {
         $userId = (int) $user->id;

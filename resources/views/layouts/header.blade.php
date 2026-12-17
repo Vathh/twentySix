@@ -5,8 +5,10 @@
         && $currentPlayer
         && (int) $currentPlayer->id === (int) Auth::user()->player->id;
     $kontoActive = $isMyProfile || request()->routeIs('me.*', 'settings.*', 'invitations.*');
+    $playActive = request()->routeIs('play.*');
     $rozgrywkiActive = request()->routeIs('organizations.*', 'seasons.*', 'tournaments.*', 'leagues.*', 'league-seasons.*', 'league-games.*')
-        && ! $kontoActive;
+        && ! $kontoActive
+        && ! $playActive;
     $navInvitationCount = (int) ($navInvitationCount ?? 0);
     $navAtmosphere = (bool) ($navAtmosphere ?? false);
 @endphp
@@ -68,6 +70,7 @@
              class="site-nav w-full md:w-auto md:flex md:flex-wrap md:items-center md:gap-0.5"
              :class="navOpen ? 'site-nav--open' : 'site-nav--closed'">
             @guest
+                <a href="{{ route('play.hub') }}" class="nav-btn {{ $playActive ?? false ? 'active' : '' }}" @click="navOpen = false">Graj</a>
                 <a href="{{ route('tournaments.index') }}" class="nav-btn {{ request()->routeIs('tournaments.*') ? 'active' : '' }}" @click="navOpen = false">Turnieje</a>
                 <a href="{{ route('organizations.index') }}" class="nav-btn {{ request()->routeIs('organizations.*') ? 'active' : '' }}" @click="navOpen = false">Organizacje</a>
                 <a href="{{ route('referee.login') }}" class="nav-btn {{ request()->routeIs('referee.*') ? 'active' : '' }}" @click="navOpen = false">Sędziowanie</a>
@@ -76,6 +79,7 @@
             @endguest
 
             @auth
+                <a href="{{ route('play.hub') }}" class="nav-btn nav-btn-cta {{ $playActive ? 'active' : '' }}" @click="navOpen = false">Graj</a>
                 <div class="relative w-full md:w-auto"
                      x-data="{ open: false }"
                      @click.outside="open = false"

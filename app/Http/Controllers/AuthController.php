@@ -50,6 +50,11 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        $user = Auth::user();
+        if ($user) {
+            $user->tokens()->where('name', \App\Services\Play\PlayApiTokenService::TOKEN_NAME)->delete();
+        }
+
         Auth::logout();
 
         $request->session()->invalidate();

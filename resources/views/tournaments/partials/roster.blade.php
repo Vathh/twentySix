@@ -430,7 +430,7 @@
                                 type="button"
                                 x-on:click="activeTab = 'registered'"
                                 x-bind:class="activeTab === 'registered'
-                                    ? 'bg-accent text-on-accent'
+                                    ? 'bg-bg-elevated text-accent border border-accent'
                                     : 'bg-bg text-text-secondary hover:bg-bg/80'"
                                 class="px-5 py-2 rounded-t-lg font-semibold text-sm transition"
                             >
@@ -440,7 +440,7 @@
                                 type="button"
                                 x-on:click="activeTab = 'guests'"
                                 x-bind:class="activeTab === 'guests'
-                                    ? 'bg-accent text-on-accent'
+                                    ? 'bg-bg-elevated text-accent border border-accent'
                                     : 'bg-bg text-text-secondary hover:bg-bg/80'"
                                 class="px-5 py-2 rounded-t-lg font-semibold text-sm transition"
                             >
@@ -470,7 +470,7 @@
                                                         ? selectedRegulars = selectedRegulars.filter(id => id !== {{ $regular['userId'] }})
                                                         : selectedRegulars.push({{ $regular['userId'] }})"
                                                     x-bind:class="selectedRegulars.includes({{ $regular['userId'] }})
-                                                        ? 'bg-accent text-on-accent'
+                                                        ? 'bg-bg-elevated text-accent border border-accent'
                                                         : 'bg-bg text-text-secondary'"
                                                     class="cursor-pointer px-3 py-2 rounded-lg text-sm transition  select-none"
                                                 >

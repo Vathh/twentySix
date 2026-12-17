@@ -7,6 +7,12 @@ Format jednej linii: `- [web|mobile|api|process] krótki opis po polsku (co zauw
 
 ## Do następnego update’u
 
+- [web] Centrum gry `/graj`: hub Graj, wolna gra, szybka gra FFA (lobby + scoring one_device/each_own), mecze ligowe, trening strukturalny; zaproszenia → redirect do gry w przeglądarce
+- [web] Ćwiczenia biblioteki w `/graj/trening`: pełny przebieg (zegar, cele, wpisywanie lotek) zamiast ręcznego wpisu wyniku
+- [web] Wyzwania w `/graj/trening`: start, kolejne ćwiczenia i zapis wyniku zamiast błędu API po wejściu z katalogu
+- [web] Zegary i singielki w treningu: po pierwszej trójce znowu widać kolejne cele na karuzeli
+- [web] Trening: Scoring 65 pokazuje ostatnie podejście, a pad lotek ma osobno zielony i czerwony środek
+- [web] Przyciski główne: ciemne tło, bursztynowa ramka i tekst zamiast pełnego złotego wypełnienia
 - [web] Nav atmosphere (tarcza): na home i katalogu gościa oraz na stronach zalogowanego; miękka maska / dalsza perspektywa
 - [web] Responsywność telefon: overlay menu + friends drawer, historia jako karty, taby turnieju scroll, wygodniejsze formularze admina
 - [web] Home na telefonie: kolejność wyzwanie → cześć → nadchodzące → Z bańki → gdzie gram → historia; „Załaduj starsze” zamiast infinite scroll
@@ -24,3 +30,5 @@ Format jednej linii: `- [web|mobile|api|process] krótki opis po polsku (co zauw
 - [mobile] Dev Jump: Konto → Dev · Mapa ekranów (`__DEV__`)
 - [process] Mapa ekranów: `docs/screen-map.json` (+ sync do mobile)
 - [process] Rytuał CIASTO (koniec dnia) i UPDATE (wydanie)
+- [mobile] Home zalogowanego: powitanie, watermark tarczy, mocniejszy empty state tablicy
+- [mobile/api] Home: pilne skróty (aktywny mecz FFA, zaproszenia) — `GET /api/home/brief`

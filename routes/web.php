@@ -20,6 +20,11 @@ use App\Http\Controllers\OrganizationPointSchemeController;
 use App\Http\Controllers\OrganizationTournamentSeasonController;
 use App\Http\Controllers\PagesController;
 use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\Play\PlayHubController;
+use App\Http\Controllers\Play\PlayLeagueController;
+use App\Http\Controllers\Play\PlayQuickGameController;
+use App\Http\Controllers\Play\PlayStructuredTrainingController;
+use App\Http\Controllers\Play\PlayTrainingController;
 use App\Http\Controllers\PlayerController;
 use App\Http\Controllers\QuickGameFfaLiveController;
 use App\Http\Controllers\SeasonController;
@@ -52,6 +57,35 @@ Route::prefix('referee')->name('referee.')->group(function () {
     Route::get('/login', [TournamentRefereeController::class, 'login'])->name('login');
     Route::get('/games', [TournamentRefereeController::class, 'games'])->name('games');
     Route::get('/score', [TournamentRefereeController::class, 'score'])->name('score');
+});
+
+/** Centrum gry — hub + tryby jak mobile Graj (scoring w Alpine → /api). */
+Route::prefix('graj')->name('play.')->group(function () {
+    Route::get('/', [PlayHubController::class, 'hub'])->name('hub');
+    Route::get('/wolna-gra', [PlayTrainingController::class, 'setup'])->name('training.setup');
+    Route::get('/wolna-gra/gra', [PlayTrainingController::class, 'score'])->name('training.score');
+
+    Route::middleware('auth')->group(function () {
+        Route::get('/szybka-gra', [PlayQuickGameController::class, 'lobby'])->name('quick.lobby');
+        Route::get('/szybka-gra/gra', [PlayQuickGameController::class, 'score'])->name('quick.score');
+        Route::get('/liga', [PlayLeagueController::class, 'index'])->name('league.index');
+        Route::get('/liga/{leagueGame}', [PlayLeagueController::class, 'lobby'])
+            ->whereNumber('leagueGame')
+            ->name('league.lobby');
+        Route::get('/liga/{leagueGame}/gra', [PlayLeagueController::class, 'score'])
+            ->whereNumber('leagueGame')
+            ->name('league.score');
+        Route::get('/trening', [PlayStructuredTrainingController::class, 'home'])->name('training.home');
+        Route::get('/trening/katalog/{kind}', [PlayStructuredTrainingController::class, 'catalog'])
+            ->where('kind', 'exercises|plans|challenges|events')
+            ->name('training.catalog');
+        Route::get('/trening/cwiczenie/{exercise}', [PlayStructuredTrainingController::class, 'exercise'])
+            ->where('exercise', '[A-Za-z0-9_\\-]+')
+            ->name('training.exercise');
+        Route::get('/trening/wyzwanie/{challenge}', [PlayStructuredTrainingController::class, 'challenge'])
+            ->whereNumber('challenge')
+            ->name('training.challenge');
+    });
 });
 
 Route::get('/games/{type}/{id}/head-to-head', [GameDetailController::class, 'headToHead'])
