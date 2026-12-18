@@ -1,28 +1,6 @@
-{{-- Wspólny pad + modal checkout; wymaga Alpine z padMixin (input, submit, checkout*). --}}
-<div class="play-pad mt-4">
-    <div class="flex gap-2 mb-3">
-        <input
-            type="text"
-            inputmode="numeric"
-            class="input-field flex-1 text-center text-2xl font-bold tabular-nums"
-            x-model="input"
-            @keydown.enter.prevent="submit()"
-            placeholder="0"
-            :disabled="busy || (typeof canInput !== 'undefined' && !canInput)"
-        >
-        <button type="button" class="btn btn-primary !px-5" @click="submit()" :disabled="busy || (typeof canInput !== 'undefined' && !canInput)">OK</button>
-    </div>
-    <div class="grid grid-cols-3 gap-2">
-        <template x-for="d in ['1','2','3','4','5','6','7','8','9']" :key="d">
-            <button type="button" class="play-pad-key" @click="appendDigit(d)" x-text="d"></button>
-        </template>
-        <button type="button" class="play-pad-key" @click="clearInput()">C</button>
-        <button type="button" class="play-pad-key" @click="appendDigit('0')">0</button>
-        <button type="button" class="play-pad-key" @click="backspace()">⌫</button>
-    </div>
-    <div class="flex gap-2 mt-3">
-        <button type="button" class="btn btn-secondary flex-1 !py-2" @click="undo()" :disabled="busy">Cofnij</button>
-    </div>
+{{-- Wspólny pad scoringu + modal checkout; wymaga Alpine z padMixin. --}}
+<div class="play-pad">
+    <x-scoring-keypad />
 </div>
 
 <div

@@ -37,7 +37,8 @@
         ]);
         // Atmosphere nav wszędzie poza landingiem gościa i stronami auth.
         $navAtmosphere = ! $guestLanding && ! $authBleed;
-        $fullBleedMain = $guestLanding || $authBleed || $signedInHome;
+        $playPage = request()->routeIs('play.*');
+        $fullBleedMain = $guestLanding || $authBleed || $signedInHome || $playPage;
     @endphp
 </head>
 <body @class([
@@ -46,6 +47,7 @@
     'home-signed' => $signedInHome,
     'nav-atmosphere' => $navAtmosphere,
     'auth-page' => $authBleed,
+    'play-page' => $playPage,
 ]) @auth x-data="friendsPanel({ url: '{{ route('friends.panel') }}' })" @endauth>
 
     @include('components.notifications')

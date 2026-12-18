@@ -95,7 +95,7 @@ document.addEventListener('alpine:init', () => {
             <div class="landing-section-inner landing-hero-inner">
                 <div class="landing-hero-content">
                     <p class="landing-brand">twentySix</p>
-                    <h1 class="landing-headline">Wieczór meczowy.<br>Wyniki na żywo.</h1>
+                    <h1 class="landing-headline">Sport, który łączy.<br>Rywalizacja, która wciąga</h1>
                     <p class="landing-lead">
                         Organizacje, turnieje i aplikacja do scoringu — wszystko w jednym miejscu.
                     </p>
@@ -116,10 +116,10 @@ document.addEventListener('alpine:init', () => {
             <div class="landing-section-inner landing-feature-grid">
                 <div class="landing-copy">
                     <p class="landing-kicker">Turnieje</p>
-                    <h2 class="landing-title">Prowadź rozgrywki jak na sali</h2>
+                    <h2 class="landing-title">Turniej pod pełną kontrolą</h2>
                     <p class="landing-text">
-                        Grupy, drabinki i sędziowanie — w przeglądarce i na tablecie.
-                        Ten sam mecz, ten sam wynik, bez chaosu na kartce.
+                        Od zapisów zawodników, przez grupy i drabinki, aż po wyniki i sędziowanie.
+                        Wszystko, czego potrzebujesz do sprawnego przeprowadzenia turnieju.
                     </p>
                     <div class="landing-inline-actions">
                         <a href="{{ route('tournaments.index') }}" class="btn btn-primary">Przeglądaj turnieje</a>
@@ -142,21 +142,23 @@ document.addEventListener('alpine:init', () => {
             <div class="landing-section-inner landing-feature-grid">
                 <div class="landing-copy">
                     <p class="landing-kicker">Aplikacja</p>
-                    <h2 class="landing-title">Scoring w ręku — trening i quick game</h2>
+                    <h2 class="landing-title">Graj, trenuj i rywalizuj.</h2>
                     <p class="landing-text">
-                        Wpisywanie wyniku przy tarczy, lobby ze znajomymi i tryb FFA.
-                        Web do zarządzania, telefon do gry.
+                        Wszystko, co potrzebne do gry, zawsze pod ręką.
+                        Sędziuj mecze turniejowe, trenuj swoje umiejętności i rywalizuj ze znajomymi — gdziekolwiek jesteś.
                     </p>
-                    @if(config('mobile.apk_download_url'))
-                        <a
-                            href="{{ \App\Support\MobileApkDownloadUrl::href(config('mobile.apk_download_url')) }}"
-                            class="btn btn-primary"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >Pobierz aplikację</a>
-                    @else
-                        <a href="{{ route('pages.loginPanel') }}" class="btn btn-primary">Zaloguj się</a>
-                    @endif
+                    <div class="landing-inline-actions">
+                        @if(config('mobile.apk_download_url'))
+                            <a
+                                href="{{ \App\Support\MobileApkDownloadUrl::href(config('mobile.apk_download_url')) }}"
+                                class="btn btn-primary"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >Pobierz aplikację</a>
+                        @else
+                            <a href="{{ route('pages.loginPanel') }}" class="btn btn-primary">Zaloguj się</a>
+                        @endif
+                    </div>
                 </div>
                 <div class="landing-bleed" aria-hidden="true">
                     <img

@@ -8,11 +8,14 @@ import {
     isX01,
     formatLabel,
 } from './matchFormat.js';
+import { moveItem, playerOrderControls, shuffleList } from './playerOrder.js';
 
 export function registerQuickLobby(Alpine) {
     Alpine.data('quickLobby', (config) => ({
+        ...playerOrderControls(),
         lobby: null,
         friends: [],
+        orderedIds: [],
         format: { ...DEFAULT_MATCH_FORMAT },
         scoringMode: 'one_device',
         gameTypes: GAME_TYPE_OPTIONS,
@@ -29,7 +32,16 @@ export function registerQuickLobby(Alpine) {
         },
 
         get members() {
-            return this.lobby?.players ?? [];
+            const players = this.lobby?.players ?? [];
+            if (!this.isHost || !this.orderedIds.length) {
+                return players;
+            }
+            const byId = new Map(players.map((player) => [player.id, player]));
+            return this.orderedIds.map((id) => byId.get(id)).filter(Boolean);
+        },
+
+        get canReorder() {
+            return this.isHost && this.members.length > 1;
         },
 
         get acceptedCount() {
@@ -48,6 +60,129 @@ export function registerQuickLobby(Alpine) {
             return isX01(this.format);
         },
 
+        get seatLabel() {
+            return `${this.acceptedCount} / 8`;
+        },
+
+        get deviceLabel() {
+            return this.scoringMode === 'each_own' ? 'Każdy na swoim' : 'Jedno urządzenie';
+        },
+
+        get startHint() {
+            if (this.busy) {
+                return 'Zapisywanie…';
+            }
+            if (this.acceptedCount < 2) {
+                return 'Do startu potrzeba co najmniej dwóch graczy.';
+            }
+            return 'Skład jest gotowy.';
+        },
+
+        get pendingInvites() {
+            return this.lobby?.pendingInvites ?? [];
+        },
+
+        initials(name) {
+            const parts = String(name || '')
+                .trim()
+                .split(/\s+/)
+                .filter(Boolean);
+            if (!parts.length) {
+                return '?';
+            }
+            if (parts.length === 1) {
+                return parts[0].slice(0, 2).toUpperCase();
+            }
+            return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+        },
+
+        memberRole(member, index) {
+            const order = index === 0 ? 'Zaczyna' : `Kolejka ${index + 1}`;
+            if (member?.isHost) {
+                return `${order} · Host`;
+            }
+            if (member?.isRegistered === false) {
+                return `${order} · Gość`;
+            }
+            return order;
+        },
+
+        syncOrder(players) {
+            const ids = (players ?? []).map((player) => player.id);
+            const kept = this.orderedIds.filter((id) => ids.includes(id));
+            const added = ids.filter((id) => !kept.includes(id));
+            this.orderedIds = [...kept, ...added];
+        },
+
+        reorderPlayers(from, to) {
+            if (!this.canReorder) {
+                return;
+            }
+            this.orderedIds = moveItem(this.members, from, to).map((player) => player.id);
+        },
+
+        shuffleOrder() {
+            if (!this.canReorder) {
+                return;
+            }
+            this.orderedIds = shuffleList(this.members).map((player) => player.id);
+        },
+
+        memberState(member) {
+            if (member?.isHost || member?.ready) {
+                return 'gotowy';
+            }
+            return 'czeka';
+        },
+
+        friendInLobby(friend) {
+            const playerId = Number(friend?.playerId);
+            if (!playerId) {
+                return false;
+            }
+            return this.members.some((member) => Number(member.playerId) === playerId)
+                || this.pendingInvites.some((invite) => Number(invite.id) === playerId);
+        },
+
+        friendState(friend) {
+            const playerId = Number(friend?.playerId);
+            if (this.members.some((member) => Number(member.playerId) === playerId)) {
+                return 'w lobby';
+            }
+            if (this.pendingInvites.some((invite) => Number(invite.id) === playerId)) {
+                return 'zaproszony';
+            }
+            return 'Zaproś';
+        },
+
+        setScoringMode(mode) {
+            if (!this.isHost || this.scoringMode === mode) {
+                return;
+            }
+            this.scoringMode = mode;
+            this.saveSettings();
+        },
+
+        setGameType(gameType) {
+            if (!this.isHost || this.format.gameType === gameType) {
+                return;
+            }
+            this.format = normalizeMatchFormat({
+                ...this.format,
+                gameType,
+            });
+            this.saveSettings();
+        },
+
+        adjustFormat(key, delta) {
+            if (!this.isHost) {
+                return;
+            }
+            const current = Math.max(1, Number(this.format[key]) || 1);
+            this.format[key] = Math.min(15, Math.max(1, current + delta));
+            this.saveSettings();
+        },
+
         async init() {
             try {
                 if (config.lobbyId) {
@@ -64,6 +199,7 @@ export function registerQuickLobby(Alpine) {
         },
 
         destroy() {
+            this.finishOrderDrag(false);
             if (this.pollTimer) {
                 clearInterval(this.pollTimer);
             }
@@ -135,6 +271,7 @@ export function registerQuickLobby(Alpine) {
 
         applyLobby(data) {
             this.lobby = data;
+            this.syncOrder(data?.players ?? []);
             if (data?.matchFormat) {
                 this.format = normalizeMatchFormat(data.matchFormat);
             }
@@ -251,6 +388,7 @@ export function registerQuickLobby(Alpine) {
                     body: {
                         scoringMode: this.scoringMode,
                         ...normalizeMatchFormat(this.format),
+                        playerOrder: this.members.map((member) => member.id),
                     },
                 });
                 window.location.href = `${config.scoreUrl}?lobbyId=${this.lobby.id}`;

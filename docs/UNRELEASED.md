@@ -32,3 +32,8 @@ Format jednej linii: `- [web|mobile|api|process] krótki opis po polsku (co zauw
 - [process] Rytuał CIASTO (koniec dnia) i UPDATE (wydanie)
 - [mobile] Home zalogowanego: powitanie, watermark tarczy, mocniejszy empty state tablicy
 - [mobile/api] Home: pilne skróty (aktywny mecz FFA, zaproszenia) — `GET /api/home/brief`
+- [web] Centrum gry `/graj`: wygląd Match Night — hero, kafelki trybów, lobby, katalog i szczegóły ćwiczeń
+- [web] Scoring w `/graj`: ta sama klawiatura co sędziowanie (Check, Zostało, Undo)
+- [web] Ćwiczenia: Przerwa zatrzymuje timer; warianty Zegara i Bob’s 27 zgrupowane jak w aplikacji
+- [web] Lobby wolnej i szybkiej gry: kolejność zawodników drag-and-drop oraz „Kolejność losowa”
+- [web] Landing gościa: nowe hasła hero, turniejów i aplikacji

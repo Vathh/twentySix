@@ -4,13 +4,16 @@ import {
     STARTING_SCORE_OPTIONS,
     normalizeMatchFormat,
     isX01,
+    formatLabel,
 } from './matchFormat.js';
+import { moveItem, playerOrderControls, shuffleList } from './playerOrder.js';
 
 const STORAGE_KEY = 'play.wolna.setup';
 const SCORE_KEY = 'play.wolna.score';
 
 export function registerLocalTrainingSetup(Alpine) {
     Alpine.data('localTrainingSetup', (config) => ({
+        ...playerOrderControls(),
         players: [],
         newName: '',
         format: { ...DEFAULT_MATCH_FORMAT },
@@ -49,6 +52,49 @@ export function registerLocalTrainingSetup(Alpine) {
             return isX01(this.format);
         },
 
+        get formatSummary() {
+            return formatLabel(this.format);
+        },
+
+        get seatLabel() {
+            return `${this.players.length} / 8`;
+        },
+
+        get startHint() {
+            if (!this.canStart) {
+                return 'Dodaj od 1 do 8 graczy.';
+            }
+            if (this.players.length === 1) {
+                return 'Solo albo dopisz kolejnych przy tarczy.';
+            }
+            return 'Skład jest gotowy.';
+        },
+
+        initials(name) {
+            const parts = String(name || '')
+                .trim()
+                .split(/\s+/)
+                .filter(Boolean);
+            if (!parts.length) {
+                return '?';
+            }
+            if (parts.length === 1) {
+                return parts[0].slice(0, 2).toUpperCase();
+            }
+            return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+        },
+
+        playerRole(player, index) {
+            const order = index === 0 ? 'Zaczyna' : `Kolejka ${index + 1}`;
+            return player?.isSelf ? `Ty · ${order}` : order;
+        },
+
+        adjustFormat(key, delta) {
+            const current = Math.max(1, Number(this.format[key]) || 1);
+            this.format[key] = Math.min(9, Math.max(1, current + delta));
+            this.persist();
+        },
+
         persist() {
             localStorage.setItem(
                 STORAGE_KEY,
@@ -81,15 +127,19 @@ export function registerLocalTrainingSetup(Alpine) {
             this.persist();
         },
 
-        movePlayer(index, dir) {
-            const next = index + dir;
-            if (next < 0 || next >= this.players.length) {
+        reorderPlayers(from, to) {
+            if (this.players.length < 2) {
                 return;
             }
-            const copy = [...this.players];
-            const [item] = copy.splice(index, 1);
-            copy.splice(next, 0, item);
-            this.players = copy;
+            this.players = moveItem(this.players, from, to);
+            this.persist();
+        },
+
+        shuffleOrder() {
+            if (this.players.length < 2) {
+                return;
+            }
+            this.players = shuffleList(this.players);
             this.persist();
         },
 

@@ -172,6 +172,15 @@ export function registerFfaOnlineScoring(Alpine) {
             return player?.score ?? '—';
         },
 
+        showsX01Pad() {
+            const gameType = String(this.session?.gameType || this.session?.matchFormat?.gameType || 'x01').toLowerCase();
+            return gameType === 'x01' || isX01(this.session?.matchFormat);
+        },
+
+        padRemaining() {
+            return Number(this.current?.remaining ?? this.session?.startingScore ?? 501);
+        },
+
         matchScore(player) {
             const sets = player?.setsWon ?? 0;
             const legs = player?.legsWon ?? player?.legsInSet ?? 0;

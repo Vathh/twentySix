@@ -49,6 +49,14 @@ export function registerLocalFfaScoring(Alpine) {
             return isX01(this.state?.format);
         },
 
+        showsX01Pad() {
+            return this.isX01Game;
+        },
+
+        padRemaining() {
+            return this.current?.remaining ?? this.state?.format?.startingScore ?? 501;
+        },
+
         leave() {
             window.location.href = config.setupUrl;
         },

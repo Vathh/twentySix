@@ -243,6 +243,21 @@ export function registerRefereeScoring(Alpine) {
             return player?.remaining ?? this.startingScore;
         },
 
+        padLocked() {
+            return this.busy
+                || this.isFinished
+                || this.inputLocked
+                || this.openerOpen
+                || !this.openerChosen
+                || this.switchOpenerOpen
+                || this.bullOffRequired
+                || this.lossThresholdOpen;
+        },
+
+        showsX01Pad() {
+            return true;
+        },
+
         canCheck() {
             if (this.busy || this.isFinished || this.inputLocked || this.openerOpen || !this.openerChosen || this.switchOpenerOpen || this.bullOffRequired || this.lossThresholdOpen) {
                 return false;

@@ -301,7 +301,7 @@ export function remainingMs(session, now = Date.now()) {
     if (!session) {
         return 0;
     }
-    if (session.endsAt) {
+    if (session.endsAt || Number.isFinite(session.remainingMs)) {
         return visibleRemainingMs(session, now);
     }
     return 0;

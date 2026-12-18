@@ -113,6 +113,79 @@ export function registerLeaguePlay(Alpine) {
         leave() {
             window.location.href = config.indexUrl;
         },
+
+        initials(name) {
+            const parts = String(name || '')
+                .trim()
+                .split(/\s+/)
+                .filter(Boolean);
+            if (!parts.length) {
+                return '?';
+            }
+            if (parts.length === 1) {
+                return parts[0].slice(0, 2).toUpperCase();
+            }
+            return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+        },
+
+        get statusLabel() {
+            const labels = {
+                scheduled: 'Zaplanowany',
+                lobby: 'Lobby otwarte',
+                in_progress: 'W trakcie',
+                finished: 'Zakończony',
+                voided: 'Anulowany',
+            };
+            return labels[this.game?.status] ?? (this.game?.status || '—');
+        },
+
+        get statusHint() {
+            if (!this.game) {
+                return '';
+            }
+            if (this.game.canOpenLobby) {
+                return 'Otwórz lobby, żeby przeciwnik mógł dołączyć.';
+            }
+            if (this.game.opponentAccepted) {
+                return 'Przeciwnik zaakceptował. Gospodarz może wystartować.';
+            }
+            if (this.game.status === 'lobby' && this.game.isHost) {
+                return 'Czekamy, aż przeciwnik zaakceptuje zaproszenie.';
+            }
+            if (this.game.canAccept) {
+                return 'Zaakceptuj, żeby gospodarz mógł wystartować mecz.';
+            }
+            if (this.game.status === 'in_progress') {
+                return 'Mecz trwa. Scoring jest na jednym urządzeniu.';
+            }
+            return 'Składu i formatu nie da się zmienić.';
+        },
+
+        get matchMeta() {
+            const bits = [];
+            if (this.game?.league?.name) {
+                bits.push(this.game.league.name);
+            }
+            if (this.game?.division?.name) {
+                bits.push(this.game.division.name);
+            }
+            if (this.game?.matchday?.roundNumber) {
+                bits.push(`Kolejka ${this.game.matchday.roundNumber}`);
+            }
+            return bits.join(' · ');
+        },
+
+        get formatSummary() {
+            return this.game?.formatLabel || formatLabel(this.game?.format);
+        },
+
+        sideRole(player) {
+            const hostId = Number(this.game?.lobbyHostPlayerId);
+            if (!hostId) {
+                return 'Zawodnik';
+            }
+            return Number(player?.playerId) === hostId ? 'Gospodarz' : 'Gość';
+        },
     }));
 
     Alpine.data('leagueGameScoring', (config) => ({
@@ -184,6 +257,18 @@ export function registerLeaguePlay(Alpine) {
 
         remaining(p) {
             return p?.remaining ?? p?.score ?? '—';
+        },
+
+        padLocked() {
+            return this.busy || this.isFinished || this.openerOpen || !this.openerChosen;
+        },
+
+        showsX01Pad() {
+            return true;
+        },
+
+        padRemaining() {
+            return Number(this.current?.remaining ?? 501);
         },
 
         matchScore(p) {

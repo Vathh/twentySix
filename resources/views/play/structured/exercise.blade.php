@@ -4,7 +4,7 @@
 
 @section('content')
 <div
-    class="max-w-xl mx-auto"
+    class="play-stage"
     x-data="structuredTrainingExercise(@js([
         'apiToken' => $apiToken,
         'exerciseId' => $exerciseId,
@@ -14,84 +14,192 @@
     ]))"
     x-init="init()"
 >
-    <a href="{{ $backUrl ?? route('play.training.home') }}" class="link-back mb-4 inline-block">{{ $backLabel ?? '← Trening' }}</a>
+    @include('play.partials.masthead', [
+        'image' => asset(($mode ?? 'exercise') === 'challenge'
+            ? 'images/play/ph-challenge.jpg'
+            : 'images/play/ph-training.jpg'),
+        'kicker' => ($mode ?? 'exercise') === 'challenge' ? 'Wyzwanie' : 'Ćwiczenie',
+        'title' => ($mode ?? 'exercise') === 'challenge' ? 'Wyzwanie' : 'Trening',
+        'show' => "!playing && phase !== 'summary'",
+    ])
+
+    <div class="play-stage-body">
+    <a
+        href="{{ $backUrl ?? route('play.training.home') }}"
+        class="link-back mb-4 inline-block"
+        x-show="!playing"
+    >{{ $backLabel ?? '← Trening' }}</a>
 
     <p class="text-danger text-sm mb-3" x-show="error" x-text="error" x-cloak></p>
     <p class="text-text-muted" x-show="busy && !exercise && !challenge">Ładowanie…</p>
 
     <template x-if="isChallenge && challenge && phase === 'setup'">
-        <div>
-            <h1 class="text-2xl font-bold mb-2" style="font-family: 'Space Grotesk', sans-serif;" x-text="challenge.name"></h1>
-            <p class="text-text-muted text-sm mb-4" x-show="challenge.description" x-text="challenge.description"></p>
-            <ol class="space-y-2 mb-5">
-                <template x-for="(item, i) in challengeSlots" :key="'slot-' + i">
-                    <li class="flex justify-between rounded-lg border border-border px-3 py-2 text-sm">
-                        <span x-text="(i + 1) + '. ' + (item.name || item.exerciseKey)"></span>
-                        <span class="text-text-muted" x-text="item.scored === false ? 'Rozgrzewka' : 'Punktowane'"></span>
-                    </li>
-                </template>
-            </ol>
-            <div class="mb-5" x-show="showChallengeInputMode" x-cloak>
-                <p class="text-sm mb-2">Sposób wpisywania</p>
-                <div class="flex gap-2">
-                    <button type="button" class="btn flex-1 !py-2" :class="inputMode === 'sum' ? 'btn-primary' : 'btn-secondary'" @click="setInputMode('sum')">Suma trzech rzutów</button>
-                    <button type="button" class="btn flex-1 !py-2" :class="inputMode === 'per_dart' ? 'btn-primary' : 'btn-secondary'" @click="setInputMode('per_dart')">Każdy rzut osobno</button>
+        <div class="play-ex">
+            <header class="play-ex-hero">
+                <span class="play-lib-mark" x-text="setupMark"></span>
+                <div class="play-ex-hero-copy">
+                    <p class="play-ex-kicker">Wyzwanie</p>
+                    <h1 class="play-ex-title" x-text="challenge.name"></h1>
+                    <p class="play-ex-meta" x-text="challengeSlots.length + (challengeSlots.length === 1 ? ' ćwiczenie' : ' ćwiczenia')"></p>
+                </div>
+            </header>
+            <p class="play-ex-goal" x-show="challenge.description" x-text="challenge.description"></p>
+
+            <section class="play-panel">
+                <div class="play-lobby-head">
+                    <h2>Przebieg</h2>
+                    <span class="play-lobby-count" x-text="challengeSlots.length + ' kroków'"></span>
+                </div>
+                <ol class="play-ex-slots">
+                    <template x-for="(item, i) in challengeSlots" :key="'slot-' + i">
+                        <li class="play-lobby-player">
+                            <span class="play-lib-mark" x-text="i + 1"></span>
+                            <span class="play-lib-copy">
+                                <span class="play-lib-title" x-text="item.name || item.exerciseKey"></span>
+                                <span class="play-lib-meta" x-text="item.scored === false ? 'Rozgrzewka' : 'Punktowane'"></span>
+                            </span>
+                        </li>
+                    </template>
+                </ol>
+            </section>
+
+            <div class="play-ex-pick" x-show="showChallengeInputMode" x-cloak>
+                <p class="play-lobby-label">Sposób wpisywania</p>
+                <div class="play-ex-choices">
+                    <button type="button" class="play-lobby-choice" :class="inputMode === 'sum' ? 'is-active' : ''" @click="setInputMode('sum')">
+                        <span class="play-lobby-choice-title">Suma trzech rzutów</span>
+                        <span class="play-lobby-choice-hint">Jedna liczba za całą wizytę</span>
+                    </button>
+                    <button type="button" class="play-lobby-choice" :class="inputMode === 'per_dart' ? 'is-active' : ''" @click="setInputMode('per_dart')">
+                        <span class="play-lobby-choice-title">Każdy rzut osobno</span>
+                        <span class="play-lobby-choice-hint">Lotka po lotce</span>
+                    </button>
                 </div>
             </div>
-            <button type="button" class="btn btn-primary w-full" @click="start()" :disabled="busy || !!error">Rozpocznij</button>
+
+            <div class="play-lobby-dock">
+                <div>
+                    <p class="play-lobby-dock-kicker">Wyzwanie</p>
+                    <p class="play-lobby-dock-hint">Startujesz od pierwszego ćwiczenia z listy.</p>
+                </div>
+                <button type="button" class="btn btn-primary" @click="start()" :disabled="busy || !!error">Rozpocznij</button>
+            </div>
         </div>
     </template>
 
     <template x-if="!isChallenge && exercise && phase === 'setup'">
-        <div>
-            <h1 class="text-2xl font-bold mb-2" style="font-family: 'Space Grotesk', sans-serif;" x-text="exercise.name || exercise.title"></h1>
-            <p class="text-text-muted text-sm mb-4" x-show="exercise.description" x-text="exercise.description"></p>
+        <div class="play-ex">
+            <header class="play-ex-hero">
+                <span class="play-lib-mark" x-text="setupMark"></span>
+                <div class="play-ex-hero-copy">
+                    <p class="play-ex-kicker">Ćwiczenie</p>
+                    <h1 class="play-ex-title" x-text="exercise.name || exercise.title"></h1>
+                    <p class="play-ex-meta" x-show="setupMeta" x-text="setupMeta"></p>
+                </div>
+            </header>
+
+            <p class="play-ex-goal" x-show="instructions?.goal" x-text="instructions.goal"></p>
+            <p class="play-ex-goal" x-show="!instructions && exercise.description" x-text="exercise.description"></p>
 
             <template x-if="instructions">
-                <div class="play-train-guide mb-5">
-                    <p class="font-semibold mb-2" x-text="instructions.goal"></p>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-text-muted mb-1">Jak grać</p>
-                    <ul class="text-sm text-text-muted mb-3 list-disc pl-5 space-y-1">
-                        <template x-for="(line, i) in instructions.how || []" :key="'how-' + i">
-                            <li x-text="line"></li>
-                        </template>
-                    </ul>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-text-muted mb-1">Punktacja</p>
-                    <ul class="text-sm text-text-muted mb-3 list-disc pl-5 space-y-1">
-                        <template x-for="(line, i) in instructions.scoring || []" :key="'sc-' + i">
-                            <li x-text="line"></li>
-                        </template>
-                    </ul>
-                    <p class="text-sm text-text-muted" x-show="instructions.limit" x-text="instructions.limit"></p>
+                <div class="play-ex-grid">
+                    <section class="play-panel">
+                        <h2>Jak grać</h2>
+                        <ol class="play-ex-steps">
+                            <template x-for="(line, i) in instructions.how || []" :key="'how-' + i">
+                                <li>
+                                    <span class="play-ex-step" x-text="i + 1"></span>
+                                    <span x-text="line.replace(/^\d+\.\s*/, '')"></span>
+                                </li>
+                            </template>
+                        </ol>
+                    </section>
+                    <section class="play-panel">
+                        <h2>Punktacja</h2>
+                        <ol class="play-ex-steps">
+                            <template x-for="(line, i) in instructions.scoring || []" :key="'sc-' + i">
+                                <li>
+                                    <span class="play-ex-step" x-text="i + 1"></span>
+                                    <span x-text="line.replace(/^\d+\.\s*/, '')"></span>
+                                </li>
+                            </template>
+                        </ol>
+                        <p class="play-ex-limit" x-show="instructions.limit" x-text="instructions.limit"></p>
+                    </section>
                 </div>
             </template>
 
-            <div class="mb-4" x-show="showNineVariant" x-cloak>
-                <p class="text-sm mb-2">Wariant</p>
-                <div class="flex gap-2">
-                    <button type="button" class="btn flex-1 !py-2" :class="nineVariant === '9' ? 'btn-primary' : 'btn-secondary'" @click="nineVariant = '9'">9 lotek</button>
-                    <button type="button" class="btn flex-1 !py-2" :class="nineVariant === '18' ? 'btn-primary' : 'btn-secondary'" @click="nineVariant = '18'">18 lotek</button>
+            <div class="play-ex-pick" x-show="showNineVariant" x-cloak>
+                <p class="play-lobby-label">Wariant</p>
+                <div class="play-ex-choices">
+                    <button type="button" class="play-lobby-choice" :class="nineVariant === '9' ? 'is-active' : ''" @click="nineVariant = '9'">
+                        <span class="play-lobby-choice-title">9 lotek</span>
+                        <span class="play-lobby-choice-hint">Krótka seria</span>
+                    </button>
+                    <button type="button" class="play-lobby-choice" :class="nineVariant === '18' ? 'is-active' : ''" @click="nineVariant = '18'">
+                        <span class="play-lobby-choice-title">18 lotek</span>
+                        <span class="play-lobby-choice-hint">Pełna seria</span>
+                    </button>
                 </div>
             </div>
 
-            <div class="mb-4" x-show="showPressureVariant" x-cloak>
-                <p class="text-sm mb-2">Wariant</p>
-                <div class="grid grid-cols-2 gap-2">
+            <div class="play-ex-pick" x-show="showPressureVariant" x-cloak>
+                <p class="play-lobby-label">Wariant</p>
+                <div class="play-ex-choices">
                     <template x-for="variant in pressureVariants" :key="variant">
-                        <button type="button" class="btn !py-2" :class="pressureVariant === variant ? 'btn-primary' : 'btn-secondary'" @click="pressureVariant = variant" x-text="variant"></button>
+                        <button type="button" class="play-lobby-choice" :class="pressureVariant === variant ? 'is-active' : ''" @click="pressureVariant = variant">
+                            <span class="play-lobby-choice-title" x-text="variant"></span>
+                            <span class="play-lobby-choice-hint" x-text="variant === '20/19/18' ? 'Rotacja co lotkę' : 'Jeden sektor'"></span>
+                        </button>
                     </template>
                 </div>
             </div>
 
-            <div class="mb-5" x-show="showInputMode" x-cloak>
-                <p class="text-sm mb-2">Sposób wpisywania</p>
-                <div class="flex gap-2">
-                    <button type="button" class="btn flex-1 !py-2" :class="inputMode === 'sum' ? 'btn-primary' : 'btn-secondary'" @click="setInputMode('sum')">Suma trzech rzutów</button>
-                    <button type="button" class="btn flex-1 !py-2" :class="inputMode === 'per_dart' ? 'btn-primary' : 'btn-secondary'" @click="setInputMode('per_dart')">Każdy rzut osobno</button>
+            <div class="play-ex-pick" x-show="showClockVariant" x-cloak>
+                <p class="play-lobby-label">Wariant</p>
+                <div class="play-ex-choices play-ex-choices--3">
+                    <template x-for="variant in clockVariants" :key="variant.id">
+                        <button type="button" class="play-lobby-choice" :class="clockVariant === variant.id ? 'is-active' : ''" @click="chooseClockVariant(variant.id)">
+                            <span class="play-lobby-choice-title" x-text="variant.label"></span>
+                            <span class="play-lobby-choice-hint" x-text="variant.id === 'fast' ? '21 lotek, pudło nie wraca' : (variant.id === 'sectors' ? '5 minut, zostajesz na celu' : '21 lotek, tylko duble')"></span>
+                        </button>
+                    </template>
                 </div>
             </div>
 
-            <button type="button" class="btn btn-primary w-full" @click="start()" :disabled="busy || !!error">Rozpocznij</button>
+            <div class="play-ex-pick" x-show="showBobsVariant" x-cloak>
+                <p class="play-lobby-label">Wariant</p>
+                <div class="play-ex-choices">
+                    <template x-for="variant in bobsVariants" :key="variant.id">
+                        <button type="button" class="play-lobby-choice" :class="bobsVariant === variant.id ? 'is-active' : ''" @click="chooseBobsVariant(variant.id)">
+                            <span class="play-lobby-choice-title" x-text="variant.label"></span>
+                            <span class="play-lobby-choice-hint" x-text="variant.id === 'hard' ? 'D1–D20 i bull' : 'D1–D20, bez bulla'"></span>
+                        </button>
+                    </template>
+                </div>
+            </div>
+
+            <div class="play-ex-pick" x-show="showInputMode" x-cloak>
+                <p class="play-lobby-label">Sposób wpisywania</p>
+                <div class="play-ex-choices">
+                    <button type="button" class="play-lobby-choice" :class="inputMode === 'sum' ? 'is-active' : ''" @click="setInputMode('sum')">
+                        <span class="play-lobby-choice-title">Suma trzech rzutów</span>
+                        <span class="play-lobby-choice-hint">Jedna liczba za całą wizytę</span>
+                    </button>
+                    <button type="button" class="play-lobby-choice" :class="inputMode === 'per_dart' ? 'is-active' : ''" @click="setInputMode('per_dart')">
+                        <span class="play-lobby-choice-title">Każdy rzut osobno</span>
+                        <span class="play-lobby-choice-hint">Lotka po lotce</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="play-lobby-dock">
+                <div>
+                    <p class="play-lobby-dock-kicker" x-text="setupMeta || 'Ćwiczenie'"></p>
+                    <p class="play-lobby-dock-hint">Możesz przerwać w trakcie i wrócić do katalogu.</p>
+                </div>
+                <button type="button" class="btn btn-primary" @click="start()" :disabled="busy || !!error">Rozpocznij</button>
+            </div>
         </div>
     </template>
 
@@ -107,16 +215,17 @@
             </div>
 
             <div class="play-train-clock mb-4" x-show="view.timed" x-cloak>
-                <p class="text-xs uppercase tracking-wider text-text-muted text-center mb-1">Zostało</p>
-                <p class="text-3xl font-bold tabular-nums text-center" :class="view.urgent && 'text-danger'" x-text="view.remainingLabel"></p>
+                <p class="text-xs uppercase tracking-wider text-text-muted text-center mb-1" x-text="paused ? 'Pauza' : 'Zostało'"></p>
+                <p class="play-train-clock-value" :class="view.urgent && !paused && 'text-danger'" x-text="view.remainingLabel"></p>
                 <div class="play-train-bar mt-2">
                     <div class="play-train-bar-fill" :style="'width:' + Math.round(view.progress * 100) + '%'"></div>
                 </div>
+                <button type="button" class="btn btn-secondary w-full mt-3 !py-2" @click="togglePause()" x-text="paused ? 'Wznów' : 'Pauza'"></button>
             </div>
 
             <p class="text-center text-sm text-text-muted mb-1" x-show="view.liveLabel" x-text="view.liveLabel"></p>
-            <p class="text-center text-4xl font-bold tabular-nums mb-3" x-show="view.liveValue !== null" x-text="view.liveValue"></p>
-            <p class="text-center text-4xl font-bold tabular-nums mb-2" x-show="view.remainingScore !== null" x-text="view.remainingScore"></p>
+            <p class="play-train-live" x-show="view.liveValue !== null" x-text="view.liveValue"></p>
+            <p class="play-train-live" x-show="view.remainingScore !== null" x-text="view.remainingScore"></p>
             <p class="text-center text-sm text-text-muted mb-3 min-h-[1.25rem]" x-show="view.openLabels" x-text="view.openLabels"></p>
 
             <div class="play-train-reel mb-3" x-show="view.reel.length">
@@ -125,6 +234,7 @@
                 </template>
             </div>
 
+            <div :class="paused && 'opacity-50 pointer-events-none'">
             <p class="text-center text-base mb-2">
                 <template x-for="(part, i) in view.instructionParts" :key="i">
                     <span :class="part.strong && 'font-bold'" x-text="part.text"></span>
@@ -262,7 +372,8 @@
             </div>
             </template>
 
-            <button type="button" class="btn btn-secondary w-full !py-2" x-show="view.input !== 'none'" @click="undo()" :disabled="!view.canUndo">Cofnij</button>
+            <button type="button" class="btn btn-secondary w-full !py-2" x-show="view.input !== 'none'" @click="undo()" :disabled="!view.canUndo || paused">Cofnij</button>
+            </div>
         </div>
     </template>
 
@@ -303,5 +414,6 @@
             <a href="{{ $backUrl ?? route('play.training.home') }}" class="btn btn-primary w-full">Wróć</a>
         </div>
     </template>
+    </div>
 </div>
 @endsection

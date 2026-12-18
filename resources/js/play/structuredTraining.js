@@ -36,6 +36,26 @@ import {
     summaryLines,
     undoSession,
 } from './exerciseRuntime.js';
+import {
+    CLOCK_VARIANTS,
+    clockPlayDefinition,
+    clockVariantId,
+    groupClockCatalog,
+    isClockKey,
+} from './trainingLib/training/clockGroup.js';
+import {
+    BOBS_VARIANTS,
+    bobsPlayDefinition,
+    bobsVariantId,
+    groupBobsCatalog,
+    isBobsKey,
+} from './trainingLib/training/bobs27Group.js';
+import {
+    catalogCountLabel,
+    catalogHint,
+    catalogMark,
+    catalogMeta,
+} from './trainingCatalogView.js';
 
 const KIND_LABELS = {
     exercises: 'Ćwiczenia',
@@ -68,9 +88,42 @@ export function registerStructuredTraining(Alpine) {
         busy: false,
         error: '',
         kind: config.kind,
+        query: '',
 
         get title() {
             return KIND_LABELS[this.kind] || this.kind;
+        },
+
+        get visibleItems() {
+            const needle = this.query.trim().toLocaleLowerCase('pl');
+            if (!needle) {
+                return this.items;
+            }
+            return this.items.filter((item) => {
+                const haystack = [
+                    item?.name,
+                    item?.title,
+                    catalogHint(item),
+                    catalogMeta(item),
+                ].join(' ').toLocaleLowerCase('pl');
+                return haystack.includes(needle);
+            });
+        },
+
+        get countLabel() {
+            return catalogCountLabel(this.visibleItems.length);
+        },
+
+        itemMark(item) {
+            return catalogMark(item);
+        },
+
+        itemMeta(item) {
+            return catalogMeta(item);
+        },
+
+        itemHint(item) {
+            return catalogHint(item);
         },
 
         async init() {
@@ -79,7 +132,7 @@ export function registerStructuredTraining(Alpine) {
                 const data = await playFetch(`/api/training/catalog/${this.kind}`, {
                     token: config.apiToken,
                 });
-                this.items = data?.items ?? [];
+                this.items = presentExerciseCatalog(this.kind, data?.items ?? []);
             } catch (e) {
                 this.error = e.message;
             } finally {
@@ -113,6 +166,10 @@ export function registerStructuredTraining(Alpine) {
         phase: 'setup',
         nineVariant: '9',
         pressureVariant: '20',
+        clockVariant: 'fast',
+        bobsVariant: 'easy',
+        libraryExercise: null,
+        paused: false,
         inputMode: INPUT_SUM,
         modifier: 'single',
         sumInput: '',
@@ -123,6 +180,8 @@ export function registerStructuredTraining(Alpine) {
         publishInfo: null,
         publishing: false,
         pressureVariants: SCORING_PRESSURE_VARIANTS,
+        clockVariants: CLOCK_VARIANTS,
+        bobsVariants: BOBS_VARIANTS,
         homeUrl: config.homeUrl,
         backUrl: config.backUrl || config.homeUrl,
 
@@ -166,7 +225,8 @@ export function registerStructuredTraining(Alpine) {
             const data = await playFetch(`/api/training/exercises/${encodeURIComponent(config.exerciseId)}`, {
                 token: config.apiToken,
             });
-            this.exercise = data?.exercise ?? data;
+            this.libraryExercise = data?.exercise ?? data;
+            this.applyLibraryExercise(this.libraryExercise);
             if (this.exercise?.variant === '18' || this.exercise?.variant === '9') {
                 this.nineVariant = String(this.exercise.variant);
             }
@@ -193,11 +253,52 @@ export function registerStructuredTraining(Alpine) {
             }
         },
 
+        applyLibraryExercise(item) {
+            this.libraryExercise = item;
+            if (isClockKey(item?.exerciseKey)) {
+                this.clockVariant = clockVariantId(item.exerciseKey);
+                this.exercise = clockPlayDefinition(item, this.clockVariant);
+                return;
+            }
+            if (isBobsKey(item?.exerciseKey)) {
+                this.bobsVariant = bobsVariantId(item.exerciseKey);
+                this.exercise = bobsPlayDefinition(item, this.bobsVariant);
+                return;
+            }
+            this.exercise = item;
+            if (item?.exerciseKey === 'nine_darts') {
+                this.exercise = { ...item, name: '9/18 lotek' };
+            }
+            if (item?.exerciseKey === 'scoring_under_pressure') {
+                this.exercise = { ...item, name: 'Scoring z presją' };
+            }
+        },
+
+        chooseClockVariant(id) {
+            this.clockVariant = id;
+            this.exercise = clockPlayDefinition(this.libraryExercise, id);
+        },
+
+        chooseBobsVariant(id) {
+            this.bobsVariant = id;
+            this.exercise = bobsPlayDefinition(this.libraryExercise, id);
+        },
+
         get instructions() {
             return instructionsFor(this.exercise, {
                 dartVariant: this.nineVariant,
                 pressureVariant: this.pressureVariant,
+                clockVariant: this.clockVariant,
+                bobsVariant: this.bobsVariant,
             });
+        },
+
+        get setupMark() {
+            return catalogMark(this.libraryExercise || this.exercise || this.challenge);
+        },
+
+        get setupMeta() {
+            return catalogMeta(this.exercise || this.libraryExercise);
         },
 
         get showInputMode() {
@@ -210,6 +311,18 @@ export function registerStructuredTraining(Alpine) {
 
         get showPressureVariant() {
             return !this.isChallenge && needsPressureVariant(this.exercise);
+        },
+
+        get showClockVariant() {
+            return !this.isChallenge && isClockKey(this.libraryExercise?.exerciseKey || this.exercise?.exerciseKey);
+        },
+
+        get showBobsVariant() {
+            return !this.isChallenge && isBobsKey(this.libraryExercise?.exerciseKey || this.exercise?.exerciseKey);
+        },
+
+        get canAct() {
+            return this.playing && !this.paused;
         },
 
         get view() {
@@ -281,6 +394,7 @@ export function registerStructuredTraining(Alpine) {
             this.saveError = '';
             this.sumInput = '';
             this.modifier = 'single';
+            this.paused = false;
             this.now = Date.now();
             this.startTimer();
         },
@@ -291,6 +405,9 @@ export function registerStructuredTraining(Alpine) {
                 return;
             }
             this.timer = setInterval(() => {
+                if (this.paused) {
+                    return;
+                }
                 this.now = Date.now();
                 if (this.session?.status === 'playing' && remainingMs(this.session, this.now) <= 0) {
                     this.apply(expireSession(this.session));
@@ -476,8 +593,52 @@ export function registerStructuredTraining(Alpine) {
             }
         },
 
-        abort() {
+        togglePause() {
+            if (!this.playing || !isTimedSession(this.session)) {
+                return;
+            }
+            if (this.paused) {
+                this.resumeTimer();
+                return;
+            }
+            this.pauseTimer();
+        },
+
+        pauseTimer() {
+            const left = remainingMs(this.session, Date.now());
+            this.session = {
+                ...this.session,
+                endsAt: null,
+                remainingMs: left,
+            };
+            this.paused = true;
             this.stopTimer();
+            this.now = Date.now();
+        },
+
+        resumeTimer() {
+            const left = Number.isFinite(this.session?.remainingMs)
+                ? this.session.remainingMs
+                : remainingMs(this.session, Date.now());
+            this.session = {
+                ...this.session,
+                remainingMs: left,
+                endsAt: Date.now() + left,
+            };
+            this.paused = false;
+            this.now = Date.now();
+            this.startTimer();
+        },
+
+        abort() {
+            const prompt = this.isChallenge
+                ? 'Przerwać wyzwanie? Ta próba przepadnie.'
+                : 'Przerwać ćwiczenie? Ta sesja przepadnie.';
+            if (!window.confirm(prompt)) {
+                return;
+            }
+            this.stopTimer();
+            this.paused = false;
             this.session = null;
             this.hang = null;
             this.phase = 'setup';
@@ -486,6 +647,7 @@ export function registerStructuredTraining(Alpine) {
         },
 
         retry() {
+            this.paused = false;
             if (this.isChallenge) {
                 this.startChallenge();
                 return;
@@ -496,49 +658,49 @@ export function registerStructuredTraining(Alpine) {
         },
 
         undo() {
-            if (!this.playing) {
+            if (!this.canAct) {
                 return;
             }
             this.apply(undoSession(this.session));
         },
 
         hit(value, bullRing = 'outer') {
-            if (!this.playing) {
+            if (!this.canAct) {
                 return;
             }
             this.apply(recordHit(this.session, value, bullRing));
         },
 
         nineDart(ring, number = null) {
-            if (!this.playing) {
+            if (!this.canAct) {
                 return;
             }
             this.apply(recordNine(this.session, number == null ? { ring } : { ring, number }));
         },
 
         pressureDart(ring, number = null) {
-            if (!this.playing) {
+            if (!this.canAct) {
                 return;
             }
             this.apply(recordPressure(this.session, number == null ? { ring } : { ring, number }));
         },
 
         bullDart(ring) {
-            if (!this.playing) {
+            if (!this.canAct) {
                 return;
             }
             this.apply(recordBull(this.session, ring));
         },
 
         shanghaiDart(ring) {
-            if (!this.playing) {
+            if (!this.canAct) {
                 return;
             }
             this.apply(recordShanghai(this.session, ring));
         },
 
         padThrow(baseValue) {
-            if (!this.playing || this.view?.input !== 'dartpad') {
+            if (!this.canAct || this.view?.input !== 'dartpad') {
                 return;
             }
             const dart = padDart(baseValue, this.modifier);
@@ -549,7 +711,7 @@ export function registerStructuredTraining(Alpine) {
         },
 
         padBull(ring) {
-            if (!this.playing || this.view?.input !== 'dartpad') {
+            if (!this.canAct || this.view?.input !== 'dartpad') {
                 return;
             }
             const dart = padDart(25, ring === 'inner' ? 'double' : 'single');
@@ -560,7 +722,7 @@ export function registerStructuredTraining(Alpine) {
         },
 
         appendSum(digit) {
-            if (!this.playing) {
+            if (!this.canAct) {
                 return;
             }
             const next = `${this.sumInput}${digit}`;
@@ -579,7 +741,7 @@ export function registerStructuredTraining(Alpine) {
         },
 
         submitSum() {
-            if (!this.playing || this.view?.input !== 'sumpad') {
+            if (!this.canAct || this.view?.input !== 'sumpad') {
                 return;
             }
             const points = Number(this.sumInput);
@@ -613,6 +775,21 @@ export function registerStructuredTraining(Alpine) {
             return summaryAims(this.record);
         },
     }));
+}
+
+function presentExerciseCatalog(kind, items) {
+    if (kind !== 'exercises') {
+        return items;
+    }
+    return groupBobsCatalog(groupClockCatalog(items)).map((item) => {
+        if (item?.exerciseKey === 'nine_darts') {
+            return { ...item, name: '9/18 lotek' };
+        }
+        if (item?.exerciseKey === 'scoring_under_pressure') {
+            return { ...item, name: 'Scoring z presją' };
+        }
+        return item;
+    });
 }
 
 function cryptoSessionId() {

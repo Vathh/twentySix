@@ -12,7 +12,7 @@
             <p class="landing-kicker">Na żywo</p>
             <h2 id="landing-live-heading" class="landing-title">Teraz w twentySix</h2>
             <p class="landing-text">
-                Publiczne turnieje i organizacje — bez konta możesz przeglądać wyniki i rankingi.
+                Publiczne turnieje i organizacje.
             </p>
         </div>
 

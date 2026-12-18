@@ -4,7 +4,7 @@
 
 @section('content')
 <div
-    class="max-w-xl mx-auto"
+    class="play-stage play-stage--wide"
     x-data="quickLobby(@js([
         'apiToken' => $apiToken,
         'lobbyId' => $lobbyId,
@@ -15,115 +15,246 @@
     ]))"
     x-init="init()"
 >
-    <div class="flex items-center justify-between mb-4">
-        <button type="button" class="link-back" @click="leave()">← Graj</button>
-        <span class="text-xs text-text-muted" x-show="lobby?.id" x-text="'Lobby #' + lobby.id" x-cloak></span>
-    </div>
+    @include('play.partials.masthead', [
+        'image' => asset('images/play/ph-quick.jpg'),
+        'kicker' => 'Online',
+        'title' => 'Szybka gra',
+        'lead' => 'FFA ze znajomymi · zaproszenia · start hosta',
+    ])
 
-    <h1 class="text-2xl font-bold mb-1" style="font-family: 'Space Grotesk', sans-serif;">Szybka gra</h1>
-    <p class="text-text-muted text-sm mb-4">FFA ze znajomymi · zaproszenia · start hosta</p>
-
-    <p class="text-danger text-sm mb-3" x-show="error" x-text="error" x-cloak></p>
-
-    <section class="mb-5">
-        <h2 class="text-sm font-semibold uppercase tracking-wider text-text-muted mb-2">Zawodnicy</h2>
-        <ul class="space-y-2">
-            <template x-for="m in members" :key="m.id">
-                <li class="flex items-center justify-between rounded-lg border border-border px-3 py-2 bg-bg-elevated/40">
-                    <span class="font-medium truncate" x-text="m.name"></span>
-                    <span class="text-xs text-text-muted" x-show="m.isHost">host</span>
-                    <span class="text-xs text-accent" x-show="m.ready && !m.isHost">gotowy</span>
-                </li>
-            </template>
-        </ul>
-        <template x-if="lobby?.pendingInvites?.length">
-            <div class="mt-2 text-sm text-text-muted">
-                Zaproszeni:
-                <span x-text="lobby.pendingInvites.map(i => i.name).join(', ')"></span>
+    <div class="play-stage-body">
+        <div class="play-toolbar">
+            <button type="button" class="link-back" @click="leave()">← Graj</button>
+            <div class="play-lobby-pills" x-show="lobby?.id" x-cloak>
+                <span class="play-format-pill" x-text="formatSummary"></span>
+                <span class="play-format-pill" x-text="'Lobby #' + lobby.id"></span>
             </div>
-        </template>
-    </section>
+        </div>
 
-    <template x-if="isHost">
-        <section class="mb-5 space-y-3">
-            <h2 class="text-sm font-semibold uppercase tracking-wider text-text-muted">Ustawienia</h2>
-            <div>
-                <label class="block text-sm mb-1">Tryb urządzeń</label>
-                <select class="input-field" x-model="scoringMode" @change="saveSettings()">
-                    <option value="one_device">Jedno urządzenie (host wpisuje)</option>
-                    <option value="each_own">Każdy na swoim</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-sm mb-1">Typ gry</label>
-                <select class="input-field" x-model="format.gameType" @change="saveSettings()">
-                    <option value="x01">501 / X01</option>
-                    <option value="cricket">Cricket</option>
-                    <option value="bob27">Bob's 27</option>
-                    <option value="atc">Around the Clock</option>
-                    <option value="catch40">Catch 40</option>
-                    <option value="cricket56">Cricket 60</option>
-                </select>
-            </div>
-            <div x-show="showX01Options" x-cloak class="grid grid-cols-3 gap-2">
-                <div>
-                    <label class="block text-xs mb-1">Start</label>
-                    <select class="input-field" x-model.number="format.startingScore" @change="saveSettings()">
-                        <option value="101">101</option>
-                        <option value="201">201</option>
-                        <option value="301">301</option>
-                        <option value="401">401</option>
-                        <option value="501">501</option>
-                        <option value="601">601</option>
-                        <option value="701">701</option>
-                        <option value="801">801</option>
-                        <option value="901">901</option>
-                        <option value="1001">1001</option>
-                    </select>
+        <p class="text-danger text-sm mb-3" x-show="error" x-text="error" x-cloak></p>
+        <p class="text-text-muted text-sm" x-show="!lobby && !error">Otwieranie lobby…</p>
+
+        <div class="play-lobby" x-show="lobby" x-cloak>
+            <section class="play-panel play-lobby-roster">
+                <div class="play-lobby-head">
+                    <h2>Skład</h2>
+                    <span class="play-lobby-count" x-text="seatLabel"></span>
                 </div>
-                <div>
-                    <label class="block text-xs mb-1">Legi</label>
-                    <input type="number" min="1" class="input-field" x-model.number="format.legsToWinSet" @change="saveSettings()">
-                </div>
-                <div>
-                    <label class="block text-xs mb-1">Sety</label>
-                    <input type="number" min="1" class="input-field" x-model.number="format.setsToWinMatch" @change="saveSettings()">
-                </div>
-            </div>
 
-            <div class="flex gap-2">
-                <input type="text" class="input-field flex-1" placeholder="Gość (imię)" x-model="guestName" @keydown.enter.prevent="addGuest()">
-                <button type="button" class="btn btn-secondary !py-2" @click="addGuest()" :disabled="busy">Dodaj</button>
-            </div>
+                <p class="play-lobby-note play-lobby-note--order" x-show="canReorder" x-cloak>
+                    Kolejność rzucania od góry. Przeciągnij uchwyt albo użyj „Kolejność losowa”.
+                </p>
 
-            <div>
-                <button type="button" class="btn btn-secondary !py-2 w-full mb-2" @click="inviteOpen = !inviteOpen">
-                    Zapros znajomego
-                </button>
-                <div x-show="inviteOpen" x-cloak class="max-h-48 overflow-y-auto space-y-1 rounded-lg border border-border p-2">
-                    <template x-for="f in friends" :key="f.playerId">
+                <ul class="play-lobby-list">
+                    <template x-for="(m, i) in members" :key="m.id">
+                        <li
+                            class="play-lobby-player"
+                            :class="{
+                                'play-lobby-player--order': canReorder,
+                                'is-dragging': dragFrom === i,
+                                'is-drop': dragOver === i && dragFrom !== i,
+                            }"
+                            :data-order-index="canReorder ? i : null"
+                            :draggable="canReorder"
+                            @dragstart="startHtmlDrag(i, $event)"
+                            @dragover.prevent="dragOver = i"
+                            @drop.prevent="dropHtmlDrag(i)"
+                            @dragend="dropHtmlDrag(dragOver ?? i)"
+                        >
+                            <button
+                                type="button"
+                                class="play-lobby-handle"
+                                x-show="canReorder"
+                                draggable="false"
+                                @pointerdown="startOrderDrag(i, $event)"
+                                aria-label="Przeciągnij, żeby zmienić kolejność"
+                            >≡</button>
+                            <span class="play-lib-mark" x-text="initials(m.name)"></span>
+                            <span class="play-lib-copy">
+                                <span class="play-lib-title" x-text="m.name"></span>
+                                <span class="play-lib-meta" x-text="memberRole(m, i)"></span>
+                            </span>
+                            <span
+                                class="play-chip"
+                                :class="memberState(m) === 'gotowy' ? 'play-chip--ready' : 'play-chip--wait'"
+                                x-text="memberState(m)"
+                            ></span>
+                        </li>
+                    </template>
+                    <template x-for="invite in pendingInvites" :key="'inv-' + invite.id">
+                        <li class="play-lobby-player play-lobby-player--pending">
+                            <span class="play-lib-mark" x-text="initials(invite.name)"></span>
+                            <span class="play-lib-copy">
+                                <span class="play-lib-title" x-text="invite.name"></span>
+                                <span class="play-lib-meta">Zaproszenie</span>
+                            </span>
+                            <span class="play-chip play-chip--wait">wysłane</span>
+                        </li>
+                    </template>
+                    <li class="play-lobby-seat" x-show="acceptedCount < 2">
+                        <span class="play-lobby-seat-mark">+</span>
+                        <span>Wolne miejsce · zaproś albo dodaj gościa</span>
+                    </li>
+                </ul>
+
+                <button
+                    type="button"
+                    class="btn btn-secondary play-lobby-wide play-lobby-shuffle"
+                    x-show="canReorder"
+                    @click="shuffleOrder()"
+                    x-cloak
+                >Kolejność losowa</button>
+
+                <template x-if="isHost">
+                    <div class="play-lobby-recruit">
                         <button
                             type="button"
-                            class="w-full text-left px-2 py-1.5 rounded hover:bg-bg-elevated text-sm"
-                            @click="invite(f.playerId)"
-                            x-text="f.name"
+                            class="btn btn-secondary play-lobby-wide"
+                            @click="inviteOpen = !inviteOpen"
+                            x-text="inviteOpen ? 'Schowaj znajomych' : 'Zaproś znajomego'"
                         ></button>
-                    </template>
-                    <p class="text-xs text-text-muted px-2" x-show="!friends.length">Brak znajomych.</p>
+                        <div class="play-lobby-friends" x-show="inviteOpen" x-cloak>
+                            <template x-for="f in friends" :key="f.playerId">
+                                <button
+                                    type="button"
+                                    class="play-lobby-friend"
+                                    @click="invite(f.playerId)"
+                                    :disabled="busy || friendInLobby(f)"
+                                >
+                                    <span class="play-lib-mark" x-text="initials(f.name)"></span>
+                                    <span class="play-lobby-friend-name" x-text="f.name"></span>
+                                    <span class="play-lobby-friend-go" x-text="friendState(f)"></span>
+                                </button>
+                            </template>
+                            <p class="play-lobby-empty" x-show="!friends.length">Brak znajomych do zaproszenia.</p>
+                        </div>
+                        <div class="play-lobby-guest">
+                            <input
+                                type="text"
+                                class="input-field"
+                                placeholder="Gość przy tarczy"
+                                x-model="guestName"
+                                @keydown.enter.prevent="addGuest()"
+                            >
+                            <button type="button" class="btn btn-secondary" @click="addGuest()" :disabled="busy || !guestName.trim()">Dodaj gościa</button>
+                        </div>
+                    </div>
+                </template>
+            </section>
+
+            <template x-if="isHost">
+                <section class="play-panel play-lobby-rules">
+                    <div class="play-lobby-head">
+                        <h2>Zasady</h2>
+                        <span class="play-lobby-count" x-text="formatSummary"></span>
+                    </div>
+
+                    <p class="play-lobby-label">Liczenie</p>
+                    <div class="play-lobby-modes">
+                        <button
+                            type="button"
+                            class="play-lobby-choice"
+                            :class="scoringMode === 'one_device' ? 'is-active' : ''"
+                            @click="setScoringMode('one_device')"
+                        >
+                            <span class="play-lobby-choice-title">Jedno urządzenie</span>
+                            <span class="play-lobby-choice-hint">Host wpisuje wszystkich przy tarczy</span>
+                        </button>
+                        <button
+                            type="button"
+                            class="play-lobby-choice"
+                            :class="scoringMode === 'each_own' ? 'is-active' : ''"
+                            @click="setScoringMode('each_own')"
+                        >
+                            <span class="play-lobby-choice-title">Każdy na swoim</span>
+                            <span class="play-lobby-choice-hint">Każdy wpisuje swoją turę na telefonie</span>
+                        </button>
+                    </div>
+
+                    <p class="play-lobby-label">Typ gry</p>
+                    <div class="play-lobby-types">
+                        <template x-for="type in gameTypes" :key="type.value">
+                            <button
+                                type="button"
+                                class="play-lobby-choice"
+                                :class="format.gameType === type.value ? 'is-active' : ''"
+                                @click="setGameType(type.value)"
+                            >
+                                <span class="play-lobby-choice-title" x-text="type.label"></span>
+                                <span class="play-lobby-choice-hint" x-text="type.description"></span>
+                            </button>
+                        </template>
+                    </div>
+
+                    <div class="play-lobby-x01" x-show="showX01Options" x-cloak>
+                        <label class="play-lobby-field">
+                            <span>Start</span>
+                            <select class="input-field" x-model.number="format.startingScore" @change="saveSettings()">
+                                <option value="101">101</option>
+                                <option value="201">201</option>
+                                <option value="301">301</option>
+                                <option value="401">401</option>
+                                <option value="501">501</option>
+                                <option value="601">601</option>
+                                <option value="701">701</option>
+                                <option value="801">801</option>
+                                <option value="901">901</option>
+                                <option value="1001">1001</option>
+                            </select>
+                        </label>
+                        <div class="play-lobby-field">
+                            <span>Legi do seta</span>
+                            <div class="play-lobby-step">
+                                <button type="button" class="play-lobby-step-btn" @click="adjustFormat('legsToWinSet', -1)" aria-label="Mniej legów">−</button>
+                                <strong x-text="format.legsToWinSet"></strong>
+                                <button type="button" class="play-lobby-step-btn" @click="adjustFormat('legsToWinSet', 1)" aria-label="Więcej legów">+</button>
+                            </div>
+                        </div>
+                        <div class="play-lobby-field">
+                            <span>Sety</span>
+                            <div class="play-lobby-step">
+                                <button type="button" class="play-lobby-step-btn" @click="adjustFormat('setsToWinMatch', -1)" aria-label="Mniej setów">−</button>
+                                <strong x-text="format.setsToWinMatch"></strong>
+                                <button type="button" class="play-lobby-step-btn" @click="adjustFormat('setsToWinMatch', 1)" aria-label="Więcej setów">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </template>
+
+            <template x-if="!isHost && lobby">
+                <section class="play-panel play-lobby-rules">
+                    <div class="play-lobby-head">
+                        <h2>Zasady</h2>
+                        <span class="play-lobby-count" x-text="formatSummary"></span>
+                    </div>
+                    <p class="play-lobby-readonly" x-text="deviceLabel"></p>
+                    <p class="play-lobby-note">Host ustawia format. Ty czekasz na start i możesz dać znać, że jesteś gotowy.</p>
+                </section>
+            </template>
+
+            <template x-if="isHost">
+                <div class="play-lobby-dock">
+                    <div>
+                        <p class="play-lobby-dock-kicker" x-text="deviceLabel"></p>
+                        <p class="play-lobby-dock-hint" x-text="startHint"></p>
+                    </div>
+                    <button type="button" class="btn btn-primary" @click="start()" :disabled="!canStart">
+                        Start meczu
+                    </button>
                 </div>
-            </div>
+            </template>
 
-            <button type="button" class="btn btn-primary w-full" @click="start()" :disabled="!canStart">
-                Start meczu
-            </button>
-        </section>
-    </template>
-
-    <template x-if="!isHost && lobby">
-        <div class="space-y-3">
-            <p class="text-sm text-text-muted">Czekasz na start hosta. Możesz oznaczyć gotowość.</p>
-            <button type="button" class="btn btn-secondary w-full" @click="setReady(true)" :disabled="busy">Jestem gotowy</button>
+            <template x-if="!isHost && lobby">
+                <div class="play-lobby-dock">
+                    <div>
+                        <p class="play-lobby-dock-kicker">Gotowość</p>
+                        <p class="play-lobby-dock-hint">Host startuje, gdy skład będzie gotowy.</p>
+                    </div>
+                    <button type="button" class="btn btn-primary" @click="setReady(true)" :disabled="busy">Jestem gotowy</button>
+                </div>
+            </template>
         </div>
-    </template>
+    </div>
 </div>
 @endsection
